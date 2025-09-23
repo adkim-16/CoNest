@@ -1,12 +1,12 @@
-# CSC 342 Team Project - Team [NAME]
+# CSC 342 Team Project - Team O
 
 ## [Project Title]
 
 ### Team Members
 
-- [Name of Team Member 1] (unityid)
-- [Name of Team Member 2] (unityid)
-- [Name of Team Member 3] (unityid)
+- Alyssa Kim (adkim)
+- Bryan Phillips (bkphill2)
+- Ricky Rodgriguez (rrodri26)
 
 ### Contents
 

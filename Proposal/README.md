@@ -23,19 +23,19 @@ Include supporting draft wireframes of the main views illustrating how you envis
 
 ## Team Member Contributions
 
-#### [Name of Team Member 1]
+#### Alyssa Kim
 
 * Contribution 1
 * Contribution 2
 * ...
 
-#### [Name of Team Member 2]
+#### Bryan Phillips
 
 * Contribution 1
 * Contribution 2
 * ...
 
-#### [Name of Team Member 3]
+#### Ricky Rodriguez
 
 * Contribution 1
 * Contribution 2

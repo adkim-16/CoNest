@@ -1,6 +1,6 @@
 # Team Project: Milestone 1
 
-## [Project Title]
+## CoNest: A Roommate Responsibility Tracker
 
 ## Progress Report
 
@@ -24,12 +24,16 @@
 Page    | Status | Wireframe
 ------- | ------ | ---------
 Login   | 80%    | [wireframe](link_to_wireframe)
-Profile | ✅     |
-Match   | ✅     |
-Payment | 0%     | [wireframe](link_to_wireframe)
-Tasks   | ✅     |
-Manage  | 10%    | [wireframe](link_to_wireframe)
-...     | ...    | ...
+Dashboard   | ✅     | [wireframe](link_to_wireframe)
+Chores | 0%     | [wireframe](link_to_wireframe)
+Bills   | ✅     | [wireframe](link_to_wireframe)
+Supplies  | 10%    | [wireframe](link_to_wireframe)
+Tasks     | ...    | [wireframe](link_to_wireframe)
+Agreements |        | [wireframe](link_to_wireframe)
+
+Registration |       | [wireframe](link_to_wireframe)
+Managing Roommates |        | [wireframe](link_to_wireframe)
+
 
 
 
@@ -54,19 +58,19 @@ Method | Route                 | Description
 
 ## Team Member Contributions
 
-#### [Name of Team Member 1]
+#### Alyssa Kim
 
 * Contribution 1
 * Contribution 2
 * ...
 
-#### [Name of Team Member 2]
+#### Bryan Phillips 
 
 * Contribution 1
 * Contribution 2
 * ...
 
-#### [Name of Team Member 3]
+#### Ricky Rodriguez
 
 * Contribution 1
 * Contribution 2
@@ -76,6 +80,6 @@ Method | Route                 | Description
 
 <!-- Must add to 100% -->
 
-Team Member 1 | Team Member 2 | Team Member 3
+Alyssa        | Bryan         | Ricky
 ------------- | ------------- | --------------
 X%            | Y%            | Z%

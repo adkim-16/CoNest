@@ -73,29 +73,38 @@ router.put("/:id", (req, res) => {
 
   const { title, total, paidBy, deadline, status, split } = req.body || {};
 
-  if (!title || !assignedTo || typeof deadline === "undefined" || !status) {
-    return res.status(400).json({
-      error:
-        "PUT requires full bill: { title, total, paidBy, deadline, status, split }",
-    });
+  if (!title || typeof title !== "string") {
+    return res.status(400).json({ error: "title is required (string)" });
   }
-
-  if (!STATUS.has(status)) {
+  const totalNum = Number(total);
+  if (!Number.isFinite(totalNum) || totalNum < 0) {
+    return res
+      .status(400)
+      .json({ error: "total must be a non-negative number" });
+  }
+  if (!Array.isArray(split) || split.length === 0) {
+    return res.status(400).json({ error: "split must be a non-empty array" });
+  }
+  if (status && !STATUS.has(status)) {
     return res.status(400).json({
       error: "status must be 'Pending', 'In Progress', or 'Completed'",
     });
   }
 
+  const share = Number((totalNum / split.length).toFixed(2));
+
   const updated = {
-    id: chores[idx].id,
-    title,
-    assignedTo,
-    deadline,
-    status,
+    id: bills[idx].id,
+    title: title.trim(),
+    total: totalNum,
+    paidBy: paidBy ?? null,
+    deadline: deadline ?? null,
+    status: status ?? "Pending",
+    split,
+    share,
   };
 
-  chores[idx] = updated;
-
+  bills[idx] = updated;
   return res.json({ data: updated });
 });
 

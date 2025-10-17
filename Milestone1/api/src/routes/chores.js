@@ -65,7 +65,6 @@ router.put("/:id", (req, res) => {
   };
 
   chores[idx] = updated;
-
   return res.json({ data: updated });
 });
 

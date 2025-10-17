@@ -1,13 +1,11 @@
-const express = require('express');
+const apiRouter = require("./routes/index.js");
+const express = require("express");
 
 const app = express();
 const PORT = process.env.PORT;
 
 app.use(express.json());
-
-app.get('/', (req,  res) => {
-  res.json({your_api: 'it works'});
-});
+app.use("/", apiRouter);
 
 // As our server to listen for incoming connections
 app.listen(PORT, () => console.log(`Server listening on port: ${PORT}`));

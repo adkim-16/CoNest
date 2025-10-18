@@ -6,9 +6,8 @@
 
 ### Completed Features
 
-* Feature 1
-* Feature 2
-* ...
+* Login
+* 
 
 ### Pending Features
 
@@ -30,7 +29,6 @@ Bills   | ✅     | [wireframe](link_to_wireframe)
 Supplies  | 10%    | [wireframe](link_to_wireframe)
 Tasks     | ...    | [wireframe](link_to_wireframe)
 Agreements |        | [wireframe](link_to_wireframe)
-
 Registration |       | [wireframe](link_to_wireframe)
 Managing Roommates |        | [wireframe](link_to_wireframe)
 

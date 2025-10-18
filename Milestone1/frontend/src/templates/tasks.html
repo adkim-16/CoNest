@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoNest - Tasks & Projects</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="bg-gray-50 font-sans">
+    <!-- Top Navbar -->
+    <header
+      class="flex items-center justify-between bg-white px-6 py-3 border-b shadow-sm"
+    >
+      <div class="flex items-center space-x-2">
+        <div class="bg-black text-white p-2 rounded-lg">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="w-5 h-5"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M2.25 12l8.954-8.955a1.125 1.125 0 011.591 0L21.75 12M4.5 9.75v10.125a.375.375 0 00.375.375H9.75V15a2.25 2.25 0 012.25-2.25h0A2.25 2.25 0 0114.25 15v5.25h4.875a.375.375 0 00.375-.375V9.75M8.25 21h7.5"
+            />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold text-gray-900">CoNest</h1>
+          <p class="text-xs text-gray-500">Roommate Responsibility Tracker</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center space-x-8 text-sm font-medium text-gray-600">
+        <a href="#">Dashboard</a>
+        <a href="#">Chores</a>
+        <a href="#">Bills</a>
+        <a href="#">Supplies</a>
+        <a href="#" class="text-black border-b-2 border-black pb-1">Tasks</a>
+        <a href="#">Agreement</a>
+        <a href="#">Roommates</a>
+      </nav>
+
+      <div class="flex items-center space-x-4">
+        <p class="text-sm text-gray-700">Apartment 4B</p>
+        <div
+          class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium"
+        >
+          R
+        </div>
+        <span class="text-sm text-gray-700">Ricky</span>
+        <button class="flex items-center text-gray-600 hover:text-black">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5 mr-1"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7"
+            />
+          </svg>
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-10 py-8">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h2 class="text-2xl font-semibold text-gray-900">Tasks & Projects</h2>
+          <p class="text-gray-500">
+            Manage one-time household tasks and projects
+          </p>
+        </div>
+        <button
+          class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            />
+          </svg>
+          <span>Add Task</span>
+        </button>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-3 gap-6 mb-8">
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm text-gray-500 font-medium">Pending Tasks</h3>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-4 h-4 text-gray-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+          </div>
+          <p class="text-2xl font-semibold mt-2">2</p>
+        </div>
+
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm text-gray-500 font-medium">In Progress</h3>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-4 h-4 text-gray-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3"
+              />
+            </svg>
+          </div>
+          <p class="text-2xl font-semibold mt-2">1</p>
+        </div>
+
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm text-gray-500 font-medium">Completed</h3>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-4 h-4 text-gray-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          </div>
+          <p class="text-2xl font-semibold mt-2">1</p>
+        </div>
+      </div>
+
+      <!-- All Tasks -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm">
+        <h3 class="text-base font-semibold text-gray-800 mb-4">All Tasks</h3>
+
+        <div class="space-y-4">
+          <!-- Task 1 -->
+          <div
+            class="border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50"
+          >
+            <div>
+              <div class="flex items-center space-x-2 mb-1">
+                <p class="font-medium text-gray-800">
+                  Submit work order for broken dishwasher
+                </p>
+                <span
+                  class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full"
+                  >high priority</span
+                >
+                <span
+                  class="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full"
+                  >pending</span
+                >
+              </div>
+              <p class="text-sm text-gray-600">
+                Contact landlord about the dishwasher that stopped working
+                yesterday
+              </p>
+              <p class="text-xs text-gray-500 mt-1">
+                Assigned to: Ricky • Created by: Bryan • Created:
+                2025-09-26 • Due: 2025-09-28
+              </p>
+            </div>
+            <div class="flex space-x-2">
+              <button
+                class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+              >
+                Update Status
+              </button>
+              <button
+                class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+              >
+                Edit
+              </button>
+            </div>
+          </div>
+
+          <!-- Task 2 -->
+          <div
+            class="border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50"
+          >
+            <div>
+              <div class="flex items-center space-x-2 mb-1">
+                <p class="font-medium text-gray-800">Buy new vacuum cleaner</p>
+                <span
+                  class="bg-yellow-100 text-yellow-700 text-xs px-2 py-0.5 rounded-full"
+                  >medium priority</span
+                >
+                <span
+                  class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full"
+                  >in-progress</span
+                >
+              </div>
+              <p class="text-sm text-gray-600">
+                Research and purchase a replacement vacuum for the one that
+                broke
+              </p>
+              <p class="text-xs text-gray-500 mt-1">
+                Assigned to: Alyssa • Created by: Sam • Created:
+                2025-09-24 • Due: 2025-10-05
+              </p>
+            </div>
+            <div class="flex space-x-2">
+              <button
+                class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+              >
+                Update Status
+              </button>
+              <button
+                class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+              >
+                Edit
+              </button>
+            </div>
+          </div>
+
+          <!-- Task 3 -->
+          <div
+            class="border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50"
+          >
+            <div>
+              <div class="flex items-center space-x-2 mb-1">
+                <p class="font-medium text-gray-800">
+                  Schedule carpet cleaning
+                </p>
+                <span
+                  class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full"
+                  >low priority</span
+                >
+                <span
+                  class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+                  >completed</span
+                >
+              </div>
+              <p class="text-sm text-gray-600">
+                Find and book professional carpet cleaning service for living
+                room
+              </p>
+              <p class="text-xs text-gray-500 mt-1">
+                Assigned to: Sam • Created by: Ricky • Created:
+                2025-09-20 • Due: 2025-09-30
+              </p>
+            </div>
+            <button
+              class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+            >
+              Edit
+            </button>
+          </div>
+
+          <!-- Task 4 -->
+          <div
+            class="border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50"
+          >
+            <div>
+              <div class="flex items-center space-x-2 mb-1">
+                <p class="font-medium text-gray-800">
+                  Install new smoke detector batteries
+                </p>
+                <span
+                  class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full"
+                  >high priority</span
+                >
+                <span
+                  class="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full"
+                  >pending</span
+                >
+              </div>
+              <p class="text-sm text-gray-600">
+                Replace batteries in all smoke detectors throughout the
+                apartment
+              </p>
+              <p class="text-xs text-gray-500 mt-1">
+                Assigned to: Bryan • Created by: Alyssa • Created:
+                2025-09-25
+              </p>
+            </div>
+            <div class="flex space-x-2">
+              <button
+                class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+              >
+                Update Status
+              </button>
+              <button
+                class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+              >
+                Edit
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

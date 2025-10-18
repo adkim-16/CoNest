@@ -1,6 +1,20 @@
-body {
-  background-color: #EEE;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* Tailwind utility composition */
+.icon-box {
+  @apply flex items-center justify-center w-8 h-8 rounded-lg;
+}
+
+.input-field {
+  @apply w-full rounded-lg border border-gray-200 py-2.5 px-3 text-sm placeholder-gray-400 focus:ring-2 focus:ring-indigo-500 focus:outline-none transition;
+}
+
+.btn-primary {
+  @apply bg-gray-900 text-white font-medium py-2.5 rounded-lg hover:bg-gray-800 transition;
+}
+
+.btn-secondary {
+  @apply border border-gray-300 text-gray-700 font-medium py-2.5 rounded-lg hover:bg-gray-100 transition;
+}
+
+.option-card {
+  @apply border rounded-lg p-3 text-sm text-gray-700 hover:bg-gray-50 cursor-pointer;
 }

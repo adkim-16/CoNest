@@ -7,7 +7,7 @@ const PORT = process.env.PORT;
 const templatesFolder = path.join(__dirname, 'templates');
 
 // Designate the static folder as serving static resources
-app.use(express.static(__dirname + '/static'));
+app.use('/static', express.static(__dirname + '/static'));
 
 // Serve all the HTML pages
 app.get('/', (req, res) => {

@@ -1,6 +1,6 @@
 # CSC 342 Team Project - Team O
 
-## [Project Title]
+## CoNest
 
 ### Team Members
 
@@ -10,7 +10,7 @@
 
 ### Contents
 
-* [Project Proposal](Proposal)
-* [Milestone 1](Milestone1)
-* [Milestone 2](Milestone2)
-* [Final Project](Final)
+- [Project Proposal](Proposal)
+- [Milestone 1](Milestone1)
+- [Milestone 2](Milestone2)
+- [Final Project](Final)

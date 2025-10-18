@@ -139,7 +139,7 @@
             Sign in to your household dashboard
           </p>
 
-          <form class="space-y-4">
+          <div class="space-y-4">
             <div>
               <label class="text-sm font-medium text-gray-700">Email</label>
               <div class="relative mt-1">
@@ -223,12 +223,12 @@
               </div>
             </div>
 
-            <button
-              type="submit"
-              class="w-full bg-black text-white py-2 rounded-md hover:bg-gray-800 transition"
+            <a
+              href="/dashboard"
+              class="block w-full bg-black text-white py-2 rounded-md hover:bg-gray-800 transition text-center"
             >
               Sign In
-            </button>
+            </a>
 
             <div class="flex items-center justify-center space-x-2 text-gray-400">
               <div class="h-px w-16 bg-gray-200"></div>
@@ -236,13 +236,13 @@
               <div class="h-px w-16 bg-gray-200"></div>
             </div>
 
-            <button
-              type="button"
-              class="w-full border border-gray-300 py-2 rounded-md text-gray-700 hover:bg-gray-100 transition"
+            <a
+              href="/register"
+              class="block w-full border border-gray-300 py-2 rounded-md text-gray-700 hover:bg-gray-100 transition text-center"
             >
               Sign Up
-            </button>
-          </form>
+            </a>
+          </div>
 
           <p class="text-sm text-center text-gray-500 mt-4">
             <a href="#" class="hover:underline">Forgot your password?</a>

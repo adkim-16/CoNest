@@ -41,6 +41,9 @@
 | `POST` | `/register`        | Creates a new user account and returns the new user object |
 | `GET`  | `/users`           | Retrieves an array of all active users in the system       |
 | `GET`  | `/users/:userId`   | Retrieves a user by its Id                                 |
+| `GET`  | `/chores`          | Retrieves alls the chores                                  |
+| `POST` | `/chores`          | Adds a chore                                               |
+| `PUT`  | `/chores/:id`      | Edits a chore                                              |
 | `GET`  | `/bills/:userId`   | Retrieves user's current bills                             |
 | `POST` | `/bills`           | Adds a bill to the list                                    |
 | `PUT`  | `/bills/:id`       | Updates a bill's data                                      |

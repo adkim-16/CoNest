@@ -13,22 +13,9 @@
       class="flex items-center justify-between bg-white px-6 py-3 border-b shadow-sm"
     >
       <div class="flex items-center space-x-2">
-        <div class="bg-black text-white p-2 rounded-lg">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="2"
-            stroke="currentColor"
-            class="w-5 h-5"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M2.25 12l8.954-8.955a1.125 1.125 0 011.591 0L21.75 12M4.5 9.75v10.125a.375.375 0 00.375.375H9.75V15a2.25 2.25 0 012.25-2.25h0A2.25 2.25 0 0114.25 15v5.25h4.875a.375.375 0 00.375-.375V9.75M8.25 21h7.5"
-            />
-          </svg>
-        </div>
+        <div class="bg-black p-2 rounded-lg flex items-center justify-center">
+            <img src="/static/img/home.png" alt="Home icon" class="w-6 h-6" style ="filter: invert(100%) sepia(0%) saturate(7500%) hue-rotate(281deg) brightness(118%) contrast(101%)"/>
+          </div>
         <div>
           <h1 class="text-lg font-semibold text-gray-900">CoNest</h1>
           <p class="text-xs text-gray-500">Roommate Responsibility Tracker</p>
@@ -54,20 +41,12 @@
         </div>
         <span class="text-sm text-gray-700">Ricky</span>
         <a href="/" class="flex items-center text-gray-600 hover:text-black">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="w-5 h-5 mr-1"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M17 16l4-4m0 0l-4-4m4 4H7"
-            />
-          </svg>
+          <img
+                src="/static/img/right-arrow.png"
+                alt="logout icon"
+                class="w-5 h-5"
+                style="filter: invert(86%) sepia(0%) saturate(6961%) hue-rotate(280deg) brightness(83%) contrast(63%);"
+              />
           Logout
         </a>
       </div>
@@ -88,39 +67,22 @@
           <button
             class="flex items-center space-x-2 border border-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-100 transition"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M4 4v16h16V4M4 8h16"
+            <img
+                src="/static/img/load.png"
+                alt="reassign icon"
+                class="w-4 h-4"
               />
-            </svg>
             <span>Reassign Chores</span>
           </button>
           <button
             class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 4v16m8-8H4"
+            <img
+                src="/static/img/plus.png"
+                alt="bills icon"
+                class="w-5 h-5"
+                style="filter: invert(90%) sepia(14%) saturate(194%) hue-rotate(258deg) brightness(108%) contrast(97%)"
               />
-            </svg>
             <span>Add Chore</span>
           </button>
         </div>

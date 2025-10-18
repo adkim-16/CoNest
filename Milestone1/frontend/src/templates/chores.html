@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoNest - Chore Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+
+  <body class="bg-gray-50 font-sans">
+    <!-- Top Navbar -->
+    <header
+      class="flex items-center justify-between bg-white px-6 py-3 border-b shadow-sm"
+    >
+      <div class="flex items-center space-x-2">
+        <div class="bg-black text-white p-2 rounded-lg">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="w-5 h-5"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M2.25 12l8.954-8.955a1.125 1.125 0 011.591 0L21.75 12M4.5 9.75v10.125a.375.375 0 00.375.375H9.75V15a2.25 2.25 0 012.25-2.25h0A2.25 2.25 0 0114.25 15v5.25h4.875a.375.375 0 00.375-.375V9.75M8.25 21h7.5"
+            />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold text-gray-900">CoNest</h1>
+          <p class="text-xs text-gray-500">Roommate Responsibility Tracker</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center space-x-8 text-sm font-medium text-gray-600">
+        <a href="#">Dashboard</a>
+        <a href="#" class="text-black border-b-2 border-black pb-1">Chores</a>
+        <a href="#">Bills</a>
+        <a href="#">Supplies</a>
+        <a href="#">Tasks</a>
+        <a href="#">Agreement</a>
+        <a href="#">Roommates</a>
+      </nav>
+
+      <div class="flex items-center space-x-4">
+        <p class="text-sm text-gray-700">Apartment 4B</p>
+        <div
+          class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium"
+        >
+          R
+        </div>
+        <span class="text-sm text-gray-700">Ricky</span>
+        <button class="flex items-center text-gray-600 hover:text-black">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5 mr-1"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7"
+            />
+          </svg>
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-10 py-8">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h2 class="text-2xl font-semibold text-gray-900">
+            Chore Management
+          </h2>
+          <p class="text-gray-500">
+            Manage and assign household chores
+          </p>
+        </div>
+        <div class="flex space-x-3">
+          <button
+            class="flex items-center space-x-2 border border-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-100 transition"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 4v16h16V4M4 8h16"
+              />
+            </svg>
+            <span>Reassign Chores</span>
+          </button>
+          <button
+            class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            <span>Add Chore</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-column Layout -->
+      <div class="grid grid-cols-2 gap-6 mb-8">
+        <!-- Left: Current Week Assignments -->
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <h3 class="text-base font-semibold text-gray-800 mb-4">
+            Current Week Assignments
+          </h3>
+
+          <div class="space-y-3">
+            <div
+              class="border rounded-lg p-3 flex justify-between items-center hover:bg-gray-50"
+            >
+              <div>
+                <p class="font-medium text-gray-800">Take out trash</p>
+                <p class="text-xs text-gray-500">
+                  Assigned to: Ricky • Due: 2025-09-28
+                </p>
+              </div>
+              <span
+                class="bg-gray-200 text-gray-700 text-xs px-3 py-1 rounded-full"
+                >Pending</span
+              >
+            </div>
+
+            <div
+              class="border rounded-lg p-3 flex justify-between items-center hover:bg-gray-50"
+            >
+              <div>
+                <p class="font-medium text-gray-800">Clean bathroom</p>
+                <p class="text-xs text-gray-500">
+                  Assigned to: Bryan • Due: 2025-09-29
+                </p>
+              </div>
+              <span
+                class="bg-black text-white text-xs px-3 py-1 rounded-full"
+                >Completed</span
+              >
+            </div>
+
+            <div
+              class="border rounded-lg p-3 flex justify-between items-center hover:bg-gray-50"
+            >
+              <div>
+                <p class="font-medium text-gray-800">Vacuum living room</p>
+                <p class="text-xs text-gray-500">
+                  Assigned to: Alyssa • Due: 2025-09-30
+                </p>
+              </div>
+              <span
+                class="bg-gray-200 text-gray-700 text-xs px-3 py-1 rounded-full"
+                >Pending</span
+              >
+            </div>
+
+            <div
+              class="border rounded-lg p-3 flex justify-between items-center hover:bg-gray-50"
+            >
+              <div>
+                <p class="font-medium text-gray-800">Do dishes</p>
+                <p class="text-xs text-gray-500">
+                  Assigned to: Sam • Due: 2025-09-27
+                </p>
+              </div>
+              <span
+                class="bg-gray-200 text-gray-700 text-xs px-3 py-1 rounded-full"
+                >Pending</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Roommate Status -->
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <h3 class="text-base font-semibold text-gray-800 mb-4">
+            Roommate Status
+          </h3>
+
+          <div class="space-y-4">
+            <!-- Ricky -->
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <p class="font-medium text-gray-800">Ricky</p>
+                <p class="text-gray-500">0/1 chores completed</p>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-gray-900 h-2 rounded-full w-[5%]"></div>
+              </div>
+            </div>
+
+            <!-- Bryan -->
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <p class="font-medium text-gray-800">Bryan</p>
+                <p class="text-gray-500">1/1 chores completed</p>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-black h-2 rounded-full w-full"></div>
+              </div>
+            </div>
+
+            <!-- Alyssa -->
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <p class="font-medium text-gray-800">Alyssa</p>
+                <p class="text-gray-500">0/1 chores completed</p>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-gray-900 h-2 rounded-full w-[10%]"></div>
+              </div>
+            </div>
+
+            <!-- Sam -->
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <p class="font-medium text-gray-800">Sam</p>
+                <p class="text-gray-500">0/1 chores completed</p>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-gray-900 h-2 rounded-full w-[10%]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chore Assignment Rules -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm">
+        <h3 class="text-base font-semibold text-gray-800 mb-4">
+          Chore Assignment Rules
+        </h3>
+
+        <div class="grid grid-cols-3 gap-4 text-sm">
+          <div>
+            <p class="text-gray-500 mb-1">Assignment frequency:</p>
+            <p class="font-medium text-gray-800">
+              Weekly (every Sunday)
+            </p>
+          </div>
+
+          <div>
+            <p class="text-gray-500 mb-1">Distribution method:</p>
+            <p class="font-medium text-gray-800">Random (no repeats)</p>
+          </div>
+
+          <div>
+            <p class="text-gray-500 mb-1">Next assignment:</p>
+            <p class="font-medium text-gray-800">October 1, 2025</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoNest - Roommate Agreement</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+
+  <body class="bg-gray-50 font-sans">
+    <!-- Top Navbar -->
+    <header
+      class="flex items-center justify-between bg-white px-6 py-3 border-b shadow-sm"
+    >
+      <div class="flex items-center space-x-2">
+        <div class="bg-black text-white p-2 rounded-lg">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="w-5 h-5"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M2.25 12l8.954-8.955a1.125 1.125 0 011.591 0L21.75 12M4.5 9.75v10.125a.375.375 0 00.375.375H9.75V15a2.25 2.25 0 012.25-2.25h0A2.25 2.25 0 0114.25 15v5.25h4.875a.375.375 0 00.375-.375V9.75M8.25 21h7.5"
+            />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold text-gray-900">CoNest</h1>
+          <p class="text-xs text-gray-500">Roommate Responsibility Tracker</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center space-x-8 text-sm font-medium text-gray-600">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/chores">Chores</a>
+        <a href="/bills">Bills</a>
+        <a href="/supplies">Supplies</a>
+        <a href="/tasks">Tasks</a>
+        <a href="/agreement" class="text-black border-b-2 border-black pb-1">
+          Agreement
+        </a>
+        <a href="/roommates">Roommates</a>
+      </nav>
+        <p class="text-sm text-gray-700">Apartment 4B</p>
+        <div
+          class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium"
+        >
+          R
+        </div>
+        <span class="text-sm text-gray-700">Ricky</span>
+        <a href="/" class="flex items-center text-gray-600 hover:text-black">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5 mr-1"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7"
+            />
+          </svg>
+          Logout
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-10 py-8">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h2 class="text-2xl font-semibold text-gray-900">
+            Roommate Agreement
+          </h2>
+          <p class="text-gray-500">Shared household rules and expectations</p>
+        </div>
+        <div class="flex space-x-3">
+          <button
+            class="border border-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-100 transition"
+          >
+            Edit Mode
+          </button>
+          <button
+            class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-4 h-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4v16m8-8H4"
+              />
+            </svg>
+            <span>Add Section</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Agreement Overview -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm mb-8">
+        <div class="flex items-center mb-4">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5 text-gray-700 mr-2"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12h6m-6 4h6M9 8h6m5 12H4a2 2 0 01-2-2V6a2 2 0 012-2h3l2-2h6l2 2h3a2 2 0 012 2v12a2 2 0 01-2 2z"
+            />
+          </svg>
+          <h3 class="text-base font-semibold text-gray-800">
+            Agreement Overview
+          </h3>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <p class="text-gray-500">Agreement Created</p>
+            <p class="font-medium text-gray-800">September 1, 2025</p>
+          </div>
+          <div>
+            <p class="text-gray-500">Total Sections</p>
+            <p class="font-medium text-gray-800">5 sections</p>
+          </div>
+          <div>
+            <p class="text-gray-500">Last Updated</p>
+            <p class="font-medium text-gray-800">
+              2025-09-22 09:30 by Alex
+            </p>
+          </div>
+          <div>
+            <p class="text-gray-500">Roommates Signed</p>
+            <p class="font-medium text-gray-800">4/4 roommates</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agreement Sections -->
+      <div class="space-y-4 mb-8">
+        <!-- Section 1 -->
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="font-semibold text-gray-800">1. Quiet Hours</h4>
+            <p class="text-xs text-gray-500">
+              Last modified by: <span class="font-medium">Ricky</span> at
+              2025-09-20 14:30
+            </p>
+          </div>
+          <p class="text-sm text-gray-700">
+            Quiet hours are from 10 PM to 8 AM on weekdays and 11 PM to 9 AM on
+            weekends. No loud music, TV, or conversations during these times.
+          </p>
+          <button
+            class="mt-3 flex items-center text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-4 h-4 mr-1 text-gray-500"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 5h2M12 3v2m0 4v10m0 0h-2m2 0h2"
+              />
+            </svg>
+            Edit Section
+          </button>
+        </div>
+
+        <!-- Section 2 -->
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="font-semibold text-gray-800">2. Guest Policy</h4>
+            <p class="text-xs text-gray-500">
+              Last modified by: <span class="font-medium">Bryan</span> at
+              2025-09-15 10:15
+            </p>
+          </div>
+          <p class="text-sm text-gray-700">
+            Guests are welcome but should be announced 24 hours in advance if
+            staying overnight. Maximum 2 overnight guests per week per roommate.
+          </p>
+          <button
+            class="mt-3 flex items-center text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+          >
+            Edit Section
+          </button>
+        </div>
+
+        <!-- Section 3 -->
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="font-semibold text-gray-800">3. Kitchen Rules</h4>
+            <p class="text-xs text-gray-500">
+              Last modified by: <span class="font-medium">Alyssa</span> at
+              2025-09-18 16:45
+            </p>
+          </div>
+          <p class="text-sm text-gray-700">
+            Clean dishes within 24 hours of use. Label all food in shared
+            refrigerator. Weekly deep clean rotation managed through chore list.
+          </p>
+          <button
+            class="mt-3 flex items-center text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+          >
+            Edit Section
+          </button>
+        </div>
+
+        <!-- Section 4 -->
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="font-semibold text-gray-800">
+              4. Common Area Maintenance
+            </h4>
+            <p class="text-xs text-gray-500">
+              Last modified by: <span class="font-medium">Sam</span> at
+              2025-09-19 12:00
+            </p>
+          </div>
+          <p class="text-sm text-gray-700">
+            Keep common areas tidy and clean up after yourself immediately.
+            Return shared items to designated places after use.
+          </p>
+          <button
+            class="mt-3 flex items-center text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+          >
+            Edit Section
+          </button>
+        </div>
+
+        <!-- Section 5 -->
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center mb-2">
+            <h4 class="font-semibold text-gray-800">5. Bills and Expenses</h4>
+            <p class="text-xs text-gray-500">
+              Last modified by: <span class="font-medium">Ricky</span> at
+              2025-09-22 09:30
+            </p>
+          </div>
+          <p class="text-sm text-gray-700">
+            All shared bills split equally among roommates. Payment due within 5
+            days of receiving bill notification through the app.
+          </p>
+          <button
+            class="mt-3 flex items-center text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+          >
+            Edit Section
+          </button>
+        </div>
+      </div>
+
+      <!-- Add New Section -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm mb-8">
+        <h3 class="text-base font-semibold text-gray-800 mb-4">
+          Add New Section
+        </h3>
+
+        <div class="space-y-3">
+          <input
+            type="text"
+            placeholder="Section Title e.g., Parking Rules, Pet Policy, etc."
+            class="w-full border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+          />
+          <textarea
+            placeholder="Describe the rules and expectations for this section..."
+            class="w-full border border-gray-300 rounded-md py-2 px-3 text-sm h-20 focus:outline-none focus:ring-2 focus:ring-black"
+          ></textarea>
+        </div>
+
+        <div class="flex justify-end space-x-2 mt-4">
+          <button
+            class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+          >
+            Cancel
+          </button>
+          <button
+            class="text-sm bg-black text-white rounded-md py-1 px-3 hover:bg-gray-800"
+          >
+            Save Section
+          </button>
+        </div>
+      </div>
+
+      <!-- Agreement Signatures -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm">
+        <h3 class="text-base font-semibold text-gray-800 mb-4">
+          Agreement Signatures
+        </h3>
+
+        <div class="divide-y divide-gray-200 text-sm">
+          <div class="flex justify-between py-3">
+            <div class="flex items-center space-x-2">
+              <span class="font-medium text-gray-800">Ricky</span>
+              <span
+                class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+                >Signed</span
+              >
+            </div>
+            <p class="text-gray-500">Signed on September 1, 2025</p>
+          </div>
+
+          <div class="flex justify-between py-3">
+            <div class="flex items-center space-x-2">
+              <span class="font-medium text-gray-800">Bryan</span>
+              <span
+                class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+                >Signed</span
+              >
+            </div>
+            <p class="text-gray-500">Signed on September 1, 2025</p>
+          </div>
+
+          <div class="flex justify-between py-3">
+            <div class="flex items-center space-x-2">
+              <span class="font-medium text-gray-800">Alyssa</span>
+              <span
+                class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+                >Signed</span
+              >
+            </div>
+            <p class="text-gray-500">Signed on September 1, 2025</p>
+          </div>
+
+          <div class="flex justify-between py-3">
+            <div class="flex items-center space-x-2">
+              <span class="font-medium text-gray-800">Sam</span>
+              <span
+                class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+                >Signed</span
+              >
+            </div>
+            <p class="text-gray-500">Signed on September 1, 2025</p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

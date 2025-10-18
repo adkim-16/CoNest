@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoNest - Bills & Expenses</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+
+  <body class="bg-gray-50 font-sans">
+    <!-- Top Navbar -->
+    <header
+      class="flex items-center justify-between bg-white px-6 py-3 border-b shadow-sm"
+    >
+      <div class="flex items-center space-x-2">
+        <div class="bg-black text-white p-2 rounded-lg">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="2"
+            stroke="currentColor"
+            class="w-5 h-5"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              d="M2.25 12l8.954-8.955a1.125 1.125 0 011.591 0L21.75 12M4.5 9.75v10.125a.375.375 0 00.375.375H9.75V15a2.25 2.25 0 012.25-2.25h0A2.25 2.25 0 0114.25 15v5.25h4.875a.375.375 0 00.375-.375V9.75M8.25 21h7.5"
+            />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold text-gray-900">CoNest</h1>
+          <p class="text-xs text-gray-500">Roommate Responsibility Tracker</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center space-x-8 text-sm font-medium text-gray-600">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/chores">Chores</a>
+        <a href="/bills" class="text-black border-b-2 border-black pb-1">Bills</a>
+        <a href="/supplies">Supplies</a>
+        <a href="/tasks">Tasks</a>
+        <a href="/agreement">Agreement</a>
+        <a href="/roommates">Roommates</a>
+      </nav>
+
+      <div class="flex items-center space-x-4">
+        <p class="text-sm text-gray-700">Apartment 4B</p>
+        <div
+          class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium"
+        >
+          R
+        </div>
+        <span class="text-sm text-gray-700">Ricky</span>
+        <a href="/" class="flex items-center text-gray-600 hover:text-black">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5 mr-1"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 16l4-4m0 0l-4-4m4 4H7"
+            />
+          </svg>
+          Logout
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-10 py-8">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h2 class="text-2xl font-semibold text-gray-900">Bills & Expenses</h2>
+          <p class="text-gray-500">
+            Track and split household expenses
+          </p>
+        </div>
+        <button
+          class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            />
+          </svg>
+          <span>Add Bill</span>
+        </button>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-3 gap-6 mb-8">
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm text-gray-500 font-medium">Total Monthly Bills</h3>
+            <span class="text-gray-400 text-lg">$</span>
+          </div>
+          <p class="text-2xl font-semibold mt-2">$246.25</p>
+        </div>
+
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm text-gray-500 font-medium">You Owe</h3>
+            <span class="text-gray-400 text-lg">$</span>
+          </div>
+          <p class="text-2xl font-semibold text-red-500 mt-2">$42.88</p>
+        </div>
+
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm text-gray-500 font-medium">Pending Bills</h3>
+            <span class="text-gray-400 text-lg">$</span>
+          </div>
+          <p class="text-2xl font-semibold mt-2">1</p>
+        </div>
+      </div>
+
+      <!-- Current Bills -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm mb-8">
+        <h3 class="text-base font-semibold text-gray-800 mb-4">Current Bills</h3>
+
+        <div class="space-y-4">
+          <!-- Electricity -->
+          <div
+            class="border rounded-lg p-4 flex justify-between items-center hover:bg-gray-50"
+          >
+            <div>
+              <p class="font-medium text-gray-800 flex items-center space-x-2">
+                <span>Electricity</span>
+                <span
+                  class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+                  >paid</span
+                >
+              </p>
+              <p class="text-xs text-gray-500 mt-1">
+                Total: $120.50 • Split between: Ricky, Bryan, Alyssa, Sam • Due:
+                2025-10-01
+              </p>
+              <p class="text-xs text-gray-500">
+                Your share: $30.13 • Paid by: Alex
+              </p>
+            </div>
+          </div>
+
+          <!-- Internet -->
+          <div
+            class="border rounded-lg p-4 flex justify-between items-center hover:bg-gray-50"
+          >
+            <div>
+              <p class="font-medium text-gray-800 flex items-center space-x-2">
+                <span>Internet</span>
+                <span
+                  class="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full"
+                  >pending</span
+                >
+              </p>
+              <p class="text-xs text-gray-500 mt-1">
+                Total: $80.00 • Split between: Ricky, Bryan, Alyssa, Sam • Due:
+                2025-10-05
+              </p>
+              <p class="text-xs text-gray-500">Your share: $20.00</p>
+            </div>
+            <button
+              class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+            >
+              Mark Paid
+            </button>
+          </div>
+
+          <!-- Groceries -->
+          <div
+            class="border rounded-lg p-4 flex justify-between items-center hover:bg-gray-50"
+          >
+            <div>
+              <p class="font-medium text-gray-800 flex items-center space-x-2">
+                <span>Groceries</span>
+                <span
+                  class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full"
+                  >overdue</span
+                >
+              </p>
+              <p class="text-xs text-gray-500 mt-1">
+                Total: $45.75 • Split between: Bryan, Alyssa • Due: 2025-09-30
+              </p>
+              <p class="text-xs text-gray-500">Your share: $22.88</p>
+            </div>
+            <button
+              class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+            >
+              Mark Paid
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roommate Balances -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm">
+        <h3 class="text-base font-semibold text-gray-800 mb-4">
+          Roommate Balances
+        </h3>
+
+        <div class="divide-y divide-gray-200">
+          <div class="flex justify-between py-3 text-sm">
+            <span class="font-medium text-gray-800">Ricky</span>
+            <span class="text-gray-700">$20.00
+              <span class="text-gray-400 text-xs ml-1">outstanding</span></span>
+          </div>
+
+          <div class="flex justify-between py-3 text-sm">
+            <span class="font-medium text-gray-800">Bryan</span>
+            <span class="text-gray-700">$42.88
+              <span class="text-gray-400 text-xs ml-1">outstanding</span></span>
+          </div>
+
+          <div class="flex justify-between py-3 text-sm">
+            <span class="font-medium text-gray-800">Alyssa</span>
+            <span class="text-gray-700">$42.88
+              <span class="text-gray-400 text-xs ml-1">outstanding</span></span>
+          </div>
+
+          <div class="flex justify-between py-3 text-sm">
+            <span class="font-medium text-gray-800">Sam</span>
+            <span class="text-gray-700">$20.00
+              <span class="text-gray-400 text-xs ml-1">outstanding</span></span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

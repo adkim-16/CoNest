@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoNest - Roommate Management</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+
+  <body class="bg-gray-50 font-sans">
+    <!-- Top Navbar -->
+    <header
+      class="flex items-center justify-between bg-white px-6 py-3 border-b shadow-sm"
+    >
+      <div class="flex items-center space-x-2">
+       <div class="bg-black p-2 rounded-lg flex items-center justify-center">
+            <img src="/static/img/home.png" alt="Home icon" class="w-6 h-6" style ="filter: invert(100%) sepia(0%) saturate(7500%) hue-rotate(281deg) brightness(118%) contrast(101%)"/>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-lg font-semibold text-gray-900">CoNest</h1>
+          <p class="text-xs text-gray-500">Roommate Responsibility Tracker</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center space-x-8 text-sm font-medium text-gray-600">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/chores">Chores</a>
+        <a href="/bills">Bills</a>
+        <a href="/supplies">Supplies</a>
+        <a href="/tasks">Tasks</a>
+        <a href="/agreement">Agreement</a>
+        <a href="/roommates" class="text-black border-b-2 border-black pb-1"
+          >Roommates</a
+        >
+      </nav>
+        <p class="text-sm text-gray-700">Apartment 4B</p>
+        <div
+          class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium"
+        >
+          R
+        </div>
+        <span class="text-sm text-gray-700">Ricky</span>
+        <a href="/" class="flex items-center text-gray-600 hover:text-black">
+          <img
+                src="/static/img/right-arrow.png"
+                alt="logout icon"
+                class="w-5 h-5"
+                style="filter: invert(86%) sepia(0%) saturate(6961%) hue-rotate(280deg) brightness(83%) contrast(63%);"
+              />
+          Logout
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-10 py-8">
+      <h2 class="text-2xl font-semibold text-gray-900 mb-2">
+        Roommate Management
+      </h2>
+      <p class="text-gray-500 mb-8">
+        Manage your household members and settings
+      </p>
+
+      <!-- Profile -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm mb-8">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <h3 class="font-semibold text-gray-800 mb-1">My Profile</h3>
+            <p class="text-sm text-gray-500">
+              Your personal information and settings
+            </p>
+          </div>
+          <button
+            class="flex items-center border border-gray-300 text-gray-700 text-sm rounded-md py-1.5 px-3 hover:bg-gray-100"
+          >
+            <img
+                src="/static/img/plus.png"
+                alt="edit icon"
+                class="w-4 h-4"
+                style="filter: invert(55%) sepia(2%) saturate(13%) hue-rotate(321deg) brightness(91%) contrast(85%);"
+              /> Edit Profile
+          </button>
+        </div>
+
+        <div class="flex items-center mt-4 space-x-4">
+          <div
+            class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-lg font-semibold text-gray-600"
+          >
+            A
+          </div>
+          <div>
+            <p class="text-gray-800 font-medium flex items-center">
+              Ricky
+              <span
+                class="ml-2 bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+                >Admin</span
+              >
+            </p>
+            <p class="text-sm text-gray-500">ricky@gmail.com</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Household Info -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm mb-8">
+        <h3 class="font-semibold text-gray-800 mb-1">Household Information</h3>
+        <p class="text-sm text-gray-500 mb-4">
+          Your household details and invite code
+        </p>
+
+        <div class="grid grid-cols-2 gap-4 text-sm mb-4">
+          <div>
+            <p class="text-gray-500">Household Name</p>
+            <p class="font-medium text-gray-800">Apartment 4B</p>
+          </div>
+          <div>
+            <p class="text-gray-500">Total Members</p>
+            <p class="font-medium text-gray-800">4 roommates</p>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-gray-500 text-sm mb-1">Household Invite Code</p>
+          <div
+            class="flex items-center border border-gray-300 rounded-md bg-gray-50"
+          >
+            <input
+              type="text"
+              readonly
+              value="HOUSE-APT4B"
+              class="w-full bg-gray-50 text-gray-800 py-2 px-3 text-sm rounded-l-md focus:outline-none"
+            />
+            <button
+              class="px-3 py-2 hover:bg-gray-100 rounded-r-md border-l border-gray-300"
+            >
+              <img
+                src="/static/img/right-arrow.png"
+                alt="share icon"
+                class="w-4 h-4"
+                style="filter: invert(55%) sepia(2%) saturate(13%) hue-rotate(321deg) brightness(91%) contrast(85%);"
+              />
+              </svg>
+            </button>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">
+            Share this code with your roommates so they can join your household
+          </p>
+        </div>
+      </div>
+
+      <!-- Invite Roommates -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm mb-8">
+        <h3 class="font-semibold text-gray-800 mb-1">Invite Roommates</h3>
+        <p class="text-sm text-gray-500 mb-3">
+          Add new members to your household
+        </p>
+
+        <div
+          class="flex justify-between items-center border border-gray-200 rounded-md bg-gray-50 py-3 px-4"
+        >
+          <div class="flex items-center space-x-3 text-sm text-gray-700">
+            <img
+                src="/static/img/plus.png"
+                alt="edit icon"
+                class="w-4 h-4"
+                style="filter: invert(55%) sepia(2%) saturate(13%) hue-rotate(321deg) brightness(91%) contrast(85%);"
+              />
+            <p>
+              You can invite roommates by email or share the household code
+              <span class="font-semibold">HOUSE-APT4B</span> with them directly.
+            </p>
+          </div>
+          <button
+            class="bg-black text-white text-sm py-1.5 px-4 rounded-md hover:bg-gray-800 flex items-center space-x-2"
+          >
+            <img
+                src="/static/img/plus.png"
+                alt="edit icon"
+                class="w-4 h-4"
+                style="filter: invert(100%) sepia(0%) saturate(1%) hue-rotate(307deg) brightness(103%) contrast(101%);"
+              />
+            <span> Send Invite</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Current Roommates -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm">
+        <h3 class="font-semibold text-gray-800 mb-1">
+          Current Roommates (4)
+        </h3>
+        <p class="text-sm text-gray-500 mb-4">
+          Manage your household members
+        </p>
+
+        <div class="divide-y divide-gray-200">
+          <!-- Ricky -->
+          <div class="flex justify-between items-center py-3">
+            <div class="flex items-center space-x-4">
+              <div
+                class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-medium"
+              >
+                A
+              </div>
+              <div>
+                <p class="font-medium text-gray-800 flex items-center">
+                  Ricky
+                  <span
+                    class="ml-2 bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+                    >Admin</span
+                  >
+                </p>
+                <p class="text-sm text-gray-500">ricky@gmail.com</p>
+              </div>
+            </div>
+            <span
+              class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+              >active</span
+            >
+          </div>
+
+          <!-- Bryan -->
+          <div class="flex justify-between items-center py-3">
+            <div class="flex items-center space-x-4">
+              <div
+                class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-medium"
+              >
+                J
+              </div>
+              <div>
+                <p class="font-medium text-gray-800">Bryan</p>
+                <p class="text-sm text-gray-500">bryan@gmail.com</p>
+              </div>
+            </div>
+            <span
+              class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+              >active</span
+            >
+          </div>
+
+          <!-- Alyssa -->
+          <div class="flex justify-between items-center py-3">
+            <div class="flex items-center space-x-4">
+              <div
+                class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-medium"
+              >
+                T
+              </div>
+              <div>
+                <p class="font-medium text-gray-800">Alyssa</p>
+                <p class="text-sm text-gray-500">alyssa@gmail.edu</p>
+              </div>
+            </div>
+            <span
+              class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+              >active</span
+            >
+          </div>
+
+          <!-- Sam -->
+          <div class="flex justify-between items-center py-3">
+            <div class="flex items-center space-x-4">
+              <div
+                class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-medium"
+              >
+                S
+              </div>
+              <div>
+                <p class="font-medium text-gray-800">Sam</p>
+                <p class="text-sm text-gray-500">sam@gmail.com</p>
+              </div>
+            </div>
+            <span
+              class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+              >active</span
+            >
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

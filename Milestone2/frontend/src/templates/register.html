@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CoNest - Register</title>
     <link rel="stylesheet" href="/static/css/styles.css" />
+    <script src="/static/js/auth.js"></script>
   </head>
   <body class="bg-white flex min-h-screen items-center justify-center font-sans">
     <div class="flex w-full max-w-5xl rounded-2xl shadow-md overflow-hidden">
@@ -112,14 +113,38 @@
             Set up your CoNest account and household
           </p>
 
-          <div class="space-y-4">
+          <form id="register-form" class="space-y-4">
             <div>
-              <label class="text-sm font-medium text-gray-700">Full Name</label>
+              <label class="text-sm font-medium text-gray-700">Username</label>
               <input
+                id="username-input"
                 type="text"
-                placeholder="Enter your full name"
+                placeholder="Choose a username"
                 class="w-full border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                required
               />
+              <p id="username-error" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-sm font-medium text-gray-700">First Name</label>
+                <input
+                  id="firstname-input"
+                  type="text"
+                  placeholder="First name"
+                  class="w-full border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                />
+              </div>
+              <div>
+                <label class="text-sm font-medium text-gray-700">Last Name</label>
+                <input
+                  id="lastname-input"
+                  type="text"
+                  placeholder="Last name"
+                  class="w-full border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                />
+              </div>
             </div>
 
             <div>
@@ -136,11 +161,14 @@
                   />
                 </span>
                 <input
+                  id="email-input"
                   type="email"
                   placeholder="Enter your email"
                   class="w-full border border-gray-300 rounded-md py-2 pl-10 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                  required
                 />
               </div>
+              <p id="email-error" class="hidden text-xs text-red-600 mt-1"></p>
             </div>
 
             <div>
@@ -157,13 +185,15 @@
                   />
                 </span>
                 <input
+                  id="password-input"
                   type="password"
                   placeholder="Create a password (min 6 characters)"
                   class="w-full border border-gray-300 rounded-md py-2 pl-10 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                  required
                 />
                 <button
                   type="button"
-                  class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600"
+                  class="toggle-password absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600"
                 >
                   <img
                     src="/static/img/visible.png"
@@ -173,6 +203,7 @@
                   />
                 </button>
               </div>
+              <p id="password-error" class="hidden text-xs text-red-600 mt-1"></p>
             </div>
 
             <div>
@@ -191,72 +222,23 @@
                   />
                 </span>
                 <input
+                  id="confirm-password-input"
                   type="password"
                   placeholder="Confirm your password"
                   class="w-full border border-gray-300 rounded-md py-2 pl-10 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                  required
                 />
               </div>
+              <p id="confirm-password-error" class="hidden text-xs text-red-600 mt-1"></p>
             </div>
 
-            <hr class="my-4" />
-
-            <p class="text-sm font-medium text-gray-700">Household Setup</p>
-
-            <div class="space-y-2">
-              <label
-                class="flex items-center justify-between border rounded-lg p-3 cursor-pointer hover:bg-gray-50"
-              >
-                <div>
-                  <input
-                    type="radio"
-                    name="household"
-                    class="text-black focus:ring-black"
-                    checked
-                  />
-                  <span class="ml-2 font-medium">Create New Household</span>
-                  <p class="text-sm text-gray-500">
-                    Start a new household and invite roommates
-                  </p>
-                </div>
-              </label>
-
-              <label
-                class="flex items-center justify-between border rounded-lg p-3 cursor-pointer hover:bg-gray-50"
-              >
-                <div>
-                  <input
-                    type="radio"
-                    name="household"
-                    class="text-black focus:ring-black"
-                  />
-                  <span class="ml-2 font-medium">Join Existing Household</span>
-                  <p class="text-sm text-gray-500">
-                    Use an invite code from your roommate
-                  </p>
-                </div>
-              </label>
-            </div>
-
-            <div>
-              <label class="text-sm font-medium text-gray-700"
-                >Household Name</label
-              >
-              <input
-                type="text"
-                placeholder="e.g., Apartment 4B, Main Street House"
-                class="w-full border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-              />
-              <p class="text-xs text-gray-500 mt-1">
-                Choose a name to identify your household
-              </p>
-            </div>
-
-            <a
-              href="/dashboard"
+            <button
+              type="submit"
               class="block w-full bg-black text-white py-2 rounded-md hover:bg-gray-800 transition text-center"
             >
               Create Account
-            </a>
+            </button>
+          </form>
 
             <p class="text-sm text-center text-gray-500 mt-4">
               Already have an account?
@@ -266,5 +248,6 @@
         </div>
       </div>
     </div>
+    <script src="/static/js/register.js"></script>
   </body>
 </html>

@@ -1,38 +1,59 @@
 const { Router } = require("express");
-const { users } = require("../data/users.js");
+const db = require("../db");
+const { authenticateToken } = require("../middleware/auth");
 
 const router = Router();
 
-router.get("/", (req, res) => {
-  const safeUsers = users.map((user) => ({
-    id: user.id,
-    username: user.username,
-    email: user.email,
-    firstName: user.firstName,
-    lastName: user.lastName,
-    dateCreated: user.dateCreated,
-  }));
+// Get all users (requires authentication)
+router.get("/", authenticateToken, async (req, res) => {
+  try {
+    const users = await db.query(
+      'SELECT id, username, email, first_name, last_name, date_created FROM users'
+    );
 
-  res.json({ data: safeUsers });
+    const safeUsers = users.map((user) => ({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      firstName: user.first_name,
+      lastName: user.last_name,
+      dateCreated: user.date_created,
+    }));
+
+    res.json({ data: safeUsers });
+  } catch (err) {
+    console.error('Get users error:', err);
+    res.status(500).json({ error: "internal server error" });
+  }
 });
 
-router.get("/:id", (req, res) => {
-  const user = users.find((u) => u.id === req.params.id);
+// Get user by ID (requires authentication)
+router.get("/:id", authenticateToken, async (req, res) => {
+  try {
+    const users = await db.query(
+      'SELECT id, username, email, first_name, last_name, date_created FROM users WHERE id = ? LIMIT 1',
+      [req.params.id]
+    );
 
-  if (!user) {
-    return res.status(404).json({ error: "user not found" });
+    if (users.length === 0) {
+      return res.status(404).json({ error: "user not found" });
+    }
+
+    const user = users[0];
+    const safeUser = {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      firstName: user.first_name,
+      lastName: user.last_name,
+      dateCreated: user.date_created,
+    };
+
+    res.json({ data: safeUser });
+  } catch (err) {
+    console.error('Get user error:', err);
+    res.status(500).json({ error: "internal server error" });
   }
-
-  const safeUser = {
-    id: user.id,
-    username: user.username,
-    email: user.email,
-    firstName: user.firstName,
-    lastName: user.lastName,
-    dateCreated: user.dateCreated,
-  };
-
-  res.json({ data: safeUser });
 });
 
 module.exports = router;

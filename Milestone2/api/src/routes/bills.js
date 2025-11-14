@@ -1,15 +1,16 @@
 const { Router } = require("express");
 const { bills } = require("../data/bills.js");
+const { authenticateToken } = require("../middleware/auth");
 
 const router = Router();
 
 const STATUS = new Set(["Pending", "Overdue", "Paid"]);
 
-router.get("/", (req, res) => {
+router.get("/", authenticateToken, (req, res) => {
   res.json({ data: bills });
 });
 
-router.post("/", (req, res) => {
+router.post("/", authenticateToken, (req, res) => {
   const { title, total, paidBy, deadline, status, split } = req.body || {};
 
   if (!title || !total || !split) {
@@ -67,7 +68,7 @@ router.post("/", (req, res) => {
 /**
  * WIP, need to figure out some logic here.
  */
-router.put("/:id", (req, res) => {
+router.put("/:id", authenticateToken, (req, res) => {
   const idx = bills.findIndex((b) => b.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: "bill not found" });
 

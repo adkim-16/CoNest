@@ -1,11 +1,13 @@
 const { Router } = require("express");
-const { users } = require("../data/users.js");
+const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
+const db = require("../db");
+const { authenticateToken } = require("../middleware/auth");
 
 const router = Router();
 
-const sessions = new Map();
-
-router.post("/login", (req, res) => {
+// Login endpoint
+router.post("/login", async (req, res) => {
   const { username, password } = req.body || {};
 
   if (!username || !password) {
@@ -14,39 +16,55 @@ router.post("/login", (req, res) => {
       .json({ error: "username and password are required" });
   }
 
-  const user = users.find(
-    (u) => u.username === username || u.email === username
-  );
+  try {
+    // Find user by username or email
+    const users = await db.query(
+      "SELECT * FROM users WHERE username = ? OR email = ? LIMIT 1",
+      [username, username]
+    );
 
-  if (!user) {
-    return res.status(401).json({ error: "invalid credentials" });
+    if (users.length === 0) {
+      return res.status(401).json({ error: "invalid credentials" });
+    }
+
+    const user = users[0];
+
+    // Compare password with hashed password
+    const validPassword = await bcrypt.compare(password, user.password_hash);
+    if (!validPassword) {
+      return res.status(401).json({ error: "invalid credentials" });
+    }
+
+    // Generate JWT token
+    const token = jwt.sign(
+      {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+      },
+      process.env.API_SECRET_KEY,
+      { expiresIn: "24h" }
+    );
+
+    res.json({
+      message: "login successful",
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        firstName: user.first_name,
+        lastName: user.last_name,
+      },
+      token: token,
+    });
+  } catch (err) {
+    console.error("Login error:", err);
+    res.status(500).json({ error: "internal server error" });
   }
-
-  if (user.password !== password) {
-    return res.status(401).json({ error: "invalid credentials" });
-  }
-
-  const sessionId = `session_${Date.now()}_${Math.random()}`;
-  sessions.set(sessionId, {
-    userId: user.id,
-    username: user.username,
-    loginTime: new Date().toISOString(),
-  });
-
-  res.json({
-    message: "login successful",
-    user: {
-      id: user.id,
-      username: user.username,
-      email: user.email,
-      firstName: user.firstName,
-      lastName: user.lastName,
-    },
-    sessionId: sessionId,
-  });
 });
 
-router.post("/register", (req, res) => {
+// Register endpoint
+router.post("/register", async (req, res) => {
   const { username, email, password, firstName, lastName } = req.body || {};
 
   if (!username || !email || !password) {
@@ -55,53 +73,96 @@ router.post("/register", (req, res) => {
       .json({ error: "username, email, and password are required" });
   }
 
-  const existingUser = users.find(
-    (u) => u.username === username || u.email === email
-  );
-
-  if (existingUser) {
-    return res.status(409).json({ error: "username or email already exists" });
+  // Basic password validation
+  if (password.length < 6) {
+    return res
+      .status(400)
+      .json({ error: "password must be at least 6 characters" });
   }
 
-  const newUser = {
-    id: String(users.length + 1),
-    username,
-    email,
-    firstName: firstName || null,
-    lastName: lastName || null,
-    password: password,
-    dateCreated: new Date().toISOString(),
-  };
+  try {
+    // Check if username or email already exists
+    const existingUsers = await db.query(
+      "SELECT * FROM users WHERE username = ? OR email = ? LIMIT 1",
+      [username, email]
+    );
 
-  users.push(newUser);
+    if (existingUsers.length > 0) {
+      return res
+        .status(409)
+        .json({ error: "username or email already exists" });
+    }
 
-  res.status(201).json({
-    message: "registration successful",
-    user: {
-      id: newUser.id,
-      username: newUser.username,
-      email: newUser.email,
-      firstName: newUser.firstName,
-      lastName: newUser.lastName,
-      dateCreated: newUser.dateCreated,
-    },
-  });
+    // Hash password
+    const saltRounds = 10;
+    const passwordHash = await bcrypt.hash(password, saltRounds);
+
+    // Insert new user
+    const result = await db.query(
+      "INSERT INTO users (username, email, password_hash, first_name, last_name) VALUES (?, ?, ?, ?, ?)",
+      [username, email, passwordHash, firstName || null, lastName || null]
+    );
+
+    const newUserId = Number(result.insertId);
+
+    // Generate JWT token for automatic login
+    const token = jwt.sign(
+      {
+        id: newUserId,
+        username: username,
+        email: email,
+      },
+      process.env.API_SECRET_KEY,
+      { expiresIn: "24h" }
+    );
+
+    res.status(201).json({
+      message: "registration successful",
+      user: {
+        id: newUserId,
+        username: username,
+        email: email,
+        firstName: firstName || null,
+        lastName: lastName || null,
+      },
+      token: token,
+    });
+  } catch (err) {
+    console.error("Registration error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
 });
 
-router.post("/logout", (req, res) => {
-  const { sessionId } = req.body || {};
-
-  if (!sessionId) {
-    return res.status(400).json({ error: "sessionId is required" });
-  }
-
-  const sessionExists = sessions.delete(sessionId);
-
-  if (!sessionExists) {
-    return res.status(404).json({ error: "session not found" });
-  }
-
+// Logout endpoint
+router.post("/logout", authenticateToken, (req, res) => {
   res.json({ message: "logout successful" });
+});
+
+// Get current user info
+router.get("/me", authenticateToken, async (req, res) => {
+  try {
+    const users = await db.query(
+      "SELECT id, username, email, first_name, last_name, date_created FROM users WHERE id = ? LIMIT 1",
+      [req.user.id]
+    );
+
+    if (users.length === 0) {
+      return res.status(404).json({ error: "user not found" });
+    }
+
+    const user = users[0];
+    res.json({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      firstName: user.first_name,
+      lastName: user.last_name,
+      dateCreated: user.date_created,
+    });
+  } catch (err) {
+    console.error("Get user error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
 });
 
 module.exports = router;

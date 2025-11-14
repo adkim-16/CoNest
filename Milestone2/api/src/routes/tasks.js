@@ -1,16 +1,17 @@
 const { Router } = require("express");
 const { tasks } = require("../data/tasks.js");
+const { authenticateToken } = require("../middleware/auth");
 
 const router = Router();
 
 const STATUS = new Set(["Pending", "In Progress", "Completed"]);
 const PRIORITY = new Set(["low priority", "medium priority", "high priority"]);
 
-router.get("/", (req, res) => {
+router.get("/", authenticateToken, (req, res) => {
   res.json({ data: tasks });
 });
 
-router.post("/", (req, res) => {
+router.post("/", authenticateToken, (req, res) => {
   const {
     title,
     description,
@@ -60,7 +61,7 @@ router.post("/", (req, res) => {
     .json({ data: newTask });
 });
 
-router.put("/:id", (req, res) => {
+router.put("/:id", authenticateToken, (req, res) => {
   const idx = tasks.findIndex((t) => t.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: "task not found" });
 

@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CoNest - Login</title>
     <link rel="stylesheet" href="./static/css/styles.css" />
+    <script src="/static/js/auth.js"></script>
   </head>
   <body class="bg-white flex min-h-screen items-center justify-center font-sans">
     <div class="flex w-full max-w-5xl rounded-2xl shadow-md overflow-hidden">
@@ -97,7 +98,7 @@
             Sign in to your household dashboard
           </p>
 
-          <div class="space-y-4">
+          <form id="login-form" class="space-y-4">
             <div>
               <label class="text-sm font-medium text-gray-700">Email</label>
               <div class="relative mt-1">
@@ -112,11 +113,14 @@
                   />
                 </span>
                 <input
-                  type="email"
-                  placeholder="Enter your email"
+                  id="email-input"
+                  type="text"
+                  placeholder="Enter your email or username"
                   class="w-full border border-gray-300 rounded-md py-2 pl-10 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                  required
                 />
               </div>
+              <p id="email-error" class="hidden text-xs text-red-600 mt-1"></p>
             </div>
 
             <div>
@@ -133,11 +137,14 @@
                   />
                 </span>
                 <input
+                  id="password-input"
                   type="password"
                   placeholder="Enter your password"
                   class="w-full border border-gray-300 rounded-md py-2 pl-10 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                  required
                 />
                 <button
+                  id="toggle-password"
                   type="button"
                   class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600"
                 >
@@ -149,14 +156,16 @@
                   />
                 </button>
               </div>
+              <p id="password-error" class="hidden text-xs text-red-600 mt-1"></p>
             </div>
 
-            <a
-              href="/dashboard"
+            <button
+              type="submit"
               class="block w-full bg-black text-white py-2 rounded-md hover:bg-gray-800 transition text-center"
             >
               Sign In
-            </a>
+            </button>
+          </form>
 
             <div class="flex items-center justify-center space-x-2 text-gray-400">
               <div class="h-px w-16 bg-gray-200"></div>
@@ -178,5 +187,6 @@
         </div>
       </div>
     </div>
+    <script src="/static/js/login.js"></script>
   </body>
 </html>

@@ -1,13 +1,14 @@
 const { Router } = require("express");
 const { agreements } = require("../data/agreements.js");
+const { authenticateToken } = require("../middleware/auth");
 
 const router = Router();
 
-router.get("/", (req, res) => {
+router.get("/", authenticateToken, (req, res) => {
   res.json({ data: agreements });
 });
 
-router.post("/", (req, res) => {
+router.post("/", authenticateToken, (req, res) => {
   const { title, description } = req.body || {};
 
   if (!title) {
@@ -31,7 +32,7 @@ router.post("/", (req, res) => {
     .json({ data: newAgreement });
 });
 
-router.put("/:id", (req, res) => {
+router.put("/:id", authenticateToken, (req, res) => {
   const idx = agreements.findIndex((a) => a.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: "agreement not found" });
 

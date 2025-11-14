@@ -1,5 +1,6 @@
 const { Router } = require("express");
 const { supplies } = require("../data/supplies.js");
+const { authenticateToken } = require("../middleware/auth");
 
 const router = Router();
 
@@ -7,11 +8,11 @@ const STATUS = new Set(["Expiring Soon", "Expired"]);
 
 const TAG = new Set(["Food", "Household", "Personal"]);
 
-router.get("/", (req, res) => {
+router.get("/", authenticateToken, (req, res) => {
   res.json({ data: supplies });
 });
 
-router.post("/", (req, res) => {
+router.post("/", authenticateToken, (req, res) => {
   const { title, tag, status, addedBy, purchaseDate, expDate } = req.body || {};
   if (!title || !tag || !addedBy) {
     return res
@@ -67,7 +68,7 @@ router.post("/", (req, res) => {
   return res.status(201).json({ data: newSupply });
 });
 
-router.put("/:id", (req, res) => {
+router.put("/:id", authenticateToken, (req, res) => {
   const idx = supplies.findIndex((s) => s.id === req.params.id);
   if (idx === -1) return res.status(404).json({ error: "supply not found" });
 

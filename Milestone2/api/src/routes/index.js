@@ -14,6 +14,6 @@ router.use("/supplies", suppliesRouter);
 router.use("/tasks", tasksRouter);
 router.use("/agreements", agreementRouter);
 router.use("/users", usersRouter);
-router.use("/", authRouter);
+router.use("/auth", authRouter);
 
 module.exports = router;

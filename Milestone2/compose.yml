@@ -3,7 +3,7 @@ services:
     image: mariadb:latest
     restart: unless-stopped
     ports:
-      # Optionally, make the DB accessible from outside of the Docker network if needed
+      # Make the DB accessible from outside of the Docker network if needed
       - 3307:3306
     volumes:
       # Mount a volume for mariadb's persistent files for lifecylce outside of stack
@@ -16,10 +16,10 @@ services:
   api:
     build: ./api
     restart: unless-stopped
-    ports:
-      - 3000:3000
     volumes:
       - ./api/src:/app/src
+    environment:
+      - PORT=80
     env_file:
       - .env
 

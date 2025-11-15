@@ -47,78 +47,10 @@ router.post("/", authenticateToken, async (req, res) => {
   if (!title || !assignedTo) {
     return res.status(400).json({ error: "title and assignedTo are required" });
   }
-});
 
-// Get current week chores
-router.get("/current-week", authenticateToken, async (req, res) => {
-  try {
-    // Get user's household_id
-    const householdMembers = await db.query(
-      `SELECT household_id 
-       FROM household_members 
-       WHERE user_id = ? 
-       LIMIT 1`,
-      [req.user.id]
-    );
-
-    if (householdMembers.length === 0) {
-      return res.json({ data: [] });
-    }
-
-    const householdId = householdMembers[0].household_id;
-
-    // Calculate current week range (Sunday to Saturday)
-    const now = new Date();
-    const dayOfWeek = now.getDay(); // 0 = Sunday, 6 = Saturday
-    const startOfWeek = new Date(now);
-    startOfWeek.setDate(now.getDate() - dayOfWeek);
-    startOfWeek.setHours(0, 0, 0, 0);
-    
-    const endOfWeek = new Date(startOfWeek);
-    endOfWeek.setDate(startOfWeek.getDate() + 6);
-    endOfWeek.setHours(23, 59, 59, 999);
-
-    // Get chores assigned for the current week
-    // For weekly chores, due date is 7 days after last_assigned_date
-    const chores = await db.query(
-      `SELECT c.id, c.name, c.description, c.assigned_to, c.frequency, 
-              c.last_assigned_date, c.date_created,
-              u.first_name, u.last_name, u.username,
-              DATE_ADD(c.last_assigned_date, INTERVAL 7 DAY) as due_date
-       FROM chores c
-       LEFT JOIN users u ON c.assigned_to = u.id
-       WHERE c.household_id = ?
-         AND c.last_assigned_date IS NOT NULL
-         AND DATE_ADD(c.last_assigned_date, INTERVAL 7 DAY) >= ?
-         AND DATE_ADD(c.last_assigned_date, INTERVAL 7 DAY) <= ?
-       ORDER BY due_date, c.name`,
-      [householdId, startOfWeek, endOfWeek]
-    );
-
-    const formattedChores = chores.map((chore) => {
-      const dueDate = new Date(chore.due_date);
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const dueDateOnly = new Date(dueDate);
-      dueDateOnly.setHours(0, 0, 0, 0);
-      
-      // Determine status: for now, default to Pending (can be updated when completion tracking is added)
-      // Status can be: "Pending", "Completed", "Overdue"
-      const status = "Pending";
-
-      return {
-        id: chore.id,
-        name: chore.name,
-        description: chore.description,
-        assignedTo: chore.assigned_to,
-        assignedToName: chore.first_name 
-          ? `${chore.first_name} ${chore.last_name || ''}`.trim() 
-          : chore.username || "Unassigned",
-        frequency: chore.frequency,
-        lastAssignedDate: chore.last_assigned_date,
-        dueDate: dueDate.toISOString().split('T')[0], // Format as YYYY-MM-DD
-        status: status,
-      };
+  if (status && !STATUS.has(status)) {
+    return res.status(400).json({
+      error: "status must be 'Pending', 'In Progress', or 'Completed'",
     });
   }
 
@@ -170,6 +102,80 @@ router.get("/current-week", authenticateToken, async (req, res) => {
   }
 });
 
+// GET /chores/current-week - chores assigned in the current week for the user's household
+router.get("/current-week", authenticateToken, async (req, res) => {
+  try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({ data: [] });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Calculate current week range (Sunday to Saturday)
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0 = Sunday, 6 = Saturday
+    const startOfWeek = new Date(now);
+    startOfWeek.setDate(now.getDate() - dayOfWeek);
+    startOfWeek.setHours(0, 0, 0, 0);
+
+    const endOfWeek = new Date(startOfWeek);
+    endOfWeek.setDate(startOfWeek.getDate() + 6);
+    endOfWeek.setHours(23, 59, 59, 999);
+
+    // Get chores assigned for the current week
+    // For weekly chores, due date is 7 days after last_assigned_date
+    const chores = await db.query(
+      `SELECT c.id, c.name, c.description, c.assigned_to, c.frequency,
+              c.last_assigned_date, c.date_created,
+              u.first_name, u.last_name, u.username,
+              DATE_ADD(c.last_assigned_date, INTERVAL 7 DAY) as due_date
+       FROM chores c
+       LEFT JOIN users u ON c.assigned_to = u.id
+       WHERE c.household_id = ?
+         AND c.last_assigned_date IS NOT NULL
+         AND DATE_ADD(c.last_assigned_date, INTERVAL 7 DAY) >= ?
+         AND DATE_ADD(c.last_assigned_date, INTERVAL 7 DAY) <= ?
+       ORDER BY due_date, c.name`,
+      [householdId, startOfWeek, endOfWeek]
+    );
+
+    const formattedChores = chores.map((chore) => {
+      const dueDate = new Date(chore.due_date);
+
+      // For now, status is always "Pending"; could be computed based on due date/completion later
+      const status = "Pending";
+
+      return {
+        id: chore.id,
+        name: chore.name,
+        description: chore.description,
+        assignedTo: chore.assigned_to,
+        assignedToName: chore.first_name
+          ? `${chore.first_name} ${chore.last_name || ''}`.trim()
+          : chore.username || "Unassigned",
+        frequency: chore.frequency,
+        lastAssignedDate: chore.last_assigned_date,
+        dueDate: dueDate.toISOString().split("T")[0], // YYYY-MM-DD
+        status,
+      };
+    });
+
+    return res.json({ data: formattedChores });
+  } catch (err) {
+    console.error("Get current-week chores error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
 // PUT /chores/:id - update an existing chore in the database
 router.put("/:id", authenticateToken, async (req, res) => {
   const choreId = Number(req.params.id);
@@ -183,15 +189,12 @@ router.put("/:id", authenticateToken, async (req, res) => {
     return res.status(400).json({
       error: "PUT requires full chore: { title, assignedTo, deadline, status }",
     });
+  }
 
-    res.json({
-      frequency: frequency,
-      distributionMethod: "Random (no repeats)",
-      nextAssignment: nextAssignment,
+  if (!STATUS.has(status)) {
+    return res.status(400).json({
+      error: "status must be 'Pending', 'In Progress', or 'Completed'",
     });
-  } catch (err) {
-    console.error("Get assignment rules error:", err);
-    res.status(500).json({ error: "internal server error" });
   }
 
   try {
@@ -238,8 +241,5 @@ router.put("/:id", authenticateToken, async (req, res) => {
     res.status(500).json({ error: "internal server error" });
   }
 });
-
-// POST and PUT routes would need to be implemented with database operations
-// Currently not implemented - using database for GET endpoints only
 
 module.exports = router;

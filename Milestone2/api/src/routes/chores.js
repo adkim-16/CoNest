@@ -4,53 +4,48 @@ const { authenticateToken } = require("../middleware/auth");
 
 const router = Router();
 
-// Get all chores for the user's household
+const STATUS = new Set(["Pending", "In Progress", "Completed"]);
+
+// GET /chores - fetch all chores from the database
 router.get("/", authenticateToken, async (req, res) => {
   try {
-    // Get user's household_id
-    const householdMembers = await db.query(
-      `SELECT household_id 
-       FROM household_members 
-       WHERE user_id = ? 
-       LIMIT 1`,
-      [req.user.id]
+    const rows = await db.query(
+      `
+      SELECT
+        c.id,
+        c.name,
+        c.status,
+        c.deadline,
+        u.username AS assigned_to_username
+      FROM chores c
+      LEFT JOIN users u ON c.assigned_to = u.id
+      WHERE c.household_id = ?
+      ORDER BY c.id
+      `,
+      [1] // For now, use the single seeded household with id = 1
     );
 
-    if (householdMembers.length === 0) {
-      return res.json({ data: [] });
-    }
-
-    const householdId = householdMembers[0].household_id;
-
-    // Get all chores for this household
-    const chores = await db.query(
-      `SELECT c.id, c.name, c.description, c.assigned_to, c.frequency, 
-              c.last_assigned_date, c.date_created,
-              u.first_name, u.last_name, u.username
-       FROM chores c
-       LEFT JOIN users u ON c.assigned_to = u.id
-       WHERE c.household_id = ?
-       ORDER BY c.last_assigned_date DESC, c.name`,
-      [householdId]
-    );
-
-    const formattedChores = chores.map((chore) => ({
-      id: chore.id,
-      name: chore.name,
-      description: chore.description,
-      assignedTo: chore.assigned_to,
-      assignedToName: chore.first_name 
-        ? `${chore.first_name} ${chore.last_name || ''}`.trim() 
-        : chore.username || null,
-      frequency: chore.frequency,
-      lastAssignedDate: chore.last_assigned_date,
-      dateCreated: chore.date_created,
+    const chores = rows.map((row) => ({
+      id: String(row.id),
+      title: row.name,
+      status: row.status,
+      deadline: row.deadline ? row.deadline.toISOString().split("T")[0] : null,
+      assignedTo: row.assigned_to_username || null,
     }));
 
-    res.json({ data: formattedChores });
+    res.json({ data: chores });
   } catch (err) {
     console.error("Get chores error:", err);
     res.status(500).json({ error: "internal server error" });
+  }
+});
+
+// POST /chores - create a new chore in the database
+router.post("/", authenticateToken, async (req, res) => {
+  const { title, assignedTo, deadline, status } = req.body || {};
+
+  if (!title || !assignedTo) {
+    return res.status(400).json({ error: "title and assignedTo are required" });
   }
 });
 
@@ -125,63 +120,68 @@ router.get("/current-week", authenticateToken, async (req, res) => {
         status: status,
       };
     });
+  }
 
-    res.json({ data: formattedChores });
+  try {
+    // Look up the user by username to get their id
+    const users = await db.query(
+      "SELECT id FROM users WHERE username = ? LIMIT 1",
+      [assignedTo]
+    );
+
+    if (users.length === 0) {
+      return res.status(400).json({ error: "assignedTo user not found" });
+    }
+
+    const assignedToId = users[0].id;
+
+    // Insert into chores table
+    const result = await db.query(
+      `
+      INSERT INTO chores (household_id, name, description, assigned_to, frequency, status, deadline)
+      VALUES (?, ?, NULL, ?, 'weekly', ?, ?)
+      `,
+      [
+        1, // household_id
+        title,
+        assignedToId,
+        status ?? "Pending",
+        deadline || null,
+      ]
+    );
+
+    const newId = Number(result.insertId);
+
+    const newChore = {
+      id: String(newId),
+      title,
+      assignedTo,
+      deadline: deadline ?? null,
+      status: status ?? "Pending",
+    };
+
+    return res
+      .status(201)
+      .location(`/api/chores/${newChore.id}`)
+      .json({ data: newChore });
   } catch (err) {
-    console.error("Get current week chores error:", err);
+    console.error("Create chore error:", err);
     res.status(500).json({ error: "internal server error" });
   }
 });
 
-// Get chore assignment rules
-router.get("/assignment-rules", authenticateToken, async (req, res) => {
-  try {
-    // Get user's household_id
-    const householdMembers = await db.query(
-      `SELECT household_id 
-       FROM household_members 
-       WHERE user_id = ? 
-       LIMIT 1`,
-      [req.user.id]
-    );
+// PUT /chores/:id - update an existing chore in the database
+router.put("/:id", authenticateToken, async (req, res) => {
+  const choreId = Number(req.params.id);
+  if (!Number.isInteger(choreId) || choreId <= 0) {
+    return res.status(400).json({ error: "invalid id" });
+  }
 
-    if (householdMembers.length === 0) {
-      return res.json({
-        frequency: "Weekly (every Sunday)",
-        distributionMethod: "Random (no repeats)",
-        nextAssignment: null,
-      });
-    }
+  const { title, assignedTo, deadline, status } = req.body || {};
 
-    const householdId = householdMembers[0].household_id;
-
-    // Get the most common frequency from chores
-    const frequencyResult = await db.query(
-      `SELECT frequency, COUNT(*) as count
-       FROM chores
-       WHERE household_id = ? AND frequency IS NOT NULL
-       GROUP BY frequency
-       ORDER BY count DESC
-       LIMIT 1`,
-      [householdId]
-    );
-
-    const frequency = frequencyResult.length > 0 && frequencyResult[0].frequency 
-      ? `Weekly (every Sunday)` 
-      : "Weekly (every Sunday)";
-
-    // Calculate next assignment date (next Sunday)
-    const now = new Date();
-    const dayOfWeek = now.getDay(); // 0 = Sunday, 6 = Saturday
-    const nextSunday = new Date(now);
-    nextSunday.setDate(now.getDate() + (7 - dayOfWeek));
-    nextSunday.setHours(0, 0, 0, 0);
-
-    // Format next assignment date
-    const nextAssignment = nextSunday.toLocaleDateString('en-US', {
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric'
+  if (!title || !assignedTo || typeof deadline === "undefined" || !status) {
+    return res.status(400).json({
+      error: "PUT requires full chore: { title, assignedTo, deadline, status }",
     });
 
     res.json({
@@ -191,6 +191,50 @@ router.get("/assignment-rules", authenticateToken, async (req, res) => {
     });
   } catch (err) {
     console.error("Get assignment rules error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
+
+  try {
+    // Ensure the chore exists
+    const choresRows = await db.query(
+      "SELECT id FROM chores WHERE id = ? AND household_id = ? LIMIT 1",
+      [choreId, 1]
+    );
+    if (choresRows.length === 0) {
+      return res.status(404).json({ error: "chore not found" });
+    }
+
+    // Resolve assignedTo username to user id
+    const users = await db.query(
+      "SELECT id FROM users WHERE username = ? LIMIT 1",
+      [assignedTo]
+    );
+    if (users.length === 0) {
+      return res.status(400).json({ error: "assignedTo user not found" });
+    }
+
+    const assignedToId = users[0].id;
+
+    await db.query(
+      `
+      UPDATE chores
+      SET name = ?, assigned_to = ?, status = ?, deadline = ?
+      WHERE id = ? AND household_id = ?
+      `,
+      [title, assignedToId, status, deadline || null, choreId, 1]
+    );
+
+    const updated = {
+      id: String(choreId),
+      title,
+      assignedTo,
+      deadline,
+      status,
+    };
+
+    return res.json({ data: updated });
+  } catch (err) {
+    console.error("Update chore error:", err);
     res.status(500).json({ error: "internal server error" });
   }
 });

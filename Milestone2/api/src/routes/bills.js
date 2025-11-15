@@ -46,6 +46,21 @@ async function computeBillSplits(usernames, totalAmount) {
 // GET /bills - fetch bills and their splits from the database
 router.get("/", authenticateToken, async (req, res) => {
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({ data: [] });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     const billRows = await db.query(
       `
       SELECT
@@ -53,14 +68,13 @@ router.get("/", authenticateToken, async (req, res) => {
         b.name,
         b.amount,
         b.due_date,
-        b.status,
         u.username AS created_by_username
       FROM bills b
       LEFT JOIN users u ON b.created_by = u.id
       WHERE b.household_id = ?
-      ORDER BY b.id
+      ORDER BY b.due_date DESC, b.id
       `,
-      [1]
+      [householdId]
     );
 
     const billIds = billRows.map((b) => b.id);
@@ -71,10 +85,13 @@ router.get("/", authenticateToken, async (req, res) => {
         `
         SELECT
           bp.bill_id,
+          bp.user_id,
           bp.amount_owed,
           bp.amount_paid,
           bp.paid,
-          u.username
+          u.username,
+          u.first_name,
+          u.last_name
         FROM bill_payments bp
         JOIN users u ON bp.user_id = u.id
         WHERE bp.bill_id IN (${placeholders})
@@ -91,10 +108,32 @@ router.get("/", authenticateToken, async (req, res) => {
       const share = relatedPayments.map((p) => ({
         name: p.username,
         amount: Number(p.amount_owed),
+        paid: p.paid,
+        amountPaid: Number(p.amount_paid),
       }));
 
       const paidByEntry = relatedPayments.find((p) => p.paid);
       const paidBy = paidByEntry ? paidByEntry.username : null;
+
+      // Get current user's share for this bill
+      const currentUserShare = relatedPayments.find(
+        (p) => p.user_id === req.user.id
+      );
+
+      // Calculate status based on due date and payment status
+      let status = "Pending";
+      if (paidByEntry) {
+        status = "Paid";
+      } else if (b.due_date) {
+        const dueDate = new Date(b.due_date);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const dueDateOnly = new Date(dueDate);
+        dueDateOnly.setHours(0, 0, 0, 0);
+        if (dueDateOnly < today) {
+          status = "Overdue";
+        }
+      }
 
       return {
         id: String(b.id),
@@ -102,9 +141,11 @@ router.get("/", authenticateToken, async (req, res) => {
         total: Number(b.amount),
         paidBy,
         deadline: b.due_date ? b.due_date.toISOString().split("T")[0] : null,
-        status: b.status,
+        status: status,
         split,
         share,
+        yourShare: currentUserShare ? Number(currentUserShare.amount_owed) : 0,
+        yourPaid: currentUserShare ? Number(currentUserShare.amount_paid) : 0,
       };
     });
 
@@ -131,6 +172,21 @@ router.post("/", authenticateToken, async (req, res) => {
   }
 
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     const shares = await computeBillSplits(split, total);
 
     let paidByUserId = null;
@@ -145,19 +201,16 @@ router.post("/", authenticateToken, async (req, res) => {
       paidByUserId = rows[0].id;
     }
 
-    const effectiveStatus = status ?? "Pending";
-
     const billResult = await db.query(
       `
-      INSERT INTO bills (household_id, name, amount, due_date, split_type, status, created_by)
-      VALUES (?, ?, ?, ?, 'equal', ?, ?)
+      INSERT INTO bills (household_id, name, amount, due_date, split_type, created_by)
+      VALUES (?, ?, ?, ?, 'equal', ?)
       `,
       [
-        1,
+        householdId,
         title,
         Number(total),
         deadline || null,
-        effectiveStatus,
         req.user.id,
       ]
     );
@@ -192,7 +245,7 @@ router.post("/", authenticateToken, async (req, res) => {
       total: Number(total),
       paidBy: paidBy ?? null,
       deadline: deadline ?? null,
-      status: effectiveStatus,
+      status: status ?? "Pending",
       split,
       share: responseShares,
     };
@@ -232,9 +285,24 @@ router.put("/:id", authenticateToken, async (req, res) => {
   }
 
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     const existing = await db.query(
       "SELECT id FROM bills WHERE id = ? AND household_id = ? LIMIT 1",
-      [billId, 1]
+      [billId, householdId]
     );
     if (existing.length === 0) {
       return res.status(404).json({ error: "bill not found" });
@@ -254,15 +322,13 @@ router.put("/:id", authenticateToken, async (req, res) => {
       paidByUserId = rows[0].id;
     }
 
-    const effectiveStatus = status ?? "Pending";
-
     await db.query(
       `
       UPDATE bills
-      SET name = ?, amount = ?, due_date = ?, status = ?
+      SET name = ?, amount = ?, due_date = ?
       WHERE id = ? AND household_id = ?
       `,
-      [title.trim(), Number(total), deadline || null, effectiveStatus, billId, 1]
+      [title.trim(), Number(total), deadline || null, billId, householdId]
     );
 
     // Replace existing bill_payments entries for this bill
@@ -296,7 +362,7 @@ router.put("/:id", authenticateToken, async (req, res) => {
       total: Number(total),
       paidBy: paidBy ?? null,
       deadline: deadline ?? null,
-      status: effectiveStatus,
+      status: status ?? "Pending",
       split,
       share: responseShares,
     };
@@ -307,6 +373,160 @@ router.put("/:id", authenticateToken, async (req, res) => {
     if (err.message) {
       return res.status(400).json({ error: err.message });
     }
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
+// GET /bills/summary - get bills summary statistics
+router.get("/summary", authenticateToken, async (req, res) => {
+  try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({
+        totalMonthlyBills: 0,
+        youOwe: 0,
+        pendingBillsCount: 0,
+      });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Get current month's bills (bills with due_date in current month)
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+
+    const monthlyBills = await db.query(
+      `SELECT SUM(amount) as total
+       FROM bills
+       WHERE household_id = ?
+         AND due_date >= ?
+         AND due_date <= ?`,
+      [householdId, startOfMonth, endOfMonth]
+    );
+
+    const totalMonthlyBills = monthlyBills[0]?.total ? Number(monthlyBills[0].total) : 0;
+
+    // Calculate what the current user owes (sum of amount_owed - amount_paid for unpaid bills)
+    const userOwed = await db.query(
+      `SELECT SUM(bp.amount_owed - bp.amount_paid) as total_owed
+       FROM bill_payments bp
+       JOIN bills b ON bp.bill_id = b.id
+       WHERE b.household_id = ?
+         AND bp.user_id = ?
+         AND bp.paid = FALSE`,
+      [householdId, req.user.id]
+    );
+
+    const youOwe = userOwed[0]?.total_owed ? Number(userOwed[0].total_owed) : 0;
+
+    // Count pending bills (bills that are not fully paid and not overdue)
+    // A bill is pending if no one has paid it yet
+    const pendingBills = await db.query(
+      `SELECT COUNT(DISTINCT b.id) as count
+       FROM bills b
+       LEFT JOIN bill_payments bp ON b.id = bp.bill_id AND bp.paid = TRUE
+       WHERE b.household_id = ?
+         AND bp.id IS NULL
+         AND (b.due_date IS NULL OR b.due_date >= CURDATE())`,
+      [householdId]
+    );
+
+    const pendingBillsCount = pendingBills[0]?.count ? Number(pendingBills[0].count) : 0;
+
+    return res.json({
+      totalMonthlyBills,
+      youOwe,
+      pendingBillsCount,
+    });
+  } catch (err) {
+    console.error("Get bills summary error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
+// GET /bills/roommate-balances - get roommate balances
+router.get("/roommate-balances", authenticateToken, async (req, res) => {
+  try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({ balances: [] });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Get all household members
+    const members = await db.query(
+      `SELECT u.id, u.username, u.first_name, u.last_name
+       FROM household_members hm
+       JOIN users u ON hm.user_id = u.id
+       WHERE hm.household_id = ?
+       ORDER BY u.first_name, u.username`,
+      [householdId]
+    );
+
+    // Calculate balance for each member
+    // Balance = (total they paid) - (total they owe)
+    const balances = await Promise.all(
+      members.map(async (member) => {
+        // Total they paid (sum of amount_paid where paid = TRUE)
+        const paidResult = await db.query(
+          `SELECT SUM(bp.amount_paid) as total_paid
+           FROM bill_payments bp
+           JOIN bills b ON bp.bill_id = b.id
+           WHERE b.household_id = ?
+             AND bp.user_id = ?
+             AND bp.paid = TRUE`,
+          [householdId, member.id]
+        );
+
+        // Total they owe (sum of amount_owed - amount_paid where paid = FALSE)
+        const owedResult = await db.query(
+          `SELECT SUM(bp.amount_owed - bp.amount_paid) as total_owed
+           FROM bill_payments bp
+           JOIN bills b ON bp.bill_id = b.id
+           WHERE b.household_id = ?
+             AND bp.user_id = ?
+             AND bp.paid = FALSE`,
+          [householdId, member.id]
+        );
+
+        const totalPaid = paidResult[0]?.total_paid ? Number(paidResult[0].total_paid) : 0;
+        const totalOwed = owedResult[0]?.total_owed ? Number(owedResult[0].total_owed) : 0;
+        const balance = totalPaid - totalOwed;
+
+        const memberName = member.first_name
+          ? `${member.first_name} ${member.last_name || ''}`.trim()
+          : member.username;
+
+        return {
+          id: member.id,
+          username: member.username,
+          name: memberName,
+          balance: balance,
+        };
+      })
+    );
+
+    return res.json({ balances });
+  } catch (err) {
+    console.error("Get roommate balances error:", err);
     res.status(500).json({ error: "internal server error" });
   }
 });

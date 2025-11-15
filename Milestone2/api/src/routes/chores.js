@@ -176,6 +176,68 @@ router.get("/current-week", authenticateToken, async (req, res) => {
   }
 });
 
+// GET /chores/assignment-rules - get chore assignment rules
+router.get("/assignment-rules", authenticateToken, async (req, res) => {
+  try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({
+        frequency: "Weekly (every Sunday)",
+        distributionMethod: "Random (no repeats)",
+        nextAssignment: null,
+      });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Get the most common frequency from chores
+    const frequencyResult = await db.query(
+      `SELECT frequency, COUNT(*) as count
+       FROM chores
+       WHERE household_id = ? AND frequency IS NOT NULL
+       GROUP BY frequency
+       ORDER BY count DESC
+       LIMIT 1`,
+      [householdId]
+    );
+
+    const frequency = frequencyResult.length > 0 && frequencyResult[0].frequency 
+      ? `Weekly (every Sunday)` 
+      : "Weekly (every Sunday)";
+
+    // Calculate next assignment date (next Sunday)
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0 = Sunday, 6 = Saturday
+    const nextSunday = new Date(now);
+    nextSunday.setDate(now.getDate() + (7 - dayOfWeek));
+    nextSunday.setHours(0, 0, 0, 0);
+
+    // Format next assignment date
+    const nextAssignment = nextSunday.toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    });
+
+    return res.json({
+      frequency: frequency,
+      distributionMethod: "Random (no repeats)",
+      nextAssignment: nextAssignment,
+    });
+  } catch (err) {
+    console.error("Get assignment rules error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
 // PUT /chores/:id - update an existing chore in the database
 router.put("/:id", authenticateToken, async (req, res) => {
   const choreId = Number(req.params.id);

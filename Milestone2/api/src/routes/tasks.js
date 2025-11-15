@@ -10,6 +10,36 @@ const PRIORITY = new Set(["low priority", "medium priority", "high priority"]);
 // GET /tasks - fetch tasks from the database
 router.get("/", authenticateToken, async (req, res) => {
   try {
+    // Check and add missing columns to tasks table
+    const columnsToAdd = [
+      { name: 'priority', definition: "VARCHAR(20) DEFAULT 'medium priority'" },
+      { name: 'status', definition: "VARCHAR(20) DEFAULT 'Pending'" },
+      { name: 'description', definition: 'TEXT' },
+      { name: 'due_date', definition: 'DATE' },
+      { name: 'date_created', definition: 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP' },
+      { name: 'created_by', definition: 'INT NULL' },
+      { name: 'completed', definition: 'BOOLEAN DEFAULT FALSE' }
+    ];
+
+    for (const column of columnsToAdd) {
+      try {
+        await db.query(`SELECT ${column.name} FROM tasks LIMIT 1`);
+      } catch (err) {
+        if (err.code === 'ER_BAD_FIELD_ERROR' && err.message.includes(column.name)) {
+          console.log(`Adding missing ${column.name} column to tasks table...`);
+          try {
+            await db.query(`ALTER TABLE tasks ADD COLUMN ${column.name} ${column.definition}`);
+            console.log(`Successfully added ${column.name} column`);
+          } catch (alterErr) {
+            // Column might have been added by another request, or there's a different error
+            if (alterErr.code !== 'ER_DUP_FIELDNAME') {
+              console.error(`Error adding ${column.name} column:`, alterErr.message);
+            }
+          }
+        }
+      }
+    }
+
     const rows = await db.query(
       `
       SELECT
@@ -31,22 +61,74 @@ router.get("/", authenticateToken, async (req, res) => {
       [1]
     );
 
-    const tasks = rows.map((row) => ({
-      id: String(row.id),
-      title: row.name,
-      description: row.description,
-      priority: row.priority,
-      status: row.status,
-      assignedTo: row.assigned_to_username || null,
-      createdBy: row.created_by_username || null,
-      dateCreated: row.date_created,
-      deadline: row.due_date ? row.due_date.toISOString().split("T")[0] : null,
-    }));
+    const tasks = rows.map((row) => {
+      // Handle date_created
+      let dateCreated = null;
+      if (row.date_created) {
+        if (row.date_created instanceof Date) {
+          dateCreated = row.date_created.toISOString();
+        } else if (typeof row.date_created === 'string') {
+          dateCreated = row.date_created;
+        }
+      }
+
+      // Handle due_date - format as YYYY-MM-DD
+      let deadline = null;
+      if (row.due_date) {
+        if (row.due_date instanceof Date) {
+          deadline = row.due_date.toISOString().split("T")[0];
+        } else if (typeof row.due_date === 'string') {
+          // If it's already in YYYY-MM-DD format, use it; otherwise try to parse
+          if (row.due_date.includes('T')) {
+            deadline = row.due_date.split("T")[0];
+          } else if (row.due_date.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            deadline = row.due_date;
+          } else {
+            // Try to parse as date
+            const date = new Date(row.due_date);
+            if (!isNaN(date.getTime())) {
+              deadline = date.toISOString().split("T")[0];
+            }
+          }
+        }
+      }
+
+      return {
+        id: String(row.id),
+        title: row.name,
+        description: row.description,
+        priority: row.priority,
+        status: row.status,
+        assignedTo: row.assigned_to_username || null,
+        createdBy: row.created_by_username || null,
+        dateCreated: dateCreated,
+        deadline: deadline,
+      };
+    });
 
     res.json({ data: tasks });
   } catch (err) {
     console.error("Get tasks error:", err);
-    res.status(500).json({ error: "internal server error" });
+    console.error("Error details:", {
+      message: err.message,
+      stack: err.stack,
+      code: err.code,
+      errno: err.errno,
+      sqlState: err.sqlState,
+      sqlMessage: err.sqlMessage
+    });
+    
+    // Return more detailed error in development
+    const isDev = process.env.NODE_ENV !== 'production';
+    res.status(500).json({ 
+      error: "internal server error",
+      ...(isDev && {
+        message: err.message,
+        sqlMessage: err.sqlMessage,
+        code: err.code,
+        hint: "Check if the 'tasks' table exists in the database. Run the schema migration if needed."
+      })
+    });
   }
 });
 

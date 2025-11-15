@@ -105,12 +105,16 @@
         class="bg-gray-100 rounded-full flex items-center justify-between mb-6 text-sm font-medium"
       >
         <button
+          id="shared-tab"
           class="w-1/2 py-2 bg-white rounded-full text-gray-900 border border-gray-200"
         >
-          Shared Items (4)
+          Shared Items (<span id="shared-items-count">0</span>)
         </button>
-        <button class="w-1/2 py-2 text-gray-500 hover:text-gray-800 transition">
-          Personal Items (1)
+        <button 
+          id="personal-tab"
+          class="w-1/2 py-2 text-gray-500 hover:text-gray-800 transition"
+        >
+          Personal Items (<span id="personal-items-count">0</span>)
         </button>
       </div>
 
@@ -120,110 +124,13 @@
           Shared Household Items
         </h3>
 
-        <div class="space-y-4">
-          <!-- Milk -->
-          <div
-            class="border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50"
-          >
-            <div>
-              <div class="flex items-center space-x-2 mb-1">
-                <p class="font-medium text-gray-800">Milk</p>
-                <span
-                  class="bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded-full"
-                  >food</span
-                >
-                <span
-                  class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full"
-                  >Expiring Soon</span
-                >
-              </div>
-              <p class="text-xs text-gray-500">
-                Added by: Ricky • Purchased: 2025-09-24 • Expires: 2025-09-30
-              </p>
-            </div>
-            <button
-              class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-            >
-              Edit
-            </button>
-          </div>
-
-          <!-- Dish Soap -->
-          <div
-            class="border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50"
-          >
-            <div>
-              <div class="flex items-center space-x-2 mb-1">
-                <p class="font-medium text-gray-800">Dish Soap</p>
-                <span
-                  class="bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded-full"
-                  >household</span
-                >
-              </div>
-              <p class="text-xs text-gray-500">
-                Added by: Bryan • Purchased: 2025-09-20
-              </p>
-            </div>
-            <button
-              class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-            >
-              Edit
-            </button>
-          </div>
-
-          <!-- Bread -->
-          <div
-            class="border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50"
-          >
-            <div>
-              <div class="flex items-center space-x-2 mb-1">
-                <p class="font-medium text-gray-800">Bread</p>
-                <span
-                  class="bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded-full"
-                  >food</span
-                >
-                <span
-                  class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full"
-                  >Expiring Soon</span
-                >
-              </div>
-              <p class="text-xs text-gray-500">
-                Added by: Sam • Purchased: 2025-09-25 • Expires: 2025-09-28
-              </p>
-            </div>
-            <button
-              class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-            >
-              Edit
-            </button>
-          </div>
-
-          <!-- Toilet Paper -->
-          <div
-            class="border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50"
-          >
-            <div>
-              <div class="flex items-center space-x-2 mb-1">
-                <p class="font-medium text-gray-800">Toilet Paper</p>
-                <span
-                  class="bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded-full"
-                  >household</span
-                >
-              </div>
-              <p class="text-xs text-gray-500">
-                Added by: Alyssa • Purchased: 2025-09-15
-              </p>
-            </div>
-            <button
-              class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-            >
-              Edit
-            </button>
-          </div>
+        <div id="shared-household-items" class="space-y-4">
+          <!-- Shared items will be dynamically inserted here -->
         </div>
       </div>
     </main>
     <script src="/static/js/auth.js"></script>
     <script src="/static/js/common.js"></script>
+    <script src="/static/js/supplies.js"></script>
   </body>
 </html>

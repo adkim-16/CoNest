@@ -11,41 +11,146 @@ const TAG = new Set(["Food", "Household", "Personal"]);
 // GET /supplies - fetch supplies from the database
 router.get("/", authenticateToken, async (req, res) => {
   try {
-    const rows = await db.query(
-      `
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({ data: [] });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Get is_shared filter from query parameter (optional)
+    const isShared = req.query.shared === 'true' ? true : req.query.shared === 'false' ? false : null;
+
+    let query = `
       SELECT
         s.id,
         s.name,
-        s.tag,
-        s.status,
+        s.is_shared,
         s.purchase_date,
         s.expiration_date,
-        u.username AS owner_username
+        u.username AS owner_username,
+        u.first_name,
+        u.last_name
       FROM supplies s
       LEFT JOIN users u ON s.owner_id = u.id
       WHERE s.household_id = ?
-      ORDER BY s.id
-      `,
-      [1]
-    );
+    `;
+    
+    const params = [householdId];
+    
+    if (isShared !== null) {
+      query += ` AND s.is_shared = ?`;
+      params.push(isShared);
+      
+      // If filtering for personal items (shared=false), also filter by current user
+      if (isShared === false) {
+        query += ` AND s.owner_id = ?`;
+        params.push(req.user.id);
+      }
+    }
+    
+    query += ` ORDER BY s.date_created DESC, s.name`;
 
-    const supplies = rows.map((row) => ({
-      id: String(row.id),
-      title: row.name,
-      tag: row.tag,
-      status: row.status,
-      addedBy: row.owner_username || null,
-      purchaseDate: row.purchase_date
-        ? row.purchase_date.toISOString().split("T")[0]
-        : null,
-      expDate: row.expiration_date
-        ? row.expiration_date.toISOString().split("T")[0]
-        : null,
-    }));
+    const rows = await db.query(query, params);
+
+    const supplies = rows.map((row) => {
+      // Calculate status based on expiration date
+      let status = null;
+      if (row.expiration_date) {
+        const expDate = new Date(row.expiration_date);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const expDateOnly = new Date(expDate);
+        expDateOnly.setHours(0, 0, 0, 0);
+        
+        const daysUntilExpiry = Math.ceil((expDateOnly - today) / (1000 * 60 * 60 * 24));
+        if (daysUntilExpiry < 0) {
+          status = "Expired";
+        } else if (daysUntilExpiry <= 7) {
+          status = "Expiring Soon";
+        }
+      }
+      
+      // Determine tag based on item name or default to null
+      // For now, we'll set tag to null since it doesn't exist in the database
+      const tag = null;
+      
+      return {
+        id: String(row.id),
+        title: row.name,
+        tag: tag,
+        status: status,
+        isShared: row.is_shared ? true : false,
+        addedBy: row.first_name
+          ? `${row.first_name} ${row.last_name || ''}`.trim()
+          : row.owner_username || null,
+        purchaseDate: row.purchase_date
+          ? row.purchase_date.toISOString().split("T")[0]
+          : null,
+        expDate: row.expiration_date
+          ? row.expiration_date.toISOString().split("T")[0]
+          : null,
+      };
+    });
 
     res.json({ data: supplies });
   } catch (err) {
     console.error("Get supplies error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
+// GET /supplies/summary - get supplies summary (shared count, personal count)
+router.get("/summary", authenticateToken, async (req, res) => {
+  try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({
+        sharedItemsCount: 0,
+        personalItemsCount: 0,
+      });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Count shared items
+    const sharedCount = await db.query(
+      `SELECT COUNT(*) as count
+       FROM supplies
+       WHERE household_id = ? AND is_shared = TRUE`,
+      [householdId]
+    );
+
+    // Count personal items (for current user)
+    const personalCount = await db.query(
+      `SELECT COUNT(*) as count
+       FROM supplies
+       WHERE household_id = ? AND is_shared = FALSE AND owner_id = ?`,
+      [householdId, req.user.id]
+    );
+
+    return res.json({
+      sharedItemsCount: sharedCount[0]?.count ? Number(sharedCount[0].count) : 0,
+      personalItemsCount: personalCount[0]?.count ? Number(personalCount[0].count) : 0,
+    });
+  } catch (err) {
+    console.error("Get supplies summary error:", err);
     res.status(500).json({ error: "internal server error" });
   }
 });
@@ -72,6 +177,21 @@ router.post("/", authenticateToken, async (req, res) => {
   }
 
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     const users = await db.query(
       "SELECT id FROM users WHERE username = ? LIMIT 1",
       [addedBy]
@@ -84,15 +204,14 @@ router.post("/", authenticateToken, async (req, res) => {
 
     const result = await db.query(
       `
-      INSERT INTO supplies (household_id, name, owner_id, tag, status, purchase_date, expiration_date)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO supplies (household_id, name, owner_id, is_shared, purchase_date, expiration_date)
+      VALUES (?, ?, ?, ?, ?, ?)
       `,
       [
-        1,
+        householdId,
         title,
         ownerId,
-        tag,
-        status ?? null,
+        tag !== 'Personal', // Shared if not Personal tag
         purchaseDate || null,
         expDate || null,
       ]
@@ -145,9 +264,24 @@ router.put("/:id", authenticateToken, async (req, res) => {
   }
 
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     const existingRows = await db.query(
       "SELECT id FROM supplies WHERE id = ? AND household_id = ? LIMIT 1",
-      [supplyId, 1]
+      [supplyId, householdId]
     );
     if (existingRows.length === 0) {
       return res.status(404).json({ error: "supply not found" });
@@ -167,8 +301,7 @@ router.put("/:id", authenticateToken, async (req, res) => {
       UPDATE supplies
       SET name = ?,
           owner_id = ?,
-          tag = ?,
-          status = ?,
+          is_shared = ?,
           purchase_date = ?,
           expiration_date = ?
       WHERE id = ? AND household_id = ?
@@ -176,12 +309,11 @@ router.put("/:id", authenticateToken, async (req, res) => {
       [
         title,
         ownerId,
-        tag,
-        status ?? null,
+        tag !== 'Personal', // Shared if not Personal tag
         purchaseDate || null,
         expDate || null,
         supplyId,
-        1,
+        householdId,
       ]
     );
 

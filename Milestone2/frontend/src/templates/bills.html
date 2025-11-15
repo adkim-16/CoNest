@@ -107,7 +107,7 @@
             <h3 class="text-sm text-gray-500 font-medium">Total Monthly Bills</h3>
             <span class="text-gray-400 text-lg">$</span>
           </div>
-          <p class="text-2xl font-semibold mt-2">$246.25</p>
+          <p id="total-monthly-bills" class="text-2xl font-semibold mt-2">$0.00</p>
         </div>
 
         <div class="bg-white border rounded-xl p-5 shadow-sm">
@@ -115,7 +115,7 @@
             <h3 class="text-sm text-gray-500 font-medium">You Owe</h3>
             <span class="text-gray-400 text-lg">$</span>
           </div>
-          <p class="text-2xl font-semibold text-red-500 mt-2">$42.88</p>
+          <p id="you-owe" class="text-2xl font-semibold text-red-500 mt-2">$0.00</p>
         </div>
 
         <div class="bg-white border rounded-xl p-5 shadow-sm">
@@ -123,7 +123,7 @@
             <h3 class="text-sm text-gray-500 font-medium">Pending Bills</h3>
             <span class="text-gray-400 text-lg">$</span>
           </div>
-          <p class="text-2xl font-semibold mt-2">1</p>
+          <p id="pending-bills-count" class="text-2xl font-semibold mt-2">0</p>
         </div>
       </div>
 
@@ -131,77 +131,8 @@
       <div class="bg-white border rounded-xl p-5 shadow-sm mb-8">
         <h3 class="text-base font-semibold text-gray-800 mb-4">Current Bills</h3>
 
-        <div class="space-y-4">
-          <!-- Electricity -->
-          <div
-            class="border rounded-lg p-4 flex justify-between items-center hover:bg-gray-50"
-          >
-            <div>
-              <p class="font-medium text-gray-800 flex items-center space-x-2">
-                <span>Electricity</span>
-                <span
-                  class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
-                  >paid</span
-                >
-              </p>
-              <p class="text-xs text-gray-500 mt-1">
-                Total: $120.50 • Split between: Ricky, Bryan, Alyssa, Sam • Due:
-                2025-10-01
-              </p>
-              <p class="text-xs text-gray-500">
-                Your share: $30.13 • Paid by: Alex
-              </p>
-            </div>
-          </div>
-
-          <!-- Internet -->
-          <div
-            class="border rounded-lg p-4 flex justify-between items-center hover:bg-gray-50"
-          >
-            <div>
-              <p class="font-medium text-gray-800 flex items-center space-x-2">
-                <span>Internet</span>
-                <span
-                  class="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full"
-                  >pending</span
-                >
-              </p>
-              <p class="text-xs text-gray-500 mt-1">
-                Total: $80.00 • Split between: Ricky, Bryan, Alyssa, Sam • Due:
-                2025-10-05
-              </p>
-              <p class="text-xs text-gray-500">Your share: $20.00</p>
-            </div>
-            <button
-              class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-            >
-              Mark Paid
-            </button>
-          </div>
-
-          <!-- Groceries -->
-          <div
-            class="border rounded-lg p-4 flex justify-between items-center hover:bg-gray-50"
-          >
-            <div>
-              <p class="font-medium text-gray-800 flex items-center space-x-2">
-                <span>Groceries</span>
-                <span
-                  class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full"
-                  >overdue</span
-                >
-              </p>
-              <p class="text-xs text-gray-500 mt-1">
-                Total: $45.75 • Split between: Bryan, Alyssa • Due: 2025-09-30
-              </p>
-              <p class="text-xs text-gray-500">Your share: $22.88</p>
-            </div>
-            <button
-              class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-            >
-              Mark Paid
-            </button>
-          </div>
+        <div id="current-bills" class="space-y-4">
+          <!-- Current bills will be dynamically inserted here -->
         </div>
       </div>
 

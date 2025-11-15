@@ -162,7 +162,7 @@
 
 ## Database ER Diagram
 
-![ER Diagram](frontend/src/img/erdiagram.png)
+![ER Diagram](frontend/src/static/img/erdiagram.png)
 
 ## Team Member Contributions
 

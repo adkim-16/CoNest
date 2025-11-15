@@ -10,68 +10,18 @@
 
 ### Completed Features
 
-* **User Authentication & Authorization**
-  - User registration with username, email, and password
-  - User login with JWT token-based authentication
-  - User logout functionality
-  - Password hashing using bcrypt with salt rounds
-  - Access control middleware protecting all private routes
-
-* **Database Integration**
-  - MariaDB database container configured
-  - Complete database schema with 8 tables (users, households, household_members, chores, bills, bill_payments, supplies, tasks, agreements)
-  - Auto-migration for missing columns in existing tables
-  - Seed data for testing
-
-* **API Endpoints**
-  - All major endpoints fetch data from database (95%+ dynamic)
-  - RESTful API design with proper HTTP methods
-  - Error handling and validation
-  - User household-based data isolation
-
-* **Frontend Pages**
-  - Login page with authentication
-  - Registration page with form validation
-  - Dashboard with real-time statistics from database
-  - Chores management page
-  - Bills management page
-  - Supplies & Inventory page
-  - Tasks management page
-  - Agreements page
-  - Roommates management page with role-based access
-
-* **Dynamic Data Display**
-  - All pages fetch data from API endpoints
-  - Real-time updates and statistics
-  - User-specific data filtering based on household membership
-
-* **Household Management**
-  - Household creation
-  - Invite code system for joining households
-  - Role-based access control (admin/member)
-  - Member management (add, remove, promote/demote)
+* **User Authentication & Authorization** - JWT-based authentication with bcrypt password hashing and protected routes
+* **Database Integration** - MariaDB with complete schema (9 tables) and auto-migration support
+* **API Endpoints** - RESTful API with 95%+ dynamic data, error handling, and household-based data isolation
+* **Frontend Pages** - All 9 pages implemented with dynamic data loading (Login, Register, Dashboard, Chores, Bills, Supplies, Tasks, Agreements, Roommates)
+* **Household Management** - Household creation, invite codes, role-based access control (admin/member), and member management
 
 ### What is Not Done
-
-* **Advanced Features**
-  - Chore assignment rules and automatic rotation
-  - Bill payment reminders and notifications
-  - Task dependencies and project management features
-  - Agreement versioning and history
-  - Supply expiration notifications
-  - Email notifications for important events
-
-* **UI/UX Enhancements**
-  - Mobile responsive design optimization
-  - Advanced filtering and search functionality
-  - Data visualization charts and graphs
-  - Drag-and-drop interfaces for task/chore management
-
-* **Testing & Documentation**
-  - Comprehensive unit tests
-  - Integration tests
-  - API documentation with examples
-  - User guide documentation
+  - Mobile responsive design
+  - Button implementations for adding/editing items (chores, bills, supplies, tasks, agreements)
+  - Offline functionality
+  - App manifest and installable capabilities
+  - Push notifications
 
 ---
 
@@ -127,140 +77,109 @@
 ---
 
 ### Page Implementation Progress
-
-| Page | Status | Wireframe |
-|------|--------|-----------|
-| Login | ✅ | - |
-| Register | ✅ | - |
-| Dashboard | ✅ | - |
-| Chores | ✅ | - |
-| Bills | ✅ | - |
-| Supplies | ✅ | - |
-| Tasks | ✅ | - |
-| Agreements | ✅ | - |
-| Roommates | ✅ | - |
-
-**Total Pages:** 9/9 (80 complete)
-
+| Page               | Status | Wireframe                                       |
+| ------------------ | ------ | ----------------------------------------------- |
+| Login              | ✅     | [wireframe](/Proposal/wireframes/login.png)     |
+| Dashboard          | ✅     | [wireframe](/Proposal/wireframes/dash.png)      |
+| Chores             | 85%    | [wireframe](/Proposal/wireframes/chores.png)    |
+| Bills              | 85%    | [wireframe](/Proposal/wireframes/bills.png)     |
+| Supplies           | 85%    | [wireframe](/Proposal/wireframes/supplies.png)  |
+| Tasks              | 85%    | [wireframe](/Proposal/wireframes/tasks.png)     |
+| Agreements         | 85%    | [wireframe](/Proposal/wireframes/agreement.png) |
+| Registration       | ✅     | [wireframe](/Proposal/wireframes/register.png)  |
+| Managing Roommates | 85%    | [wireframe](/Proposal/wireframes/roommate.png)  |
 
 
 ## API Documentation
 
 ### Authentication Endpoints
 
-| Method | Route | Request Body | Response Body | Status Codes |
-|--------|-------|--------------|---------------|--------------|
-| `POST` | `/api/auth/login` | `{ "username": "string", "password": "string" }` | `{ "message": "login successful", "user": { "id": 1, "username": "bryan", "email": "bryan@example.com", "firstName": "Bryan", "lastName": "Phillips", "householdName": "Team O House", "householdId": 1 }, "token": "jwt_token_here" }` | `200` Success<br>`400` Missing username/password<br>`401` Invalid credentials<br>`500` Server error |
-| `POST` | `/api/auth/register` | `{ "username": "string", "email": "string", "password": "string", "firstName": "string" (optional), "lastName": "string" (optional) }` | `{ "message": "registration successful", "user": { "id": 5, "username": "newuser", "email": "newuser@example.com", "firstName": "New", "lastName": "User" }, "token": "jwt_token_here" }` | `201` Created<br>`400` Missing required fields or password < 6 chars<br>`409` Username/email already exists<br>`500` Server error |
-| `POST` | `/api/auth/logout` | None (requires Authorization header) | `{ "message": "logout successful" }` | `200` Success<br>`401` Missing/invalid token |
-| `GET` | `/api/auth/me` | None (requires Authorization header) | `{ "id": 1, "username": "bryan", "email": "bryan@example.com", "firstName": "Bryan", "lastName": "Phillips", "dateCreated": "2024-01-01T00:00:00.000Z", "householdName": "Team O House", "householdId": 1 }` | `200` Success<br>`401` Missing/invalid token<br>`404` User not found<br>`500` Server error |
+| Method | Route | Request Body | Description | Status Codes |
+|--------|-------|--------------|-------------|--------------|
+| `POST` | `/api/auth/login` | `{ "username": "string", "password": "string" }` | Authenticates user with username/email and password. Returns JWT token and user info including household details. | `200` Success<br>`400` Missing username/password<br>`401` Invalid credentials<br>`500` Server error |
+| `POST` | `/api/auth/register` | `{ "username": "string", "email": "string", "password": "string", "firstName": "string" (optional), "lastName": "string" (optional) }` | Creates new user account with hashed password. Returns JWT token and user info. Password must be at least 6 characters. | `201` Created<br>`400` Missing required fields or password < 6 chars<br>`409` Username/email already exists<br>`500` Server error |
+| `POST` | `/api/auth/logout` | None (requires Authorization header) | Logs out current user. Client should remove token from storage. | `200` Success<br>`401` Missing/invalid token |
+| `GET` | `/api/auth/me` | None (requires Authorization header) | Returns current authenticated user's information including household name and ID. | `200` Success<br>`401` Missing/invalid token<br>`404` User not found<br>`500` Server error |
 
 ### User Endpoints
 
-| Method | Route | Request Body | Response Body | Status Codes |
-|--------|-------|--------------|---------------|--------------|
-| `GET` | `/api/users/` | None (requires Authorization header) | `{ "data": [{ "id": 1, "username": "bryan", "email": "bryan@example.com", "firstName": "Bryan", "lastName": "Phillips", "dateCreated": "2024-01-01T00:00:00.000Z" }] }` | `200` Success<br>`401` Unauthorized<br>`500` Server error |
-| `GET` | `/api/users/:id` | None (requires Authorization header) | `{ "id": 1, "username": "bryan", "email": "bryan@example.com", "firstName": "Bryan", "lastName": "Phillips", "dateCreated": "2024-01-01T00:00:00.000Z" }` | `200` Success<br>`401` Unauthorized<br>`404` User not found<br>`500` Server error |
-| `GET` | `/api/users/household/members` | None (requires Authorization header) | `{ "householdName": "Team O House", "householdId": 1, "inviteCode": "ABC1", "currentUserRole": "admin", "memberCount": 4, "members": [{ "id": 1, "username": "bryan", "email": "bryan@example.com", "firstName": "Bryan", "lastName": "Phillips", "dateCreated": "2024-01-01T00:00:00.000Z", "role": "admin", "isCreator": true }] }` | `200` Success<br>`401` Unauthorized<br>`500` Server error |
-| `POST` | `/api/users/household/create` | `{ "name": "string" }` | `{ "householdId": 1, "householdName": "Team O House", "inviteCode": "ABC1", "message": "Household created successfully" }` | `201` Created<br>`400` Missing household name<br>`401` Unauthorized<br>`500` Server error |
-| `POST` | `/api/users/household/join` | `{ "inviteCode": "string" }` | `{ "message": "Successfully joined household", "householdId": 1, "householdName": "Team O House" }` | `200` Success<br>`400` Missing invite code<br>`401` Unauthorized<br>`404` Invalid invite code<br>`409` Already in household<br>`500` Server error |
-| `DELETE` | `/api/users/household/members/:memberId` | None (requires Authorization header) | `{ "message": "Member removed successfully" }` | `200` Success<br>`400` Invalid member ID or cannot remove self<br>`401` Unauthorized<br>`403` Not admin<br>`404` Member not found<br>`500` Server error |
-| `PUT` | `/api/users/household/members/:memberId/role` | `{ "role": "admin" \| "member" }` | `{ "message": "Role updated successfully", "memberId": 2, "newRole": "admin" }` | `200` Success<br>`400` Invalid role or cannot demote creator<br>`401` Unauthorized<br>`403` Not admin<br>`404` Member not found<br>`500` Server error |
+| Method | Route | Request Body | Description | Status Codes |
+|--------|-------|--------------|-------------|--------------|
+| `GET` | `/api/users/` | None (requires Authorization header) | Retrieves array of all users in the system with their basic information (id, username, email, first name, last name, date created). | `200` Success<br>`401` Unauthorized<br>`500` Server error |
+| `GET` | `/api/users/:id` | None (requires Authorization header) | Retrieves a specific user by ID with their basic information. | `200` Success<br>`401` Unauthorized<br>`404` User not found<br>`500` Server error |
+| `GET` | `/api/users/household/members` | None (requires Authorization header) | Returns all members of the current user's household with their roles, invite code, and household information. Includes current user's role and identifies household creator. | `200` Success<br>`401` Unauthorized<br>`500` Server error |
+| `POST` | `/api/users/household/create` | `{ "name": "string" }` | Creates a new household with the specified name. Sets the creator as admin and generates a unique invite code. | `201` Created<br>`400` Missing household name<br>`401` Unauthorized<br>`500` Server error |
+| `POST` | `/api/users/household/join` | `{ "inviteCode": "string" }` | Joins a household using the provided invite code. User is added as a member (not admin). Cannot join if already in a household. | `200` Success<br>`400` Missing invite code<br>`401` Unauthorized<br>`404` Invalid invite code<br>`409` Already in household<br>`500` Server error |
+| `DELETE` | `/api/users/household/members/:memberId` | None (requires Authorization header) | Removes a member from the household. Admin only. Cannot remove self or household creator. | `200` Success<br>`400` Invalid member ID or cannot remove self<br>`401` Unauthorized<br>`403` Not admin<br>`404` Member not found<br>`500` Server error |
+| `PUT` | `/api/users/household/members/:memberId/role` | `{ "role": "admin" \| "member" }` | Updates a member's role between admin and member. Admin only. Cannot demote household creator. | `200` Success<br>`400` Invalid role or cannot demote creator<br>`401` Unauthorized<br>`403` Not admin<br>`404` Member not found<br>`500` Server error |
 
 ### Chores Endpoints
 
-| Method | Route | Request Body | Response Body | Status Codes |
-|--------|-------|--------------|---------------|--------------|
-| `GET` | `/api/chores/` | None (requires Authorization header) | `{ "data": [{ "id": "1", "title": "Clean bathroom", "status": "Pending", "deadline": "2024-12-20", "assignedTo": "bryan" }] }` | `200` Success<br>`401` Unauthorized<br>`500` Server error |
-| `POST` | `/api/chores/` | `{ "title": "string", "assignedTo": "string", "deadline": "YYYY-MM-DD" (optional), "status": "Pending" \| "In Progress" \| "Completed" (optional) }` | `{ "data": { "id": "5", "title": "Clean bathroom", "assignedTo": "bryan", "deadline": "2024-12-20", "status": "Pending" } }` | `201` Created<br>`400` Missing title/assignedTo or invalid status<br>`401` Unauthorized<br>`404` Household not found<br>`500` Server error |
-| `GET` | `/api/chores/current-week` | None (requires Authorization header) | `{ "data": [{ "id": 1, "name": "Clean bathroom", "description": null, "assignedTo": 1, "assignedToName": "Bryan Phillips", "frequency": "weekly", "dueDate": "2024-12-20", "status": "Pending" }] }` | `200` Success<br>`401` Unauthorized<br>`500` Server error |
-| `GET` | `/api/chores/assignment-rules` | None (requires Authorization header) | `{ "data": [] }` | `200` Success<br>`401` Unauthorized<br>`500` Server error |
-| `PUT` | `/api/chores/:id` | `{ "title": "string", "assignedTo": "string", "deadline": "YYYY-MM-DD" (optional), "status": "Pending" \| "In Progress" \| "Completed" (optional) }` | `{ "data": { "id": "1", "title": "Clean bathroom", "assignedTo": "bryan", "deadline": "2024-12-20", "status": "Completed" } }` | `200` Success<br>`400` Missing title/assignedTo or invalid status<br>`401` Unauthorized<br>`404` Chore not found<br>`500` Server error |
+| Method | Route | Request Body | Description | Status Codes |
+|--------|-------|--------------|-------------|--------------|
+| `GET` | `/api/chores/` | None (requires Authorization header) | Retrieves all chores for the user's household with their status, deadline, and assigned user. | `200` Success<br>`401` Unauthorized<br>`500` Server error |
+| `POST` | `/api/chores/` | `{ "title": "string", "assignedTo": "string", "deadline": "YYYY-MM-DD" (optional), "status": "Pending" \| "In Progress" \| "Completed" (optional) }` | Creates a new chore assigned to a user in the household. Default status is "Pending". | `201` Created<br>`400` Missing title/assignedTo or invalid status<br>`401` Unauthorized<br>`404` Household not found<br>`500` Server error |
+| `GET` | `/api/chores/current-week` | None (requires Authorization header) | Returns chores assigned for the current week (Sunday to Saturday) based on due dates. | `200` Success<br>`401` Unauthorized<br>`500` Server error |
+| `GET` | `/api/chores/assignment-rules` | None (requires Authorization header) | Returns chore assignment rules for the household (currently returns empty array, reserved for future implementation). | `200` Success<br>`401` Unauthorized<br>`500` Server error |
+| `PUT` | `/api/chores/:id` | `{ "title": "string", "assignedTo": "string", "deadline": "YYYY-MM-DD" (optional), "status": "Pending" \| "In Progress" \| "Completed" (optional) }` | Updates an existing chore. Can change title, assigned user, deadline, or status. | `200` Success<br>`400` Missing title/assignedTo or invalid status<br>`401` Unauthorized<br>`404` Chore not found<br>`500` Server error |
 
 ### Bills Endpoints
 
-| Method | Route | Request Body | Response Body | Status Codes |
-|--------|-------|--------------|---------------|--------------|
-| `GET` | `/api/bills/` | None (requires Authorization header) | `{ "data": [{ "id": "1", "title": "Electricity", "total": 120.50, "paidBy": "ricky", "deadline": "2024-12-25", "status": "Paid", "split": ["bryan", "ricky", "casey"], "share": [{ "name": "bryan", "amount": 40.17, "paid": false, "amountPaid": 0 }, { "name": "ricky", "amount": 40.17, "paid": true, "amountPaid": 40.17 }], "yourShare": 40.17, "yourPaid": 0 }] }` | `200` Success<br>`401` Unauthorized<br>`500` Server error |
-| `POST` | `/api/bills/` | `{ "title": "string", "total": number, "split": ["username1", "username2"], "deadline": "YYYY-MM-DD", "paidBy": "string" (optional), "status": "Pending" \| "Overdue" \| "Paid" (optional) }` | `{ "data": { "id": "5", "title": "Electricity", "total": 120.50, "paidBy": null, "deadline": "2024-12-25", "status": "Pending", "split": ["bryan", "ricky"], "share": [{ "name": "bryan", "amount": 60.25 }, { "name": "ricky", "amount": 60.25 }] } }` | `201` Created<br>`400` Missing required fields or invalid status<br>`401` Unauthorized<br>`404` Household not found<br>`500` Server error |
-| `PUT` | `/api/bills/:id` | `{ "title": "string", "total": number, "split": ["username1", "username2"], "deadline": "YYYY-MM-DD", "paidBy": "string" (optional), "status": "Pending" \| "Overdue" \| "Paid" (optional) }` | `{ "data": { "id": "1", "title": "Electricity", "total": 120.50, "paidBy": "ricky", "deadline": "2024-12-25", "status": "Paid", "split": ["bryan", "ricky"], "share": [{ "name": "bryan", "amount": 60.25 }, { "name": "ricky", "amount": 60.25 }] } }` | `200` Success<br>`400` Missing required fields or invalid status<br>`401` Unauthorized<br>`404` Bill not found<br>`500` Server error |
-| `GET` | `/api/bills/summary` | None (requires Authorization header) | `{ "totalMonthlyBills": 250.75, "youOwe": 83.58, "pendingBillsCount": 2 }` | `200` Success<br>`401` Unauthorized<br>`500` Server error |
-| `GET` | `/api/bills/roommate-balances` | None (requires Authorization header) | `{ "data": [{ "username": "bryan", "firstName": "Bryan", "lastName": "Phillips", "totalOwed": 83.58, "totalPaid": 40.17, "balance": 43.41 }] }` | `200` Success<br>`401` Unauthorized<br>`500` Server error |
+| Method | Route | Request Body | Description | Status Codes |
+|--------|-------|--------------|-------------|--------------|
+| `GET` | `/api/bills/` | None (requires Authorization header) | Retrieves all bills for the user's household with payment splits, showing who owes what and who has paid. Includes yourShare and yourPaid for the current user. | `200` Success<br>`401` Unauthorized<br>`500` Server error |
+| `POST` | `/api/bills/` | `{ "title": "string", "total": number, "split": ["username1", "username2"], "deadline": "YYYY-MM-DD", "paidBy": "string" (optional), "status": "Pending" \| "Overdue" \| "Paid" (optional) }` | Creates a new bill with equal splits among specified users. Automatically calculates each person's share. If paidBy is specified, marks that user as having paid. | `201` Created<br>`400` Missing required fields or invalid status<br>`401` Unauthorized<br>`404` Household not found<br>`500` Server error |
+| `PUT` | `/api/bills/:id` | `{ "title": "string", "total": number, "split": ["username1", "username2"], "deadline": "YYYY-MM-DD", "paidBy": "string" (optional), "status": "Pending" \| "Overdue" \| "Paid" (optional) }` | Updates an existing bill and recalculates splits based on new total and split list. Can update title, total, split, deadline, paidBy, or status. | `200` Success<br>`400` Missing required fields or invalid status<br>`401` Unauthorized<br>`404` Bill not found<br>`500` Server error |
+| `GET` | `/api/bills/summary` | None (requires Authorization header) | Returns summary statistics: total monthly bills (current month), amount owed by current user, and count of pending bills. | `200` Success<br>`401` Unauthorized<br>`500` Server error |
+| `GET` | `/api/bills/roommate-balances` | None (requires Authorization header) | Returns balance information for all roommates showing total owed, total paid, and current balance for each member. | `200` Success<br>`401` Unauthorized<br>`500` Server error |
 
 ### Tasks Endpoints
 
-| Method | Route | Request Body | Response Body | Status Codes |
-|--------|-------|--------------|---------------|--------------|
-| `GET` | `/api/tasks/` | None (requires Authorization header) | `{ "data": [{ "id": "1", "title": "Buy groceries", "description": "Weekly shopping", "priority": "high priority", "status": "Pending", "assignedTo": "bryan", "createdBy": "ricky", "dateCreated": "2024-12-01T00:00:00.000Z", "deadline": "2024-12-15" }] }` | `200` Success<br>`401` Unauthorized<br>`500` Server error |
-| `POST` | `/api/tasks/` | `{ "title": "string", "assignedTo": "string", "description": "string" (optional), "priority": "low priority" \| "medium priority" \| "high priority" (optional), "status": "Pending" \| "In Progress" \| "Completed" (optional), "deadline": "YYYY-MM-DD" (optional) }` | `{ "data": { "id": "5", "title": "Buy groceries", "description": "Weekly shopping", "priority": "high priority", "status": "Pending", "assignedTo": "bryan", "createdBy": "ricky", "dateCreated": "2024-12-01T00:00:00.000Z", "deadline": "2024-12-15" } }` | `201` Created<br>`400` Missing title/assignedTo or invalid status/priority<br>`401` Unauthorized<br>`404` Household not found<br>`500` Server error |
-| `PUT` | `/api/tasks/:id` | `{ "title": "string", "assignedTo": "string", "description": "string" (optional), "priority": "low priority" \| "medium priority" \| "high priority" (optional), "status": "Pending" \| "In Progress" \| "Completed" (optional), "deadline": "YYYY-MM-DD" (optional) }` | `{ "data": { "id": "1", "title": "Buy groceries", "description": "Weekly shopping", "priority": "high priority", "status": "Completed", "assignedTo": "bryan", "createdBy": "ricky", "dateCreated": "2024-12-01T00:00:00.000Z", "deadline": "2024-12-15" } }` | `200` Success<br>`400` Missing title/assignedTo or invalid status/priority<br>`401` Unauthorized<br>`404` Task not found<br>`500` Server error |
+| Method | Route | Request Body | Description | Status Codes |
+|--------|-------|--------------|-------------|--------------|
+| `GET` | `/api/tasks/` | None (requires Authorization header) | Retrieves all tasks for the user's household with their priority, status, assigned user, creator, and deadline information. | `200` Success<br>`401` Unauthorized<br>`500` Server error |
+| `POST` | `/api/tasks/` | `{ "title": "string", "assignedTo": "string", "description": "string" (optional), "priority": "low priority" \| "medium priority" \| "high priority" (optional), "status": "Pending" \| "In Progress" \| "Completed" (optional), "deadline": "YYYY-MM-DD" (optional) }` | Creates a new task assigned to a user in the household. Default priority is "medium priority" and default status is "Pending". | `201` Created<br>`400` Missing title/assignedTo or invalid status/priority<br>`401` Unauthorized<br>`404` Household not found<br>`500` Server error |
+| `PUT` | `/api/tasks/:id` | `{ "title": "string", "assignedTo": "string", "description": "string" (optional), "priority": "low priority" \| "medium priority" \| "high priority" (optional), "status": "Pending" \| "In Progress" \| "Completed" (optional), "deadline": "YYYY-MM-DD" (optional) }` | Updates an existing task. Can change title, assigned user, description, priority, status, or deadline. | `200` Success<br>`400` Missing title/assignedTo or invalid status/priority<br>`401` Unauthorized<br>`404` Task not found<br>`500` Server error |
 
 ### Supplies Endpoints
 
-| Method | Route | Request Body | Response Body | Status Codes |
-|--------|-------|--------------|---------------|--------------|
-| `GET` | `/api/supplies/` | None (requires Authorization header, optional query: `?shared=true` or `?shared=false`) | `{ "data": [{ "id": "1", "title": "Milk", "tag": "Food", "status": null, "addedBy": "bryan", "addedByName": "Bryan Phillips", "purchaseDate": "2024-12-01", "expDate": "2024-12-10", "isShared": true }] }` | `200` Success<br>`401` Unauthorized<br>`500` Server error |
-| `GET` | `/api/supplies/summary` | None (requires Authorization header) | `{ "sharedItemsCount": 15, "personalItemsCount": 8 }` | `200` Success<br>`401` Unauthorized<br>`500` Server error |
-| `POST` | `/api/supplies/` | `{ "title": "string", "tag": "Food" \| "Household" \| "Personal", "addedBy": "string", "status": "Expiring Soon" \| "Expired" (optional), "purchaseDate": "YYYY-MM-DD" (optional), "expDate": "YYYY-MM-DD" (optional) }` | `{ "data": { "id": "5", "title": "Milk", "tag": "Food", "status": null, "addedBy": "bryan", "addedByName": "Bryan Phillips", "purchaseDate": "2024-12-01", "expDate": "2024-12-10", "isShared": true } }` | `201` Created<br>`400` Missing required fields or invalid tag/status<br>`401` Unauthorized<br>`404` Household not found<br>`500` Server error |
-| `PUT` | `/api/supplies/:id` | `{ "title": "string", "tag": "Food" \| "Household" \| "Personal", "addedBy": "string", "status": "Expiring Soon" \| "Expired" (optional), "purchaseDate": "YYYY-MM-DD" (optional), "expDate": "YYYY-MM-DD" (optional) }` | `{ "data": { "id": "1", "title": "Milk", "tag": "Food", "status": "Expiring Soon", "addedBy": "bryan", "addedByName": "Bryan Phillips", "purchaseDate": "2024-12-01", "expDate": "2024-12-10", "isShared": true } }` | `200` Success<br>`400` Missing required fields or invalid tag/status<br>`401` Unauthorized<br>`404` Supply not found<br>`500` Server error |
+| Method | Route | Request Body | Description | Status Codes |
+|--------|-------|--------------|-------------|--------------|
+| `GET` | `/api/supplies/` | None (requires Authorization header, optional query: `?shared=true` or `?shared=false`) | Retrieves all supplies for the user's household. Can filter by shared status using query parameter. Personal items are filtered to current user when shared=false. | `200` Success<br>`401` Unauthorized<br>`500` Server error |
+| `GET` | `/api/supplies/summary` | None (requires Authorization header) | Returns counts of shared items and personal items (for current user) in the household. | `200` Success<br>`401` Unauthorized<br>`500` Server error |
+| `POST` | `/api/supplies/` | `{ "title": "string", "tag": "Food" \| "Household" \| "Personal", "addedBy": "string", "status": "Expiring Soon" \| "Expired" (optional), "purchaseDate": "YYYY-MM-DD" (optional), "expDate": "YYYY-MM-DD" (optional) }` | Creates a new supply item. Tag determines if item is shared (Food/Household) or personal (Personal). Status can indicate expiration status. | `201` Created<br>`400` Missing required fields or invalid tag/status<br>`401` Unauthorized<br>`404` Household not found<br>`500` Server error |
+| `PUT` | `/api/supplies/:id` | `{ "title": "string", "tag": "Food" \| "Household" \| "Personal", "addedBy": "string", "status": "Expiring Soon" \| "Expired" (optional), "purchaseDate": "YYYY-MM-DD" (optional), "expDate": "YYYY-MM-DD" (optional) }` | Updates an existing supply item. Can change title, tag, status, purchase date, or expiration date. | `200` Success<br>`400` Missing required fields or invalid tag/status<br>`401` Unauthorized<br>`404` Supply not found<br>`500` Server error |
 
 ### Agreements Endpoints
 
-| Method | Route | Request Body | Response Body | Status Codes |
-|--------|-------|--------------|---------------|--------------|
-| `GET` | `/api/agreements/` | None (requires Authorization header) | `{ "data": [{ "id": "1", "title": "Quiet Hours", "description": "No loud noise after 10 PM", "lastModified": "2024-12-01T00:00:00.000Z", "lastModifiedBy": "bryan", "lastModifiedByName": "Bryan Phillips", "dateCreated": "2024-12-01T00:00:00.000Z" }] }` | `200` Success<br>`401` Unauthorized<br>`500` Server error |
-| `POST` | `/api/agreements/` | `{ "title": "string", "description": "string" (optional) }` | `{ "data": { "id": "5", "title": "Quiet Hours", "description": "No loud noise after 10 PM", "lastModified": "2024-12-01T00:00:00.000Z" } }` | `201` Created<br>`400` Missing title<br>`401` Unauthorized<br>`500` Server error |
-| `PUT` | `/api/agreements/:id` | `{ "title": "string", "description": "string" (optional) }` | `{ "data": { "id": "1", "title": "Quiet Hours", "description": "No loud noise after 10 PM", "lastModified": "2024-12-02T00:00:00.000Z" } }` | `200` Success<br>`400` Missing title<br>`401` Unauthorized<br>`404` Agreement not found<br>`500` Server error |
+| Method | Route | Request Body | Description | Status Codes |
+|--------|-------|--------------|-------------|--------------|
+| `GET` | `/api/agreements/` | None (requires Authorization header) | Retrieves all agreements for the user's household with their title, description, creation date, last modification date, and who last modified them. | `200` Success<br>`401` Unauthorized<br>`500` Server error |
+| `POST` | `/api/agreements/` | `{ "title": "string", "description": "string" (optional) }` | Creates a new agreement section. Sets the current user as the last modifier. | `201` Created<br>`400` Missing title<br>`401` Unauthorized<br>`500` Server error |
+| `PUT` | `/api/agreements/:id` | `{ "title": "string", "description": "string" (optional) }` | Updates an existing agreement. Updates last_modified_by to current user and last_modified_at timestamp automatically. | `200` Success<br>`400` Missing title<br>`401` Unauthorized<br>`404` Agreement not found<br>`500` Server error |
 
 ---
 
 ## Database ER Diagram
 
-
-### Key Relationships:
-- **users** ↔ **household_members** ↔ **households**: Many-to-many relationship
-- **households** → **chores, bills, supplies, tasks, agreements**: One-to-many
-- **users** → **chores, tasks** (assigned_to): Many-to-one
-- **bills** ↔ **bill_payments** ↔ **users**: Many-to-many through junction table
-- **users** → **agreements** (last_modified_by): Many-to-one
-
----
+![ER Diagram](frontend/src/img/erdiagram.png)
 
 ## Team Member Contributions
 
 ### Bryan Phillips
-
-* Implemented user authentication system (login, register, logout)
-* Designed and implemented database schema
-* Created JWT-based authentication middleware
-* Implemented household management system with invite codes
-* Set up role-based access control (admin/member roles)
-* Implemented chores API endpoints and frontend integration
-* Created dashboard page with real-time statistics
-* Database seed data setup and testing
+* Authentication system and database schema design
+* Household management and role-based access control
+* Chores API and dashboard implementation
 
 ### Ricky Rodriguez
-
-* Implemented bills management system (API and frontend)
-* Created bill splitting logic with equal distribution
-* Implemented bill payment tracking system
-* Built bills summary and statistics features
-* Created supplies management API and frontend
-* Implemented supplies filtering (shared/personal)
-* Set up database connection and query utilities
-* Implemented tasks API endpoints
+* Bills and supplies management systems
+* Database utilities and tasks API
+* Payment tracking and statistics features
 
 ### Alyssa Kim
-
-* Implemented frontend authentication flow and token management
-* Created all frontend JavaScript files for dynamic data loading
-* Implemented agreements API and frontend
-* Built roommates management page with role display
-* Implemented dashboard data aggregation from multiple APIs
-* Created common utilities and helper functions
-* Set up frontend error handling and user feedback
-* Implemented responsive navigation and UI components
-* Fixed API endpoint issues and database column migrations
+* Frontend JavaScript and dynamic data loading
+* Agreements API and roommates management
+* UI components and error handling
 
 ### Milestone Effort Contribution
 

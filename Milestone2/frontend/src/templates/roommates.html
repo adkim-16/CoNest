@@ -5,53 +5,80 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CoNest - Roommate Management</title>
     <link rel="stylesheet" href="/static/css/styles.css" />
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/roommates.js"></script>
   </head>
 
   <body class="bg-gray-50 font-sans">
     <!-- Top Navbar -->
-    <header
-      class="flex items-center justify-between bg-white px-6 py-3 border-b shadow-sm"
-    >
+    <header class="bg-white border-b shadow-sm">
+      <!-- Main Header Row -->
+      <div class="flex items-center justify-between px-6 py-3">
       <div class="flex items-center space-x-2">
        <div class="bg-black p-2 rounded-lg flex items-center justify-center">
-            <img src="/static/img/home.png" alt="Home icon" class="w-6 h-6" style ="filter: invert(100%) sepia(0%) saturate(7500%) hue-rotate(281deg) brightness(118%) contrast(101%)"/>
+            <img src="/static/img/home.png" alt="Home icon" class="w-6 h-6" style="filter: invert(100%) sepia(0%) saturate(7500%) hue-rotate(281deg) brightness(118%) contrast(101%)"/>
           </div>
-        </div>
         <div>
           <h1 class="text-lg font-semibold text-gray-900">CoNest</h1>
           <p class="text-xs text-gray-500">Roommate Responsibility Tracker</p>
-        </div>
+        </div>  
       </div>
 
-      <nav class="flex items-center space-x-8 text-sm font-medium text-gray-600">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/chores">Chores</a>
-        <a href="/bills">Bills</a>
-        <a href="/supplies">Supplies</a>
-        <a href="/tasks">Tasks</a>
-        <a href="/agreement">Agreement</a>
-        <a href="/roommates" class="text-black border-b-2 border-black pb-1"
-          >Roommates</a
-        >
-      </nav>
-        <p class="text-sm text-gray-700">Apartment 4B</p>
+      <div class="flex items-center space-x-4">
+          <p class="text-sm text-gray-700 household-name-display">Household</p>
         <div
           id="user-initial-display"
-          class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium"
+            class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium text-gray-700"
         >
           U
         </div>
-        <span id="user-name-display" class="text-sm text-gray-700">User</span>
-        <a href="/" id="logout-button" class="flex items-center text-gray-600 hover:text-black">
+          <span id="user-name-display" class="text-sm text-gray-700 font-medium">User</span>
+          <a href="#" id="logout-button" class="flex items-center text-gray-600 hover:text-black">
           <img
                 src="/static/img/right-arrow.png"
                 alt="logout icon"
                 class="w-5 h-5"
                 style="filter: invert(86%) sepia(0%) saturate(6961%) hue-rotate(280deg) brightness(83%) contrast(63%);"
               />
-          Logout
         </a>
       </div>
+      </div>
+
+      <!-- Navigation Slider -->
+      <nav class="flex items-center justify-center space-x-2 py-3 border-t border-gray-200 bg-gray-50 rounded-t-lg">
+        <a href="/dashboard" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
+          <img src="/static/img/home.png" alt="Dashboard" class="w-4 h-4" />
+          <span class="text-xs font-semibold text-gray-900">Dashboard</span>
+        </a>
+        <a href="/chores" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
+          <img src="/static/img/chores.png" alt="Chores" class="w-4 h-4" />
+          <span class="text-xs font-semibold text-gray-900">Chores</span>
+        </a>
+        <a href="/bills" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
+          <img src="/static/img/dollar.png" alt="Bills" class="w-4 h-4"/>
+          <span class="text-xs font-semibold text-gray-900">Bills</span>
+        </a>
+        <a href="/supplies" class="relative flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
+          <div class="relative">
+            <img src="/static/img/supplies.png" alt="Supplies" class="w-4 h-4" />
+            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-pink-500 rounded-full"></span>
+          </div>
+          <span class="text-xs font-semibold text-gray-900">Supplies</span>
+        </a>
+        <a href="/tasks" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
+          <img src="/static/img/tasks.png" alt="Tasks" class="w-4 h-4" />
+          <span class="text-xs font-semibold text-gray-900">Tasks</span>
+        </a>
+        <a href="/agreements" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
+          <img src="/static/img/agreement.png" alt="Agreement" class="w-4 h-4" />
+          <span class="text-xs font-semibold text-gray-900">Agreement</span>
+        </a>
+        <a href="/roommates" class="flex items-center justify-center gap-3 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors">
+          <img src="/static/img/roommate.png" alt="Roommates" class="w-4 h-4" />
+          <span class="text-xs font-semibold text-gray-900">Roommates</span>
+        </a>
+      </nav>
     </header>
 
     <!-- Main Content -->
@@ -86,19 +113,21 @@
 
         <div class="flex items-center mt-4 space-x-4">
           <div
+            id="profile-initial-display"
             class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-lg font-semibold text-gray-600"
           >
-            A
+            U
           </div>
           <div>
             <p class="text-gray-800 font-medium flex items-center">
-              Ricky
+              <span id="profile-name-display">User</span>
               <span
-                class="ml-2 bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
+                id="admin-badge"
+                class="ml-2 bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full hidden"
                 >Admin</span
               >
             </p>
-            <p class="text-sm text-gray-500">ricky@gmail.com</p>
+            <p id="profile-email-display" class="text-sm text-gray-500">email@example.com</p>
           </div>
         </div>
       </div>
@@ -113,11 +142,11 @@
         <div class="grid grid-cols-2 gap-4 text-sm mb-4">
           <div>
             <p class="text-gray-500">Household Name</p>
-            <p class="font-medium text-gray-800">Apartment 4B</p>
+            <p id="household-name-display" class="font-medium text-gray-800">Loading...</p>
           </div>
           <div>
             <p class="text-gray-500">Total Members</p>
-            <p class="font-medium text-gray-800">4 roommates</p>
+            <p id="household-member-count" class="font-medium text-gray-800">Loading...</p>
           </div>
         </div>
 
@@ -189,98 +218,16 @@
       <!-- Current Roommates -->
       <div class="bg-white border rounded-xl p-5 shadow-sm">
         <h3 class="font-semibold text-gray-800 mb-1">
-          Current Roommates (4)
+          Current Roommates (<span id="roommates-count">0</span>)
         </h3>
         <p class="text-sm text-gray-500 mb-4">
           Manage your household members
         </p>
 
-        <div class="divide-y divide-gray-200">
-          <!-- Ricky -->
-          <div class="flex justify-between items-center py-3">
-            <div class="flex items-center space-x-4">
-              <div
-                class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-medium"
-              >
-                A
-              </div>
-              <div>
-                <p class="font-medium text-gray-800 flex items-center">
-                  Ricky
-                  <span
-                    class="ml-2 bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
-                    >Admin</span
-                  >
-                </p>
-                <p class="text-sm text-gray-500">ricky@gmail.com</p>
-              </div>
-            </div>
-            <span
-              class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
-              >active</span
-            >
-          </div>
-
-          <!-- Bryan -->
-          <div class="flex justify-between items-center py-3">
-            <div class="flex items-center space-x-4">
-              <div
-                class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-medium"
-              >
-                J
-              </div>
-              <div>
-                <p class="font-medium text-gray-800">Bryan</p>
-                <p class="text-sm text-gray-500">bryan@gmail.com</p>
-              </div>
-            </div>
-            <span
-              class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
-              >active</span
-            >
-          </div>
-
-          <!-- Alyssa -->
-          <div class="flex justify-between items-center py-3">
-            <div class="flex items-center space-x-4">
-              <div
-                class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-medium"
-              >
-                T
-              </div>
-              <div>
-                <p class="font-medium text-gray-800">Alyssa</p>
-                <p class="text-sm text-gray-500">alyssa@gmail.edu</p>
-              </div>
-            </div>
-            <span
-              class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
-              >active</span
-            >
-          </div>
-
-          <!-- Sam -->
-          <div class="flex justify-between items-center py-3">
-            <div class="flex items-center space-x-4">
-              <div
-                class="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-700 font-medium"
-              >
-                S
-              </div>
-              <div>
-                <p class="font-medium text-gray-800">Sam</p>
-                <p class="text-sm text-gray-500">sam@gmail.com</p>
-              </div>
-            </div>
-            <span
-              class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
-              >active</span
-            >
-          </div>
+        <div id="roommates-list" class="divide-y divide-gray-200">
+          <!-- Roommates will be dynamically inserted here -->
         </div>
       </div>
     </main>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/common.js"></script>
   </body>
 </html>

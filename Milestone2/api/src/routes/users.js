@@ -27,6 +27,67 @@ router.get("/", authenticateToken, async (req, res) => {
   }
 });
 
+// Get household members for current user's household (must be before /:id route)
+router.get("/household/members", authenticateToken, async (req, res) => {
+  try {
+    // First, get the user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id 
+       FROM household_members 
+       WHERE user_id = ? 
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({ 
+        householdName: null,
+        memberCount: 0,
+        members: [] 
+      });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Get household name
+    const households = await db.query(
+      "SELECT name FROM households WHERE id = ? LIMIT 1",
+      [householdId]
+    );
+
+    const householdName = households.length > 0 ? households[0].name : null;
+
+    // Get all members of this household
+    const members = await db.query(
+      `SELECT u.id, u.username, u.email, u.first_name, u.last_name, u.date_created
+       FROM household_members hm
+       JOIN users u ON hm.user_id = u.id
+       WHERE hm.household_id = ?
+       ORDER BY u.first_name, u.username`,
+      [householdId]
+    );
+
+    const formattedMembers = members.map((member) => ({
+      id: member.id,
+      username: member.username,
+      email: member.email,
+      firstName: member.first_name,
+      lastName: member.last_name,
+      dateCreated: member.date_created,
+    }));
+
+    res.json({
+      householdName: householdName,
+      householdId: householdId,
+      memberCount: formattedMembers.length,
+      members: formattedMembers,
+    });
+  } catch (err) {
+    console.error("Get household members error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
 // Get user by ID (requires authentication)
 router.get("/:id", authenticateToken, async (req, res) => {
   try {

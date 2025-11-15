@@ -1,40 +1,84 @@
 const { Router } = require("express");
-const { agreements } = require("../data/agreements.js");
+const db = require("../db");
 const { authenticateToken } = require("../middleware/auth");
 
 const router = Router();
 
-router.get("/", authenticateToken, (req, res) => {
-  res.json({ data: agreements });
+// GET /agreements - fetch agreements from the database
+router.get("/", authenticateToken, async (req, res) => {
+  try {
+    const rows = await db.query(
+      `
+      SELECT id, title, description, last_modified_at
+      FROM agreements
+      WHERE household_id = ?
+      ORDER BY id
+      `,
+      [1]
+    );
+
+    const agreements = rows.map((row) => ({
+      id: String(row.id),
+      title: row.title,
+      description: row.description,
+      lastModified: row.last_modified_at,
+    }));
+
+    res.json({ data: agreements });
+  } catch (err) {
+    console.error("Get agreements error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
 });
 
-router.post("/", authenticateToken, (req, res) => {
+// POST /agreements - create a new agreement
+router.post("/", authenticateToken, async (req, res) => {
   const { title, description } = req.body || {};
 
   if (!title) {
     return res.status(400).json({ error: "title is required" });
   }
 
-  const currentTimestamp = new Date().toISOString();
+  try {
+    const result = await db.query(
+      `
+      INSERT INTO agreements (household_id, title, description, last_modified_by)
+      VALUES (?, ?, ?, ?)
+      `,
+      [1, title, description ?? null, req.user.id]
+    );
 
-  const newAgreement = {
-    id: String(agreements.length + 1),
-    title,
-    description: description ?? null,
-    lastModified: currentTimestamp,
-  };
+    const newId = Number(result.insertId);
 
-  agreements.push(newAgreement);
+    const rows = await db.query(
+      `SELECT id, title, description, last_modified_at FROM agreements WHERE id = ?`,
+      [newId]
+    );
+    const agreement = rows[0];
 
-  return res
-    .status(201)
-    .location(`/api/agreements/${newAgreement.id}`)
-    .json({ data: newAgreement });
+    const newAgreement = {
+      id: String(agreement.id),
+      title: agreement.title,
+      description: agreement.description,
+      lastModified: agreement.last_modified_at,
+    };
+
+    return res
+      .status(201)
+      .location(`/api/agreements/${newAgreement.id}`)
+      .json({ data: newAgreement });
+  } catch (err) {
+    console.error("Create agreement error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
 });
 
-router.put("/:id", authenticateToken, (req, res) => {
-  const idx = agreements.findIndex((a) => a.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: "agreement not found" });
+// PUT /agreements/:id - update an agreement
+router.put("/:id", authenticateToken, async (req, res) => {
+  const agreementId = Number(req.params.id);
+  if (!Number.isInteger(agreementId) || agreementId <= 0) {
+    return res.status(400).json({ error: "invalid id" });
+  }
 
   const { title, description } = req.body || {};
 
@@ -42,17 +86,42 @@ router.put("/:id", authenticateToken, (req, res) => {
     return res.status(400).json({ error: "title is required" });
   }
 
-  const currentTimestamp = new Date().toISOString();
+  try {
+    const rows = await db.query(
+      `SELECT id FROM agreements WHERE id = ? AND household_id = ? LIMIT 1`,
+      [agreementId, 1]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ error: "agreement not found" });
+    }
 
-  const updated = {
-    id: agreements[idx].id,
-    title,
-    description: description ?? null,
-    lastModified: currentTimestamp,
-  };
+    await db.query(
+      `
+      UPDATE agreements
+      SET title = ?, description = ?, last_modified_by = ?
+      WHERE id = ? AND household_id = ?
+      `,
+      [title, description ?? null, req.user.id, agreementId, 1]
+    );
 
-  agreements[idx] = updated;
-  return res.json({ data: updated });
+    const updatedRows = await db.query(
+      `SELECT id, title, description, last_modified_at FROM agreements WHERE id = ?`,
+      [agreementId]
+    );
+    const agreement = updatedRows[0];
+
+    const updated = {
+      id: String(agreement.id),
+      title: agreement.title,
+      description: agreement.description,
+      lastModified: agreement.last_modified_at,
+    };
+
+    return res.json({ data: updated });
+  } catch (err) {
+    console.error("Update agreement error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
 });
 
 module.exports = router;

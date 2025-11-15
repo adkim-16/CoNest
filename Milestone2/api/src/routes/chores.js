@@ -9,6 +9,45 @@ const STATUS = new Set(["Pending", "In Progress", "Completed"]);
 // GET /chores - fetch all chores from the database
 router.get("/", authenticateToken, async (req, res) => {
   try {
+    // Check and add missing columns to chores table if needed
+    const columnsToAdd = [
+      { name: 'status', definition: "VARCHAR(20) DEFAULT 'Pending'" },
+      { name: 'deadline', definition: 'DATE NULL' }
+    ];
+
+    for (const column of columnsToAdd) {
+      try {
+        await db.query(`SELECT ${column.name} FROM chores LIMIT 1`);
+      } catch (err) {
+        if (err.code === 'ER_BAD_FIELD_ERROR' && err.message.includes(column.name)) {
+          console.log(`Adding missing ${column.name} column to chores table...`);
+          try {
+            await db.query(`ALTER TABLE chores ADD COLUMN ${column.name} ${column.definition}`);
+            console.log(`Successfully added ${column.name} column`);
+          } catch (alterErr) {
+            if (alterErr.code !== 'ER_DUP_FIELDNAME') {
+              console.error(`Error adding ${column.name} column:`, alterErr.message);
+            }
+          }
+        }
+      }
+    }
+
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({ data: [] });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     const rows = await db.query(
       `
       SELECT
@@ -22,7 +61,7 @@ router.get("/", authenticateToken, async (req, res) => {
       WHERE c.household_id = ?
       ORDER BY c.id
       `,
-      [1] // For now, use the single seeded household with id = 1
+      [householdId]
     );
 
     const chores = rows.map((row) => ({
@@ -55,6 +94,21 @@ router.post("/", authenticateToken, async (req, res) => {
   }
 
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     // Look up the user by username to get their id
     const users = await db.query(
       "SELECT id FROM users WHERE username = ? LIMIT 1",
@@ -74,7 +128,7 @@ router.post("/", authenticateToken, async (req, res) => {
       VALUES (?, ?, NULL, ?, 'weekly', ?, ?)
       `,
       [
-        1, // household_id
+        householdId,
         title,
         assignedToId,
         status ?? "Pending",

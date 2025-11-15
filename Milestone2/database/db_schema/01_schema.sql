@@ -38,6 +38,8 @@ CREATE TABLE IF NOT EXISTS chores (
   assigned_to INT,
   frequency VARCHAR(20) DEFAULT 'weekly',
   last_assigned_date TIMESTAMP,
+  status VARCHAR(20) DEFAULT 'Pending',
+  deadline DATE NULL,
   date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE,
   FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL
@@ -51,6 +53,7 @@ CREATE TABLE IF NOT EXISTS bills (
   amount DECIMAL(10, 2) NOT NULL,
   due_date DATE NOT NULL,
   split_type VARCHAR(20) DEFAULT 'equal',
+  status VARCHAR(20) DEFAULT 'Pending',
   created_by INT NOT NULL,
   date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE,
@@ -76,6 +79,8 @@ CREATE TABLE IF NOT EXISTS supplies (
   household_id INT NOT NULL,
   name VARCHAR(100) NOT NULL,
   owner_id INT NOT NULL,
+  tag VARCHAR(20) DEFAULT NULL,
+  status VARCHAR(20) DEFAULT NULL,
   is_shared BOOLEAN DEFAULT FALSE,
   purchase_date DATE,
   expiration_date DATE,
@@ -90,20 +95,25 @@ CREATE TABLE IF NOT EXISTS tasks (
   household_id INT NOT NULL,
   name VARCHAR(100) NOT NULL,
   description TEXT,
+  priority VARCHAR(20) DEFAULT 'medium priority',
+  status VARCHAR(20) DEFAULT 'Pending',
   assigned_to INT,
+  created_by INT NULL,
   completed BOOLEAN DEFAULT FALSE,
   due_date DATE,
   date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   date_completed TIMESTAMP NULL,
   FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE,
-  FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL
+  FOREIGN KEY (assigned_to) REFERENCES users(id) ON DELETE SET NULL,
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
 );
 
 -- Create agreements table
 CREATE TABLE IF NOT EXISTS agreements (
   id INT AUTO_INCREMENT PRIMARY KEY,
   household_id INT NOT NULL,
-  content TEXT NOT NULL,
+  title VARCHAR(100) NOT NULL,
+  description TEXT,
   last_modified_by INT NOT NULL,
   last_modified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

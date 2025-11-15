@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CoNest - Tasks & Projects</title>
     <link rel="stylesheet" href="/static/css/styles.css" />
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/common.js"></script>
   </head>
 
   <body class="bg-gray-50 font-sans">
@@ -45,38 +43,40 @@
       </div>
 
       <!-- Navigation Slider -->
-      <nav class="flex items-center justify-center space-x-2 py-3 border-t border-gray-200 bg-gray-50 rounded-t-lg">
-        <a href="/dashboard" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
-          <img src="/static/img/home.png" alt="Dashboard" class="w-4 h-4" />
-          <span class="text-xs font-semibold text-gray-900">Dashboard</span>
-        </a>
-        <a href="/chores" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
-          <img src="/static/img/chores.png" alt="Chores" class="w-4 h-4" />
-          <span class="text-xs font-semibold text-gray-900">Chores</span>
-        </a>
-        <a href="/bills" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
-          <img src="/static/img/dollar.png" alt="Bills" class="w-4 h-4"/>
-          <span class="text-xs font-semibold text-gray-900">Bills</span>
-        </a>
-        <a href="/supplies" class="relative flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
-          <div class="relative">
-            <img src="/static/img/supplies.png" alt="Supplies" class="w-4 h-4" />
-            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-pink-500 rounded-full"></span>
-          </div>
-          <span class="text-xs font-semibold text-gray-900">Supplies</span>
-        </a>
-        <a href="/tasks" class="flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors">
-          <img src="/static/img/tasks.png" alt="Tasks" class="w-4 h-4" />
-          <span class="text-xs font-semibold text-gray-900">Tasks</span>
-        </a>
-        <a href="/agreements" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
-          <img src="/static/img/agreement.png" alt="Agreement" class="w-4 h-4" />
-          <span class="text-xs font-semibold text-gray-900">Agreement</span>
-        </a>
-        <a href="/roommates" class="flex items-center justify-center gap-3 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
-          <img src="/static/img/roommate.png" alt="Roommates" class="w-4 h-4" />
-          <span class="text-xs font-semibold text-gray-900">Roommates</span>
-        </a>
+      <nav class="bg-gray-100 rounded-lg mx-6 mb-6 px-2 py-2 border-t border-gray-200">
+        <div class="flex items-center justify-center space-x-2">
+          <a href="/dashboard" class="flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors hover:bg-gray-50">
+            <img src="/static/img/home.png" alt="Dashboard" class="w-4 h-4" />
+            <span class="text-xs font-semibold text-gray-900">Dashboard</span>
+          </a>
+          <a href="/chores" class="flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors hover:bg-gray-50">
+            <img src="/static/img/chores.png" alt="Chores" class="w-4 h-4" />
+            <span class="text-xs font-semibold text-gray-900">Chores</span>
+          </a>
+          <a href="/bills" class="flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors hover:bg-gray-50">
+            <img src="/static/img/dollar.png" alt="Bills" class="w-4 h-4"/>
+            <span class="text-xs font-semibold text-gray-900">Bills</span>
+          </a>
+          <a href="/supplies" class="relative flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors hover:bg-gray-50">
+            <div class="relative">
+              <img src="/static/img/supplies.png" alt="Supplies" class="w-4 h-4" />
+              <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-pink-500 rounded-full"></span>
+            </div>
+            <span class="text-xs font-semibold text-gray-900">Supplies</span>
+          </a>
+          <a href="/tasks" class="flex items-center justify-center gap-2 px-4 py-2 bg-gray-900 text-white rounded-lg shadow-sm transition-colors hover:bg-gray-800">
+            <img src="/static/img/tasks.png" alt="Tasks" class="w-4 h-4" style="filter: invert(100%) sepia(0%) saturate(1%) hue-rotate(307deg) brightness(103%) contrast(101%);" />
+            <span class="text-xs font-semibold">Tasks</span>
+          </a>
+          <a href="/agreements" class="flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors hover:bg-gray-50">
+            <img src="/static/img/agreement.png" alt="Agreement" class="w-4 h-4" />
+            <span class="text-xs font-semibold text-gray-900">Agreement</span>
+          </a>
+          <a href="/roommates" class="flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors hover:bg-gray-50">
+            <img src="/static/img/roommate.png" alt="Roommates" class="w-4 h-4" />
+            <span class="text-xs font-semibold text-gray-900">Roommates</span>
+          </a>
+        </div>
       </nav>
     </header>
 
@@ -84,7 +84,7 @@
     <main class="px-10 py-8">
       <div class="flex items-center justify-between mb-8">
         <div>
-          <h2 class="text-2xl font-semibold text-gray-900">Tasks & Projects</h2>
+          <h2 class="text-2xl font-semibold text-gray-900">Tasks</h2>
           <p class="text-gray-500">
             Manage one-time household tasks and projects
           </p>
@@ -114,7 +114,7 @@
                 style="filter: invert(55%) sepia(2%) saturate(13%) hue-rotate(321deg) brightness(91%) contrast(85%);"
               />
           </div>
-          <p class="text-2xl font-semibold mt-2">2</p>
+          <p id="pending-tasks-count" class="text-2xl font-semibold mt-2">0</p>
         </div>
 
         <div class="bg-white border rounded-xl p-5 shadow-sm">
@@ -127,7 +127,7 @@
                 style="filter: invert(55%) sepia(2%) saturate(13%) hue-rotate(321deg) brightness(91%) contrast(85%);"
               />
           </div>
-          <p class="text-2xl font-semibold mt-2">1</p>
+          <p id="in-progress-count" class="text-2xl font-semibold mt-2">0</p>
         </div>
 
         <div class="bg-white border rounded-xl p-5 shadow-sm">
@@ -140,7 +140,7 @@
                 style="filter: invert(55%) sepia(2%) saturate(13%) hue-rotate(321deg) brightness(91%) contrast(85%);"
               />
           </div>
-          <p class="text-2xl font-semibold mt-2">1</p>
+          <p id="completed-count" class="text-2xl font-semibold mt-2">0</p>
         </div>
       </div>
 
@@ -148,163 +148,13 @@
       <div class="bg-white border rounded-xl p-5 shadow-sm">
         <h3 class="text-base font-semibold text-gray-800 mb-4">All Tasks</h3>
 
-        <div class="space-y-4">
-          <!-- Task 1 -->
-          <div
-            class="border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50"
-          >
-            <div>
-              <div class="flex items-center space-x-2 mb-1">
-                <p class="font-medium text-gray-800">
-                  Submit work order for broken dishwasher
-                </p>
-                <span
-                  class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full"
-                  >high priority</span
-                >
-                <span
-                  class="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full"
-                  >pending</span
-                >
-              </div>
-              <p class="text-sm text-gray-600">
-                Contact landlord about the dishwasher that stopped working
-                yesterday
-              </p>
-              <p class="text-xs text-gray-500 mt-1">
-                Assigned to: Ricky • Created by: Bryan • Created:
-                2025-09-26 • Due: 2025-09-28
-              </p>
-            </div>
-            <div class="flex space-x-2">
-              <button
-                class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-              >
-                Update Status
-              </button>
-              <button
-                class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-              >
-                Edit
-              </button>
-            </div>
-          </div>
-
-          <!-- Task 2 -->
-          <div
-            class="border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50"
-          >
-            <div>
-              <div class="flex items-center space-x-2 mb-1">
-                <p class="font-medium text-gray-800">Buy new vacuum cleaner</p>
-                <span
-                  class="bg-yellow-100 text-yellow-700 text-xs px-2 py-0.5 rounded-full"
-                  >medium priority</span
-                >
-                <span
-                  class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full"
-                  >in-progress</span
-                >
-              </div>
-              <p class="text-sm text-gray-600">
-                Research and purchase a replacement vacuum for the one that
-                broke
-              </p>
-              <p class="text-xs text-gray-500 mt-1">
-                Assigned to: Alyssa • Created by: Sam • Created:
-                2025-09-24 • Due: 2025-10-05
-              </p>
-            </div>
-            <div class="flex space-x-2">
-              <button
-                class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-              >
-                Update Status
-              </button>
-              <button
-                class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-              >
-                Edit
-              </button>
-            </div>
-          </div>
-
-          <!-- Task 3 -->
-          <div
-            class="border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50"
-          >
-            <div>
-              <div class="flex items-center space-x-2 mb-1">
-                <p class="font-medium text-gray-800">
-                  Schedule carpet cleaning
-                </p>
-                <span
-                  class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full"
-                  >low priority</span
-                >
-                <span
-                  class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
-                  >completed</span
-                >
-              </div>
-              <p class="text-sm text-gray-600">
-                Find and book professional carpet cleaning service for living
-                room
-              </p>
-              <p class="text-xs text-gray-500 mt-1">
-                Assigned to: Sam • Created by: Ricky • Created:
-                2025-09-20 • Due: 2025-09-30
-              </p>
-            </div>
-            <button
-              class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-            >
-              Edit
-            </button>
-          </div>
-
-          <!-- Task 4 -->
-          <div
-            class="border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50"
-          >
-            <div>
-              <div class="flex items-center space-x-2 mb-1">
-                <p class="font-medium text-gray-800">
-                  Install new smoke detector batteries
-                </p>
-                <span
-                  class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full"
-                  >high priority</span
-                >
-                <span
-                  class="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full"
-                  >pending</span
-                >
-              </div>
-              <p class="text-sm text-gray-600">
-                Replace batteries in all smoke detectors throughout the
-                apartment
-              </p>
-              <p class="text-xs text-gray-500 mt-1">
-                Assigned to: Bryan • Created by: Alyssa • Created:
-                2025-09-25
-              </p>
-            </div>
-            <div class="flex space-x-2">
-              <button
-                class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-              >
-                Update Status
-              </button>
-              <button
-                class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-              >
-                Edit
-              </button>
-            </div>
-          </div>
+        <div id="all-tasks-list" class="space-y-4">
+          <!-- Tasks will be dynamically inserted here -->
         </div>
       </div>
     </main>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/tasks.js"></script>
   </body>
 </html>

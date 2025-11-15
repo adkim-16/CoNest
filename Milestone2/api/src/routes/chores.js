@@ -9,6 +9,45 @@ const STATUS = new Set(["Pending", "In Progress", "Completed"]);
 // GET /chores - fetch all chores from the database
 router.get("/", authenticateToken, async (req, res) => {
   try {
+    // Check and add missing columns to chores table if needed
+    const columnsToAdd = [
+      { name: 'status', definition: "VARCHAR(20) DEFAULT 'Pending'" },
+      { name: 'deadline', definition: 'DATE NULL' }
+    ];
+
+    for (const column of columnsToAdd) {
+      try {
+        await db.query(`SELECT ${column.name} FROM chores LIMIT 1`);
+      } catch (err) {
+        if (err.code === 'ER_BAD_FIELD_ERROR' && err.message.includes(column.name)) {
+          console.log(`Adding missing ${column.name} column to chores table...`);
+          try {
+            await db.query(`ALTER TABLE chores ADD COLUMN ${column.name} ${column.definition}`);
+            console.log(`Successfully added ${column.name} column`);
+          } catch (alterErr) {
+            if (alterErr.code !== 'ER_DUP_FIELDNAME') {
+              console.error(`Error adding ${column.name} column:`, alterErr.message);
+            }
+          }
+        }
+      }
+    }
+
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({ data: [] });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     const rows = await db.query(
       `
       SELECT
@@ -22,7 +61,7 @@ router.get("/", authenticateToken, async (req, res) => {
       WHERE c.household_id = ?
       ORDER BY c.id
       `,
-      [1] // For now, use the single seeded household with id = 1
+      [householdId]
     );
 
     const chores = rows.map((row) => ({
@@ -55,6 +94,21 @@ router.post("/", authenticateToken, async (req, res) => {
   }
 
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     // Look up the user by username to get their id
     const users = await db.query(
       "SELECT id FROM users WHERE username = ? LIMIT 1",
@@ -74,7 +128,7 @@ router.post("/", authenticateToken, async (req, res) => {
       VALUES (?, ?, NULL, ?, 'weekly', ?, ?)
       `,
       [
-        1, // household_id
+        householdId,
         title,
         assignedToId,
         status ?? "Pending",
@@ -172,6 +226,68 @@ router.get("/current-week", authenticateToken, async (req, res) => {
     return res.json({ data: formattedChores });
   } catch (err) {
     console.error("Get current-week chores error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
+// GET /chores/assignment-rules - get chore assignment rules
+router.get("/assignment-rules", authenticateToken, async (req, res) => {
+  try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({
+        frequency: "Weekly (every Sunday)",
+        distributionMethod: "Random (no repeats)",
+        nextAssignment: null,
+      });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Get the most common frequency from chores
+    const frequencyResult = await db.query(
+      `SELECT frequency, COUNT(*) as count
+       FROM chores
+       WHERE household_id = ? AND frequency IS NOT NULL
+       GROUP BY frequency
+       ORDER BY count DESC
+       LIMIT 1`,
+      [householdId]
+    );
+
+    const frequency = frequencyResult.length > 0 && frequencyResult[0].frequency 
+      ? `Weekly (every Sunday)` 
+      : "Weekly (every Sunday)";
+
+    // Calculate next assignment date (next Sunday)
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0 = Sunday, 6 = Saturday
+    const nextSunday = new Date(now);
+    nextSunday.setDate(now.getDate() + (7 - dayOfWeek));
+    nextSunday.setHours(0, 0, 0, 0);
+
+    // Format next assignment date
+    const nextAssignment = nextSunday.toLocaleDateString('en-US', {
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    });
+
+    return res.json({
+      frequency: frequency,
+      distributionMethod: "Random (no repeats)",
+      nextAssignment: nextAssignment,
+    });
+  } catch (err) {
+    console.error("Get assignment rules error:", err);
     res.status(500).json({ error: "internal server error" });
   }
 });

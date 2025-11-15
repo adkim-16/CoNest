@@ -35,6 +35,19 @@ router.post("/login", async (req, res) => {
       return res.status(401).json({ error: "invalid credentials" });
     }
 
+    // Get household name for the user
+    const householdMembers = await db.query(
+      `SELECT h.name, h.id 
+       FROM household_members hm 
+       JOIN households h ON hm.household_id = h.id 
+       WHERE hm.user_id = ? 
+       LIMIT 1`,
+      [user.id]
+    );
+
+    const householdName = householdMembers.length > 0 ? householdMembers[0].name : null;
+    const householdId = householdMembers.length > 0 ? householdMembers[0].id : null;
+
     // Generate JWT token
     const token = jwt.sign(
       {
@@ -54,6 +67,8 @@ router.post("/login", async (req, res) => {
         email: user.email,
         firstName: user.first_name,
         lastName: user.last_name,
+        householdName: householdName,
+        householdId: householdId,
       },
       token: token,
     });
@@ -151,6 +166,20 @@ router.get("/me", authenticateToken, async (req, res) => {
     }
 
     const user = users[0];
+
+    // Get household name for the user
+    const householdMembers = await db.query(
+      `SELECT h.name, h.id 
+       FROM household_members hm 
+       JOIN households h ON hm.household_id = h.id 
+       WHERE hm.user_id = ? 
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    const householdName = householdMembers.length > 0 ? householdMembers[0].name : null;
+    const householdId = householdMembers.length > 0 ? householdMembers[0].id : null;
+
     res.json({
       id: user.id,
       username: user.username,
@@ -158,6 +187,8 @@ router.get("/me", authenticateToken, async (req, res) => {
       firstName: user.first_name,
       lastName: user.last_name,
       dateCreated: user.date_created,
+      householdName: householdName,
+      householdId: householdId,
     });
   } catch (err) {
     console.error("Get user error:", err);

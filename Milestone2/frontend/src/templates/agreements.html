@@ -25,7 +25,7 @@
         </div>
 
         <div class="flex items-center space-x-4">
-          <p class="text-sm text-gray-700">Household</p>
+          <p class="text-sm text-gray-700 household-name-display">Household</p>
           <div
             id="user-initial-display"
             class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium text-gray-700"
@@ -61,7 +61,7 @@
         <a href="/supplies" class="relative flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
           <div class="relative">
             <img src="/static/img/supplies.png" alt="Supplies" class="w-4 h-4" />
-            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-pink-500 rounded-full"></span>
+          <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-pink-500 rounded-full"></span>
           </div>
           <span class="text-xs font-semibold text-gray-900">Supplies</span>
         </a>
@@ -142,7 +142,7 @@
           </div>
           <div>
             <p class="text-gray-500">Roommates Signed</p>
-            <p class="font-medium text-gray-800">4/4 roommates</p>
+            <p id="agreements-signed-count" class="font-medium text-gray-800">0/0 roommates</p>
           </div>
         </div>
       </div>
@@ -304,52 +304,13 @@
           Agreement Signatures
         </h3>
 
-        <div class="divide-y divide-gray-200 text-sm">
-          <div class="flex justify-between py-3">
-            <div class="flex items-center space-x-2">
-              <span class="font-medium text-gray-800">Ricky</span>
-              <span
-                class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
-                >Signed</span
-              >
-            </div>
-            <p class="text-gray-500">Signed on September 1, 2025</p>
-          </div>
-
-          <div class="flex justify-between py-3">
-            <div class="flex items-center space-x-2">
-              <span class="font-medium text-gray-800">Bryan</span>
-              <span
-                class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
-                >Signed</span
-              >
-            </div>
-            <p class="text-gray-500">Signed on September 1, 2025</p>
-          </div>
-
-          <div class="flex justify-between py-3">
-            <div class="flex items-center space-x-2">
-              <span class="font-medium text-gray-800">Alyssa</span>
-              <span
-                class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
-                >Signed</span
-              >
-            </div>
-            <p class="text-gray-500">Signed on September 1, 2025</p>
-          </div>
-
-          <div class="flex justify-between py-3">
-            <div class="flex items-center space-x-2">
-              <span class="font-medium text-gray-800">Sam</span>
-              <span
-                class="bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full"
-                >Signed</span
-              >
-            </div>
-            <p class="text-gray-500">Signed on September 1, 2025</p>
-          </div>
+        <div id="agreements-signatures" class="divide-y divide-gray-200 text-sm">
+          <!-- Roommates will be dynamically inserted here -->
         </div>
       </div>
     </main>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/agreements.js"></script>
   </body>
 </html>

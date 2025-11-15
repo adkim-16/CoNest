@@ -5,52 +5,79 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CoNest - Chore Management</title>
     <link rel="stylesheet" href="/static/css/styles.css" />
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/common.js"></script>
   </head>
 
   <body class="bg-gray-50 font-sans">
     <!-- Top Navbar -->
-    <header
-      class="flex items-center justify-between bg-white px-6 py-3 border-b shadow-sm"
-    >
-      <div class="flex items-center space-x-2">
-        <div class="bg-black p-2 rounded-lg flex items-center justify-center">
-            <img src="/static/img/home.png" alt="Home icon" class="w-6 h-6" style ="filter: invert(100%) sepia(0%) saturate(7500%) hue-rotate(281deg) brightness(118%) contrast(101%)"/>
+    <header class="bg-white border-b shadow-sm">
+      <!-- Main Header Row -->
+      <div class="flex items-center justify-between px-6 py-3">
+        <div class="flex items-center space-x-2">
+          <div class="bg-black p-2 rounded-lg flex items-center justify-center">
+            <img src="/static/img/home.png" alt="Home icon" class="w-6 h-6" style="filter: invert(100%) sepia(0%) saturate(7500%) hue-rotate(281deg) brightness(118%) contrast(101%)"/>
           </div>
-        <div>
-          <h1 class="text-lg font-semibold text-gray-900">CoNest</h1>
-          <p class="text-xs text-gray-500">Roommate Responsibility Tracker</p>
+          <div>
+            <h1 class="text-lg font-semibold text-gray-900">CoNest</h1>
+            <p class="text-xs text-gray-500">Roommate Responsibility Tracker</p>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-4">
+          <p class="text-sm text-gray-700">Household</p>
+          <div
+            id="user-initial-display"
+            class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium text-gray-700"
+          >
+            U
+          </div>
+          <span id="user-name-display" class="text-sm text-gray-700 font-medium">User</span>
+          <a href="#" id="logout-button" class="flex items-center text-gray-600 hover:text-black">
+            <img
+                  src="/static/img/right-arrow.png"
+                  alt="logout icon"
+                  class="w-5 h-5"
+                  style="filter: invert(86%) sepia(0%) saturate(6961%) hue-rotate(280deg) brightness(83%) contrast(63%);"
+                />
+          </a>
         </div>
       </div>
 
-      <nav class="flex items-center space-x-8 text-sm font-medium text-gray-600">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/chores" class="text-black border-b-2 border-black pb-1">Chores</a>
-        <a href="/bills">Bills</a>
-        <a href="/supplies">Supplies</a>
-        <a href="/tasks">Tasks</a>
-        <a href="/agreement">Agreement</a>
-        <a href="/roommates">Roommates</a>
-      </nav>
-
-      <div class="flex items-center space-x-4">
-        <p class="text-sm text-gray-700">Apartment 4B</p>
-        <div
-          id="user-initial-display"
-          class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium"
-        >
-          U
-        </div>
-        <span id="user-name-display" class="text-sm text-gray-700">User</span>
-        <a href="/" id="logout-button" class="flex items-center text-gray-600 hover:text-black">
-          <img
-                src="/static/img/right-arrow.png"
-                alt="logout icon"
-                class="w-5 h-5"
-                style="filter: invert(86%) sepia(0%) saturate(6961%) hue-rotate(280deg) brightness(83%) contrast(63%);"
-              />
-          Logout
+      <!-- Navigation Slider -->
+      <nav class="flex items-center justify-center space-x-2 py-3 border-t border-gray-200 bg-gray-50 rounded-t-lg">
+        <a href="/dashboard" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
+          <img src="/static/img/home.png" alt="Dashboard" class="w-4 h-4" />
+          <span class="text-xs font-semibold text-gray-900">Dashboard</span>
         </a>
-      </div>
+        <a href="/chores" class="flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors">
+          <img src="/static/img/chores.png" alt="Chores" class="w-4 h-4" />
+          <span class="text-xs font-semibold text-gray-900">Chores</span>
+        </a>
+        <a href="/bills" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
+          <img src="/static/img/dollar.png" alt="Bills" class="w-4 h-4"/>
+          <span class="text-xs font-semibold text-gray-900">Bills</span>
+        </a>
+        <a href="/supplies" class="relative flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
+          <div class="relative">
+            <img src="/static/img/supplies.png" alt="Supplies" class="w-4 h-4" />
+            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-pink-500 rounded-full"></span>
+          </div>
+          <span class="text-xs font-semibold text-gray-900">Supplies</span>
+        </a>
+        <a href="/tasks" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
+          <img src="/static/img/tasks.png" alt="Tasks" class="w-4 h-4" />
+          <span class="text-xs font-semibold text-gray-900">Tasks</span>
+        </a>
+        <a href="/agreements" class="flex items-center justify-center gap-2 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
+          <img src="/static/img/agreement.png" alt="Agreement" class="w-4 h-4" />
+          <span class="text-xs font-semibold text-gray-900">Agreement</span>
+        </a>
+        <a href="/roommates" class="flex items-center justify-center gap-3 px-4 py-2 transition-colors hover:bg-gray-100 rounded-lg">
+          <img src="/static/img/roommate.png" alt="Roommates" class="w-4 h-4" />
+          <span class="text-xs font-semibold text-gray-900">Roommates</span>
+        </a>
+      </nav>
     </header>
 
     <!-- Main Content -->
@@ -240,7 +267,5 @@
         </div>
       </div>
     </main>
-    <script src="/static/js/auth.js"></script>
-    <script src="/static/js/common.js"></script>
   </body>
 </html>

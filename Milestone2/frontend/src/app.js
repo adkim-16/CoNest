@@ -34,8 +34,8 @@ app.get('/tasks', (req, res) => {
   res.sendFile(path.join(templatesFolder, 'tasks.html'));
 });
 
-app.get('/agreement', (req, res) => {
-  res.sendFile(path.join(templatesFolder, 'agreement.html'));
+app.get('/agreements', (req, res) => {
+  res.sendFile(path.join(templatesFolder, 'agreements.html'));
 });
 
 app.get('/roommates', (req, res) => {

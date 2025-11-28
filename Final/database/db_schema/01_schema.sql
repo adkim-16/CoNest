@@ -15,7 +15,10 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS households (
   id INT AUTO_INCREMENT PRIMARY KEY,
   name VARCHAR(100) NOT NULL,
-  date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  invite_code VARCHAR(20) UNIQUE,
+  created_by INT NULL,
+  date_created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (created_by) REFERENCES users(id) ON DELETE SET NULL
 );
 
 -- Create household_members table (junction table for users and households)
@@ -23,6 +26,7 @@ CREATE TABLE IF NOT EXISTS household_members (
   id INT AUTO_INCREMENT PRIMARY KEY,
   household_id INT NOT NULL,
   user_id INT NOT NULL,
+  role VARCHAR(20) DEFAULT 'member',
   date_joined TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (household_id) REFERENCES households(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -51,7 +55,7 @@ CREATE TABLE IF NOT EXISTS bills (
   household_id INT NOT NULL,
   name VARCHAR(100) NOT NULL,
   amount DECIMAL(10, 2) NOT NULL,
-  due_date DATE NOT NULL,
+  due_date DATE NULL,
   split_type VARCHAR(20) DEFAULT 'equal',
   status VARCHAR(20) DEFAULT 'Pending',
   created_by INT NOT NULL,

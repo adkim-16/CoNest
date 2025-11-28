@@ -33,6 +33,7 @@ router.get("/", authenticateToken, async (req, res) => {
       SELECT
         s.id,
         s.name,
+        s.tag,
         s.is_shared,
         s.purchase_date,
         s.expiration_date,
@@ -79,9 +80,12 @@ router.get("/", authenticateToken, async (req, res) => {
         }
       }
       
-      // Determine tag based on item name or default to null
-      // For now, we'll set tag to null since it doesn't exist in the database
-      const tag = null;
+      // Get tag from database, or infer from is_shared
+      let tag = row.tag;
+      if (!tag) {
+        // If no tag, infer from is_shared: if not shared, it's Personal
+        tag = row.is_shared ? 'Household' : 'Personal';
+      }
       
       return {
         id: String(row.id),
@@ -92,6 +96,7 @@ router.get("/", authenticateToken, async (req, res) => {
         addedBy: row.first_name
           ? `${row.first_name} ${row.last_name || ''}`.trim()
           : row.owner_username || null,
+        addedByUsername: row.owner_username || null,
         purchaseDate: row.purchase_date
           ? row.purchase_date.toISOString().split("T")[0]
           : null,
@@ -204,13 +209,14 @@ router.post("/", authenticateToken, async (req, res) => {
 
     const result = await db.query(
       `
-      INSERT INTO supplies (household_id, name, owner_id, is_shared, purchase_date, expiration_date)
-      VALUES (?, ?, ?, ?, ?, ?)
+      INSERT INTO supplies (household_id, name, owner_id, tag, is_shared, purchase_date, expiration_date)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
       `,
       [
         householdId,
         title,
         ownerId,
+        tag,
         tag !== 'Personal', // Shared if not Personal tag
         purchaseDate || null,
         expDate || null,
@@ -301,6 +307,7 @@ router.put("/:id", authenticateToken, async (req, res) => {
       UPDATE supplies
       SET name = ?,
           owner_id = ?,
+          tag = ?,
           is_shared = ?,
           purchase_date = ?,
           expiration_date = ?
@@ -309,6 +316,7 @@ router.put("/:id", authenticateToken, async (req, res) => {
       [
         title,
         ownerId,
+        tag,
         tag !== 'Personal', // Shared if not Personal tag
         purchaseDate || null,
         expDate || null,

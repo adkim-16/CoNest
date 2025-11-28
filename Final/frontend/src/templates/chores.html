@@ -92,114 +92,66 @@
           </p>
         </div>
         <div class="flex space-x-3">
-          <button
-            class="flex items-center space-x-2 border border-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-100 transition"
-          >
-            <img
-                src="/static/img/load.png"
-                alt="reassign icon"
-                class="w-4 h-4"
-              />
-            <span>Reassign Chores</span>
-          </button>
           <div class="popup">
             <button
               type="button"
-              id="add-chore-button"
-              class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
+              id="reassign-chores-button"
+              class="flex items-center space-x-2 border border-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-100 transition"
             >
               <img
-                  src="/static/img/plus.png"
-                  alt="bills icon"
-                  class="w-5 h-5"
-                  style="filter: invert(90%) sepia(14%) saturate(194%) hue-rotate(258deg) brightness(108%) contrast(97%)"
+                  src="/static/img/load.png"
+                  alt="reassign icon"
+                  class="w-4 h-4"
                 />
-              <span>Add Chore</span>
+              <span>Reassign Chores</span>
             </button>
-            <div class="popuptext" id="addChorePopup">
+            <div class="popuptext" id="reassignChoresPopup">
               <div class="popup-content">
                 <div class="flex items-center justify-between mb-4">
-                  <h3 class="text-lg font-semibold text-gray-900">Add New Chore</h3>
-                  <button type="button" id="close-chore-popup" class="text-gray-400 hover:text-gray-600">
+                  <h3 class="text-lg font-semibold text-gray-900">Reassign Recurring Chores</h3>
+                  <button type="button" id="close-reassign-popup" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                   </button>
                 </div>
 
-                <form id="add-chore-form" class="space-y-3">
-                  <div>
-                    <label for="chore-name" class="block text-xs font-medium text-gray-700 mb-1">
-                      Chore Name
-                    </label>
-                    <input
-                      type="text"
-                      id="chore-name"
-                      name="chore-name"
-                      required
-                      class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-                      placeholder="Enter chore name"
-                    />
-                  </div>
+                <div id="recurring-chores-list" class="mb-4 max-h-64 overflow-y-auto">
+                  <p class="text-sm text-gray-500">Loading recurring chores...</p>
+                </div>
 
-                  <div>
-                    <label for="assign-to" class="block text-xs font-medium text-gray-700 mb-1">
-                      Assign To
-                    </label>
-                    <select
-                      id="assign-to"
-                      name="assign-to"
-                      required
-                      class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-                    >
-                      <option value="">Select a household member...</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label for="due-date" class="block text-xs font-medium text-gray-700 mb-1">
-                      Due Date
-                    </label>
-                    <input
-                      type="date"
-                      id="due-date"
-                      name="due-date"
-                      required
-                      class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-                    />
-                  </div>
-
-                  <div class="flex items-center">
-                    <input
-                      type="checkbox"
-                      id="recurring"
-                      name="recurring"
-                      class="w-4 h-4 text-black border-gray-300 rounded focus:ring-black"
-                    />
-                    <label for="recurring" class="ml-2 text-xs font-medium text-gray-700">
-                      Recurring Assignment
-                    </label>
-                  </div>
-
-                  <div class="flex justify-end space-x-2 pt-2">
-                    <button
-                      type="button"
-                      id="cancel-chore-popup"
-                      class="px-3 py-1.5 text-xs border border-gray-300 rounded-md hover:bg-gray-100 transition"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      class="px-3 py-1.5 text-xs bg-black text-white rounded-md hover:bg-gray-800 transition"
-                    >
-                      Add Chore
-                    </button>
-                  </div>
-                </form>
+                <div class="flex justify-end space-x-2 pt-2">
+                  <button
+                    type="button"
+                    id="cancel-reassign-popup"
+                    class="px-3 py-1.5 text-xs border border-gray-300 rounded-md hover:bg-gray-100 transition"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    id="confirm-reassign-button"
+                    class="px-3 py-1.5 text-xs bg-black text-white rounded-md hover:bg-gray-800 transition"
+                  >
+                    Reassign
+                  </button>
+                </div>
               </div>
             </div>
           </div>
+          <button
+            type="button"
+            id="add-chore-button"
+            class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
+          >
+            <img
+                src="/static/img/plus.png"
+                alt="bills icon"
+                class="w-5 h-5"
+                style="filter: invert(90%) sepia(14%) saturate(194%) hue-rotate(258deg) brightness(108%) contrast(97%)"
+              />
+            <span>Add Chore</span>
+          </button>
         </div>
       </div>
 
@@ -254,6 +206,87 @@
         </div>
       </div>
     </main>
+
+    <!-- Add Chore Modal -->
+    <div
+      id="add-chore-modal"
+      class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl shadow-lg modal-card p-6">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">Add New Chore</h3>
+            <p class="text-xs text-gray-500 mt-1">Create a new chore and assign it to a roommate</p>
+          </div>
+          <button id="close-chore-popup" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+        </div>
+
+        <form id="add-chore-form" class="space-y-4 mt-2">
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="chore-name">Chore Name <span class="text-red-500">*</span></label>
+            <input
+              id="chore-name"
+              name="chore-name"
+              type="text"
+              placeholder="Enter chore name"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="assign-to">Assign To <span class="text-red-500">*</span></label>
+            <select
+              id="assign-to"
+              name="assign-to"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            >
+              <option value="">Select a household member...</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="due-date">Due Date <span class="text-red-500">*</span></label>
+            <input
+              id="due-date"
+              name="due-date"
+              type="date"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div class="flex items-center">
+            <input
+              type="checkbox"
+              id="recurring"
+              name="recurring"
+              class="w-4 h-4 text-black border-gray-300 rounded focus:ring-black"
+            />
+            <label for="recurring" class="ml-2 text-sm text-gray-700">
+              Recurring Assignment
+            </label>
+          </div>
+
+          <div class="flex items-center justify-end space-x-3 pt-2">
+            <button
+              type="button"
+              id="cancel-chore-popup"
+              class="px-4 py-2 text-sm border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 text-sm bg-black text-white rounded-md hover:bg-gray-800"
+            >
+              Add Chore
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <style>
       /* Popup container */

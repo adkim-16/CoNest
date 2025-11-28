@@ -6,7 +6,7 @@ INSERT INTO users (username, email, password_hash, first_name, last_name) VALUES
 ('kevin', 'kevin@example.com', '$2b$10$zJPSw773Y6xXPyoA1YUt0elIaNnrm9LaoNYsHEIZxFJqZJEPRkJge', 'Kevin', 'Sokphat');
 
 -- Insert test household (Bryan is the creator)
-INSERT INTO households (name, created_by) VALUES ('Team O House', 1);
+INSERT INTO households (name, created_by, invite_code) VALUES ('Team O House', 1, 'HOUSE-TEAM');
 
 -- Add users to household (Bryan is admin, others are members)
 INSERT INTO household_members (household_id, user_id, role) VALUES

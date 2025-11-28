@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CoNest - Bills & Expenses</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+  </head>
+
+  <body class="bg-gray-50 font-sans">
+    <!-- Top Navbar -->
+    <header class="bg-white border-b shadow-sm">
+      <!-- Main Header Row -->
+      <div class="flex items-center justify-between px-6 py-3">
+      <div class="flex items-center space-x-2">
+        <div class="bg-black p-2 rounded-lg flex items-center justify-center">
+            <img src="/static/img/home.png" alt="Home icon" class="w-6 h-6" style="filter: invert(100%) sepia(0%) saturate(7500%) hue-rotate(281deg) brightness(118%) contrast(101%)"/>
+          </div>
+        <div>
+          <h1 class="text-lg font-semibold text-gray-900">CoNest</h1>
+          <p class="text-xs text-gray-500">Roommate Responsibility Tracker</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-4">
+          <p class="text-sm text-gray-700 household-name-display">Household</p>
+        <div
+          id="user-initial-display"
+            class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium text-gray-700"
+        >
+          U
+        </div>
+          <span id="user-name-display" class="text-sm text-gray-700 font-medium">User</span>
+          <a href="#" id="logout-button" class="flex items-center text-gray-600 hover:text-black">
+          <img
+                src="/static/img/right-arrow.png"
+                alt="logout icon"
+                class="w-5 h-5"
+                style="filter: invert(86%) sepia(0%) saturate(6961%) hue-rotate(280deg) brightness(83%) contrast(63%);"
+              />
+        </a>
+      </div>
+      </div>
+
+      <!-- Navigation Slider -->
+      <nav class="bg-gray-100 rounded-lg mx-6 mb-6 px-2 py-2 border-t border-gray-200">
+        <div class="flex items-center justify-center space-x-2">
+          <a href="/dashboard" class="flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors hover:bg-gray-50">
+            <img src="/static/img/home.png" alt="Dashboard" class="w-4 h-4" />
+            <span class="text-xs font-semibold text-gray-900">Dashboard</span>
+          </a>
+          <a href="/chores" class="flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors hover:bg-gray-50">
+            <img src="/static/img/chores.png" alt="Chores" class="w-4 h-4" />
+            <span class="text-xs font-semibold text-gray-900">Chores</span>
+          </a>
+          <a href="/bills" class="flex items-center justify-center gap-2 px-4 py-2 bg-gray-900 text-white rounded-lg shadow-sm transition-colors hover:bg-gray-800">
+            <img src="/static/img/dollar.png" alt="Bills" class="w-4 h-4" style="filter: invert(100%) sepia(0%) saturate(1%) hue-rotate(307deg) brightness(103%) contrast(101%);" />
+            <span class="text-xs font-semibold">Bills</span>
+          </a>
+          <a href="/supplies" class="relative flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors hover:bg-gray-50">
+            <div class="relative">
+              <img src="/static/img/supplies.png" alt="Supplies" class="w-4 h-4" />
+              <span class="absolute -top-0.5 -right-0.5 w-2 h-2 bg-pink-500 rounded-full"></span>
+            </div>
+            <span class="text-xs font-semibold text-gray-900">Supplies</span>
+          </a>
+          <a href="/tasks" class="flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors hover:bg-gray-50">
+            <img src="/static/img/tasks.png" alt="Tasks" class="w-4 h-4" />
+            <span class="text-xs font-semibold text-gray-900">Tasks</span>
+          </a>
+          <a href="/agreements" class="flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors hover:bg-gray-50">
+            <img src="/static/img/agreement.png" alt="Agreement" class="w-4 h-4" />
+            <span class="text-xs font-semibold text-gray-900">Agreement</span>
+          </a>
+          <a href="/roommates" class="flex items-center justify-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm transition-colors hover:bg-gray-50">
+            <img src="/static/img/roommate.png" alt="Roommates" class="w-4 h-4" />
+            <span class="text-xs font-semibold text-gray-900">Roommates</span>
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="px-10 py-8">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h2 class="text-2xl font-semibold text-gray-900">Bills & Expenses</h2>
+          <p class="text-gray-500">
+            Track and split household expenses
+          </p>
+        </div>
+        <button
+          class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
+        >
+          <img
+                src="/static/img/plus.png"
+                alt="bills icon"
+                class="w-4 h-4"
+                style="filter: invert(90%) sepia(14%) saturate(194%) hue-rotate(258deg) brightness(108%) contrast(97%)"
+              />
+          <span>Add Bill</span>
+        </button>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="grid grid-cols-3 gap-6 mb-8">
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm text-gray-500 font-medium">Total Monthly Bills</h3>
+            <span class="text-gray-400 text-lg">$</span>
+          </div>
+          <p id="total-monthly-bills" class="text-2xl font-semibold mt-2">$0.00</p>
+        </div>
+
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm text-gray-500 font-medium">You Owe</h3>
+            <span class="text-gray-400 text-lg">$</span>
+          </div>
+          <p id="you-owe" class="text-2xl font-semibold text-red-500 mt-2">$0.00</p>
+        </div>
+
+        <div class="bg-white border rounded-xl p-5 shadow-sm">
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm text-gray-500 font-medium">Pending Bills</h3>
+            <span class="text-gray-400 text-lg">$</span>
+          </div>
+          <p id="pending-bills-count" class="text-2xl font-semibold mt-2">0</p>
+        </div>
+      </div>
+
+      <!-- Current Bills -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm mb-8">
+        <h3 class="text-base font-semibold text-gray-800 mb-4">Current Bills</h3>
+
+        <div id="current-bills" class="space-y-4">
+          <!-- Current bills will be dynamically inserted here -->
+        </div>
+      </div>
+
+      <!-- Roommate Balances -->
+      <div class="bg-white border rounded-xl p-5 shadow-sm">
+        <h3 class="text-base font-semibold text-gray-800 mb-4">
+          Roommate Balances
+        </h3>
+
+        <div id="bills-roommates-balances" class="divide-y divide-gray-200">
+          <!-- Roommates will be dynamically inserted here -->
+        </div>
+      </div>
+    </main>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/common.js"></script>
+    <script src="/static/js/bills.js"></script>
+  </body>
+</html>

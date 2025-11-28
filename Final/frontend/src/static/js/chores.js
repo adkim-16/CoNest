@@ -1,3 +1,29 @@
+// Update chore status (Completed or Pending)
+async function toggleChoreStatus(choreId, newStatus) {
+  try {
+    const response = await fetchWithAuth(`/api/chores/${choreId}/status`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        status: newStatus,
+      }),
+    });
+
+    if (response && response.ok) {
+      // Success - reload chores to reflect the updated status
+      await loadChoresData();
+    } else {
+      const errorData = await response.json();
+      alert(`Error updating chore: ${errorData.error || 'Unknown error'}`);
+    }
+  } catch (error) {
+    console.error('Error updating chore status:', error);
+    alert('Failed to update chore status. Please try again.');
+  }
+}
+
 // Fetch and display current week chores and assignment rules
 async function loadChoresData() {
   let choresResponse = null;
@@ -19,10 +45,28 @@ async function loadChoresData() {
           choresData.data.forEach((chore) => {
             const choreDiv = document.createElement('div');
             choreDiv.className = 'border rounded-lg p-3 flex justify-between items-center hover:bg-gray-50';
+            choreDiv.setAttribute('data-chore-id', chore.id);
             
             const assignedToName = chore.assignedToName || 'Unassigned';
-            const dueDate = chore.dueDate || 'No due date';
             const status = chore.status || 'Pending';
+            
+            // Format due date for display
+            let dueDateDisplay = 'No due date';
+            if (chore.dueDate) {
+              try {
+                const dueDate = new Date(chore.dueDate);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const dueDateOnly = new Date(dueDate);
+                dueDateOnly.setHours(0, 0, 0, 0);
+                
+                // Format as readable date
+                const options = { month: 'short', day: 'numeric', year: 'numeric' };
+                dueDateDisplay = dueDate.toLocaleDateString('en-US', options);
+              } catch (e) {
+                dueDateDisplay = chore.dueDate;
+              }
+            }
             
             // Determine status styling
             const statusClass = status === 'Completed' 
@@ -31,17 +75,49 @@ async function loadChoresData() {
               ? 'bg-red-200 text-red-700'
               : 'bg-gray-200 text-gray-700';
             
+            // Create blue checkbox for marking chore as done/undone
+            const isCompleted = status === 'Completed';
+            const checkboxId = `chore-checkbox-${chore.id}`;
+            
+            const toggleCheckbox = `
+              <input 
+                type="checkbox"
+                id="${checkboxId}"
+                class="chore-status-checkbox w-3 h-3 text-blue-600 border-gray-300 rounded focus:ring-blue-500 focus:ring-2 cursor-pointer"
+                data-chore-id="${chore.id}"
+                data-current-status="${status}"
+                ${isCompleted ? 'checked' : ''}
+                style="accent-color: #2563eb;"
+              />
+            `;
+            
             choreDiv.innerHTML = `
-              <div>
+              <div class="flex-1">
                 <p class="font-medium text-gray-800">${chore.name}</p>
                 <p class="text-xs text-gray-500">
-                  Assigned to: ${assignedToName} • Due: ${dueDate}
+                  Assigned to: ${assignedToName} • Due: ${dueDateDisplay}
                 </p>
               </div>
-              <span class="${statusClass} text-xs px-3 py-1 rounded-full">${status}</span>
+              <div class="flex items-center gap-4">
+                <span class="${statusClass} text-xs px-3 py-1 rounded-full">${status}</span>
+                ${toggleCheckbox}
+              </div>
             `;
             
             currentWeekChores.appendChild(choreDiv);
+          });
+          
+          // Add event listeners for checkbox changes
+          const checkboxes = currentWeekChores.querySelectorAll('.chore-status-checkbox');
+          checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', async (e) => {
+              e.stopPropagation();
+              const choreId = checkbox.getAttribute('data-chore-id');
+              const isChecked = checkbox.checked;
+              // If checked, mark as completed; if unchecked, mark as pending
+              const newStatus = isChecked ? 'Completed' : 'Pending';
+              await toggleChoreStatus(choreId, newStatus);
+            });
           });
         }
       }
@@ -309,9 +385,142 @@ async function setupAddChorePopup() {
   }
 }
 
+// Setup reassign chores popup
+async function setupReassignChoresPopup() {
+  const reassignButton = document.getElementById('reassign-chores-button');
+  const reassignPopup = document.getElementById('reassignChoresPopup');
+  const closeReassignPopup = document.getElementById('close-reassign-popup');
+  const cancelReassignPopup = document.getElementById('cancel-reassign-popup');
+  const confirmReassignButton = document.getElementById('confirm-reassign-button');
+  const recurringChoresList = document.getElementById('recurring-chores-list');
+
+  let recurringChoresData = [];
+
+  // Show popup
+  async function showReassignPopup() {
+    reassignPopup.classList.add('show');
+    
+    // Fetch recurring chores
+    try {
+      const response = await fetchWithAuth('/api/chores/recurring');
+      if (response && response.ok) {
+        const data = await response.json();
+        recurringChoresData = data.data || [];
+        
+        // Display recurring chores
+        if (recurringChoresData.length === 0) {
+          recurringChoresList.innerHTML = '<p class="text-sm text-gray-500 py-4">No recurring chores found.</p>';
+          confirmReassignButton.disabled = true;
+        } else {
+          recurringChoresList.innerHTML = recurringChoresData.map((chore, index) => `
+            <div class="border rounded-lg p-2 mb-2">
+              <p class="text-sm font-medium text-gray-800">${chore.name}</p>
+              <p class="text-xs text-gray-500">Currently assigned to: ${chore.assignedToName || 'Unassigned'}</p>
+            </div>
+          `).join('');
+          confirmReassignButton.disabled = false;
+        }
+      } else {
+        recurringChoresList.innerHTML = '<p class="text-sm text-red-500 py-4">Error loading recurring chores.</p>';
+        confirmReassignButton.disabled = true;
+      }
+    } catch (error) {
+      console.error('Error fetching recurring chores:', error);
+      recurringChoresList.innerHTML = '<p class="text-sm text-red-500 py-4">Error loading recurring chores.</p>';
+      confirmReassignButton.disabled = true;
+    }
+  }
+
+  // Hide popup
+  function hideReassignPopup() {
+    reassignPopup.classList.remove('show');
+    recurringChoresList.innerHTML = '<p class="text-sm text-gray-500">Loading recurring chores...</p>';
+  }
+
+  // Event listeners
+  if (reassignButton) {
+    reassignButton.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showReassignPopup();
+    });
+  }
+
+  if (closeReassignPopup) {
+    closeReassignPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hideReassignPopup();
+    });
+  }
+
+  if (cancelReassignPopup) {
+    cancelReassignPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hideReassignPopup();
+    });
+  }
+
+  // Handle reassign confirmation
+  if (confirmReassignButton) {
+    confirmReassignButton.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      if (recurringChoresData.length === 0) {
+        alert('No recurring chores to reassign.');
+        return;
+      }
+
+      try {
+        confirmReassignButton.disabled = true;
+        confirmReassignButton.textContent = 'Reassigning...';
+        
+        const response = await fetchWithAuth('/api/chores/reassign', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (response && response.ok) {
+          const result = await response.json();
+          alert(`Successfully reassigned ${result.data.reassigned} recurring chores!`);
+          hideReassignPopup();
+          // Reload chores to show updated assignments
+          await loadChoresData();
+        } else {
+          const errorData = await response.json();
+          alert(`Error reassigning chores: ${errorData.error || 'Unknown error'}`);
+          confirmReassignButton.disabled = false;
+          confirmReassignButton.textContent = 'Reassign';
+        }
+      } catch (error) {
+        console.error('Error reassigning chores:', error);
+        alert('Failed to reassign chores. Please try again.');
+        confirmReassignButton.disabled = false;
+        confirmReassignButton.textContent = 'Reassign';
+      }
+    });
+  }
+
+  // Close popup when clicking outside
+  document.addEventListener('click', (e) => {
+    if (reassignPopup && reassignPopup.classList.contains('show')) {
+      const popupContent = reassignPopup.querySelector('.popup-content');
+      if (popupContent && !popupContent.contains(e.target) &&
+          e.target !== reassignButton && !reassignButton.contains(e.target)) {
+        hideReassignPopup();
+      }
+    }
+  });
+}
+
 // Load data when page loads
 document.addEventListener('DOMContentLoaded', async () => {
   await loadChoresData();
   await setupAddChorePopup();
+  await setupReassignChoresPopup();
 });
 

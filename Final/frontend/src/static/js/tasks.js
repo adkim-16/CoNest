@@ -135,17 +135,23 @@ async function loadTasksData() {
                 <p class="text-xs text-gray-500 mt-1">${metadata}</p>
               </div>
               <div class="flex space-x-2">
-                ${task.status !== 'Completed' ? `
-                  <button
-                    class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100 update-status-btn"
-                    data-task-id="${task.id}"
-                  >
-                    Update Status
-                  </button>
-                ` : ''}
+                <button
+                  class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100 update-status-btn"
+                  data-task-id="${task.id}"
+                  data-task-status="${task.status || 'Pending'}"
+                >
+                  Update Status
+                </button>
                 <button
                   class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100 edit-task-btn"
                   data-task-id="${task.id}"
+                  data-task-title="${(task.title || '').replace(/"/g, '&quot;')}"
+                  data-task-description="${(task.description || '').replace(/"/g, '&quot;')}"
+                  data-task-assigned-to="${task.assignedTo || ''}"
+                  data-task-priority="${task.priority || 'medium priority'}"
+                  data-task-due-date="${task.deadline || ''}"
+                  data-task-created-by="${task.createdBy || ''}"
+                  data-task-status="${task.status || 'Pending'}"
                 >
                   Edit
                 </button>
@@ -153,6 +159,39 @@ async function loadTasksData() {
             `;
             
             allTasksDiv.appendChild(taskDiv);
+            
+            // Add event listeners for the buttons
+            const updateStatusBtn = taskDiv.querySelector('.update-status-btn');
+            const editTaskBtn = taskDiv.querySelector('.edit-task-btn');
+            
+            if (updateStatusBtn) {
+              updateStatusBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const taskId = updateStatusBtn.getAttribute('data-task-id');
+                const currentStatus = updateStatusBtn.getAttribute('data-task-status');
+                showUpdateStatusPopup(taskId, currentStatus);
+              });
+            }
+            
+            if (editTaskBtn) {
+              editTaskBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const taskId = editTaskBtn.getAttribute('data-task-id');
+                const taskData = {
+                  id: taskId,
+                  title: editTaskBtn.getAttribute('data-task-title'),
+                  description: editTaskBtn.getAttribute('data-task-description'),
+                  assignedTo: editTaskBtn.getAttribute('data-task-assigned-to'),
+                  priority: editTaskBtn.getAttribute('data-task-priority'),
+                  deadline: editTaskBtn.getAttribute('data-task-due-date'),
+                  createdBy: editTaskBtn.getAttribute('data-task-created-by'),
+                  status: editTaskBtn.getAttribute('data-task-status'),
+                };
+                showEditTaskPopup(taskData);
+              });
+            }
           });
         }
       }
@@ -181,8 +220,431 @@ async function loadTasksData() {
   }
 }
 
+// Show edit task popup
+async function showEditTaskPopup(taskData) {
+  const editPopup = document.getElementById('editTaskPopup');
+  const editTaskId = document.getElementById('edit-task-id');
+  const editTaskTitle = document.getElementById('edit-task-title');
+  const editTaskDescription = document.getElementById('edit-task-description');
+  const editAssignTo = document.getElementById('edit-assign-to-task');
+  const editPriority = document.getElementById('edit-task-priority');
+  const editDueDate = document.getElementById('edit-task-due-date');
+  const editCreatedBy = document.getElementById('edit-task-created-by');
+  
+  // Store current status for later use
+  editPopup.setAttribute('data-current-status', taskData.status || 'Pending');
+
+  // Populate form with task data
+  editTaskId.value = taskData.id;
+  editTaskTitle.value = taskData.title || '';
+  editTaskDescription.value = taskData.description || '';
+  editPriority.value = taskData.priority || 'medium priority';
+  editDueDate.value = taskData.deadline || '';
+  editCreatedBy.value = taskData.createdBy || '';
+
+  // Populate assign to dropdown
+  try {
+    const householdData = await getHouseholdMembers();
+    const householdMembers = householdData.members || [];
+    
+    editAssignTo.innerHTML = '<option value="">Select a household member...</option>';
+    householdMembers.forEach((member) => {
+      const memberName = member.firstName 
+        ? `${member.firstName} ${member.lastName || ''}`.trim() 
+        : member.username;
+      const option = document.createElement('option');
+      option.value = member.username;
+      option.textContent = memberName;
+      if (member.username === taskData.assignedTo) {
+        option.selected = true;
+      }
+      editAssignTo.appendChild(option);
+    });
+  } catch (error) {
+    console.error('Error loading household members:', error);
+  }
+
+  // Set minimum date to today
+  const today = new Date().toISOString().split('T')[0];
+  editDueDate.setAttribute('min', today);
+
+  // Show popup
+  editPopup.classList.add('show');
+}
+
+// Show update status popup
+function showUpdateStatusPopup(taskId, currentStatus) {
+  const statusPopup = document.getElementById('updateStatusPopup');
+  const statusTaskId = document.getElementById('update-status-task-id');
+  const statusSelect = document.getElementById('task-status-select');
+
+  // Set task ID
+  statusTaskId.value = taskId;
+  
+  // Set current status
+  statusSelect.value = currentStatus || 'Pending';
+
+  // Show popup
+  statusPopup.classList.add('show');
+}
+
+// Setup edit task popup
+async function setupEditTaskPopup() {
+  const editPopup = document.getElementById('editTaskPopup');
+  const closeEditPopup = document.getElementById('close-edit-task-popup');
+  const cancelEditPopup = document.getElementById('cancel-edit-task-popup');
+  const editTaskForm = document.getElementById('edit-task-form');
+
+  // Hide popup
+  function hidePopup() {
+    editPopup.classList.remove('show');
+    editTaskForm.reset();
+  }
+
+  // Event listeners
+  if (closeEditPopup) {
+    closeEditPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  if (cancelEditPopup) {
+    cancelEditPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  // Close popup when clicking outside
+  document.addEventListener('click', (e) => {
+    if (editPopup && editPopup.classList.contains('show')) {
+      const popupContent = editPopup.querySelector('.popup-content');
+      if (popupContent && !popupContent.contains(e.target)) {
+        hidePopup();
+      }
+    }
+  });
+
+  // Handle form submission
+  if (editTaskForm) {
+    editTaskForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const taskId = document.getElementById('edit-task-id').value;
+      const taskTitle = document.getElementById('edit-task-title').value.trim();
+      const taskDescription = document.getElementById('edit-task-description').value.trim();
+      const assignTo = document.getElementById('edit-assign-to-task').value;
+      const priority = document.getElementById('edit-task-priority').value;
+      const dueDate = document.getElementById('edit-task-due-date').value;
+      const createdBy = document.getElementById('edit-task-created-by').value;
+
+      if (!taskTitle || !assignTo || !priority) {
+        alert('Please fill in all required fields (Task Title, Assign To, and Priority).');
+        return;
+      }
+
+      try {
+        const response = await fetchWithAuth(`/api/tasks/${taskId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title: taskTitle,
+            description: taskDescription || null,
+            assignedTo: assignTo,
+            priority: priority,
+            deadline: dueDate || null,
+            createdBy: createdBy || null,
+            status: editPopup.getAttribute('data-current-status') || 'Pending', // Preserve current status
+          }),
+        });
+
+        if (response && response.ok) {
+          // Success - reload tasks and close popup
+          hidePopup();
+          await loadTasksData();
+          console.log(`Task "${taskTitle}" has been updated successfully!`);
+        } else {
+          const errorData = await response.json();
+          alert(`Error updating task: ${errorData.error || 'Unknown error'}`);
+        }
+      } catch (error) {
+        console.error('Error updating task:', error);
+        alert('Failed to update task. Please try again.');
+      }
+    });
+  }
+}
+
+// Setup update status popup
+function setupUpdateStatusPopup() {
+  const statusPopup = document.getElementById('updateStatusPopup');
+  const closeStatusPopup = document.getElementById('close-update-status-popup');
+  const cancelStatusPopup = document.getElementById('cancel-update-status-popup');
+  const updateStatusForm = document.getElementById('update-status-form');
+
+  // Hide popup
+  function hidePopup() {
+    statusPopup.classList.remove('show');
+    updateStatusForm.reset();
+  }
+
+  // Event listeners
+  if (closeStatusPopup) {
+    closeStatusPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  if (cancelStatusPopup) {
+    cancelStatusPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  // Close popup when clicking outside
+  document.addEventListener('click', (e) => {
+    if (statusPopup && statusPopup.classList.contains('show')) {
+      const popupContent = statusPopup.querySelector('.popup-content');
+      if (popupContent && !popupContent.contains(e.target)) {
+        hidePopup();
+      }
+    }
+  });
+
+  // Handle form submission
+  if (updateStatusForm) {
+    updateStatusForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const taskId = document.getElementById('update-status-task-id').value;
+      const newStatus = document.getElementById('task-status-select').value;
+
+      if (!newStatus) {
+        alert('Please select a status.');
+        return;
+      }
+
+      try {
+        // Get current task data first to preserve other fields
+        const getResponse = await fetchWithAuth(`/api/tasks/`);
+        if (!getResponse || !getResponse.ok) {
+          throw new Error('Failed to fetch task data');
+        }
+
+        const tasksData = await getResponse.json();
+        const tasks = tasksData.data || [];
+        const task = tasks.find(t => String(t.id) === String(taskId));
+
+        if (!task) {
+          alert('Task not found.');
+          return;
+        }
+
+        // Update task with new status, preserving other fields
+        const response = await fetchWithAuth(`/api/tasks/${taskId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title: task.title,
+            description: task.description || null,
+            assignedTo: task.assignedTo,
+            priority: task.priority || 'medium priority',
+            deadline: task.deadline || null,
+            createdBy: task.createdBy || null,
+            status: newStatus,
+          }),
+        });
+
+        if (response && response.ok) {
+          // Success - reload tasks and close popup
+          hidePopup();
+          await loadTasksData();
+          console.log(`Task status updated to "${newStatus}" successfully!`);
+        } else {
+          const errorData = await response.json();
+          alert(`Error updating task status: ${errorData.error || 'Unknown error'}`);
+        }
+      } catch (error) {
+        console.error('Error updating task status:', error);
+        alert('Failed to update task status. Please try again.');
+      }
+    });
+  }
+}
+
+// Setup add task popup
+async function setupAddTaskPopup() {
+  const addTaskButton = document.getElementById('add-task-button');
+  const addTaskPopup = document.getElementById('addTaskPopup');
+  const closeTaskPopup = document.getElementById('close-task-popup');
+  const cancelTaskPopup = document.getElementById('cancel-task-popup');
+  const addTaskForm = document.getElementById('add-task-form');
+  const assignToSelect = document.getElementById('assign-to-task');
+
+  let householdMembersData = [];
+
+  // Initial load of household members (will be refreshed when popup opens)
+  try {
+    const householdData = await getHouseholdMembers();
+    householdMembersData = householdData.members || [];
+  } catch (error) {
+    console.error('Error loading household members:', error);
+  }
+
+  // Show popup
+  async function showPopup() {
+    // Refresh household members dropdown each time popup opens
+    try {
+      const householdData = await getHouseholdMembers();
+      householdMembersData = householdData.members || [];
+      
+      // Populate dropdown
+      assignToSelect.innerHTML = '<option value="">Select a household member...</option>';
+      householdMembersData.forEach((member) => {
+        const memberName = member.firstName 
+          ? `${member.firstName} ${member.lastName || ''}`.trim() 
+          : member.username;
+        const option = document.createElement('option');
+        option.value = member.username;
+        option.textContent = memberName;
+        assignToSelect.appendChild(option);
+      });
+    } catch (error) {
+      console.error('Error loading household members:', error);
+    }
+    
+    // Set minimum date to today (optional field, but if filled, should be today or later)
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('task-due-date').setAttribute('min', today);
+    
+    // Reset form
+    addTaskForm.reset();
+    
+    // Set default priority to medium
+    document.getElementById('task-priority').value = 'medium priority';
+    
+    // Show popup
+    addTaskPopup.classList.add('show');
+  }
+
+  // Hide popup
+  function hidePopup() {
+    addTaskPopup.classList.remove('show');
+    addTaskForm.reset();
+  }
+
+  // Event listeners
+  if (addTaskButton) {
+    addTaskButton.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showPopup();
+    });
+  }
+
+  if (closeTaskPopup) {
+    closeTaskPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  if (cancelTaskPopup) {
+    cancelTaskPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  // Close popup when clicking outside the popup content
+  document.addEventListener('click', (e) => {
+    if (addTaskPopup && addTaskPopup.classList.contains('show')) {
+      const popupContent = addTaskPopup.querySelector('.popup-content');
+      // Close if clicking outside the popup content area
+      // but not if clicking the button that opens it or any form elements
+      if (popupContent && !popupContent.contains(e.target) &&
+          e.target !== addTaskButton && !addTaskButton.contains(e.target) &&
+          !addTaskForm.contains(e.target)) {
+        hidePopup();
+      }
+    }
+  });
+
+  // Handle form submission
+  if (addTaskForm) {
+    addTaskForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const taskTitle = document.getElementById('task-title').value.trim();
+      const taskDescription = document.getElementById('task-description').value.trim();
+      const assignTo = document.getElementById('assign-to-task').value;
+      const priority = document.getElementById('task-priority').value;
+      const dueDate = document.getElementById('task-due-date').value;
+
+      if (!taskTitle || !assignTo || !priority) {
+        alert('Please fill in all required fields (Task Title, Assign To, and Priority).');
+        return;
+      }
+
+      try {
+        // Get current user for createdBy
+        const user = getUser();
+        const createdBy = user ? user.username : null;
+
+        const response = await fetchWithAuth('/api/tasks/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title: taskTitle,
+            description: taskDescription || null,
+            assignedTo: assignTo,
+            priority: priority,
+            deadline: dueDate || null,
+            createdBy: createdBy,
+            status: 'Pending',
+          }),
+        });
+
+        if (response && response.ok) {
+          // Success - reload tasks and close popup
+          const responseData = await response.json();
+          console.log('Task created successfully:', responseData);
+          hidePopup();
+          await loadTasksData();
+          // Optional: Show success message
+          console.log(`Task "${taskTitle}" has been added successfully!`);
+        } else {
+          const errorData = await response.json();
+          alert(`Error creating task: ${errorData.error || 'Unknown error'}`);
+        }
+      } catch (error) {
+        console.error('Error creating task:', error);
+        alert('Failed to create task. Please try again.');
+      }
+    });
+  }
+}
+
 // Load data when page loads
 document.addEventListener('DOMContentLoaded', async () => {
   await loadTasksData();
+  await setupAddTaskPopup();
+  await setupEditTaskPopup();
+  setupUpdateStatusPopup();
 });
 

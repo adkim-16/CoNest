@@ -41,12 +41,24 @@ function renderItem(item) {
       </p>
     </div>
     <button
-      class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-      onclick="console.log('Edit item:', ${item.id})"
+      type="button"
+      class="edit-item-btn text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
+      data-item-id="${item.id}"
+      data-item-data='${JSON.stringify(item)}'
     >
       Edit
     </button>
   `;
+  
+  // Add event listener for edit button
+  const editButton = itemDiv.querySelector('.edit-item-btn');
+  if (editButton) {
+    editButton.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const itemData = JSON.parse(editButton.getAttribute('data-item-data'));
+      showEditPopup(itemData);
+    });
+  }
   
   return itemDiv;
 }
@@ -170,6 +182,355 @@ function updateTabStyling(activeTab) {
   }
 }
 
+// Show edit popup with item data
+function showEditPopup(item) {
+  const editPopup = document.getElementById('editItemPopup');
+  const editForm = document.getElementById('edit-item-form');
+  const editItemId = document.getElementById('edit-item-id');
+  const editItemName = document.getElementById('edit-item-name');
+  const editItemType = document.getElementById('edit-item-type');
+  const editCategory = document.getElementById('edit-category');
+  const editExpirationDate = document.getElementById('edit-expiration-date');
+  const editAddedByUsername = document.getElementById('edit-added-by-username');
+
+  if (!editPopup || !editForm) return;
+
+  // Store purchase date in a data attribute to preserve it
+  if (editItemId) {
+    editItemId.setAttribute('data-purchase-date', item.purchaseDate || '');
+  }
+
+  // Determine item type based on isShared
+  const itemType = item.isShared ? 'shared' : 'personal';
+  
+  // Set form values
+  if (editItemId) editItemId.value = item.id;
+  if (editItemName) editItemName.value = item.title || '';
+  if (editItemType) {
+    editItemType.value = itemType;
+    // Trigger change event to update category options
+    editItemType.dispatchEvent(new Event('change'));
+  }
+  if (editCategory) {
+    // Set category - use tag if available, otherwise infer from item type
+    const category = item.tag || (itemType === 'personal' ? 'Personal' : 'Household');
+    // Wait a bit for the category options to update, then set the value
+    setTimeout(() => {
+      editCategory.value = category;
+    }, 10);
+  }
+  if (editExpirationDate) editExpirationDate.value = item.expDate || '';
+  if (editAddedByUsername) {
+    // Use the username from the item data
+    editAddedByUsername.value = item.addedByUsername || item.addedBy || '';
+  }
+  
+  // Show popup
+  editPopup.classList.add('show');
+}
+
+// Setup edit item popup
+function setupEditItemPopup() {
+  const editPopup = document.getElementById('editItemPopup');
+  const closeEditPopup = document.getElementById('close-edit-popup');
+  const cancelEditPopup = document.getElementById('cancel-edit-popup');
+  const editForm = document.getElementById('edit-item-form');
+  const editItemType = document.getElementById('edit-item-type');
+  const editCategory = document.getElementById('edit-category');
+
+  // Update category options based on item type
+  if (editItemType && editCategory) {
+    editItemType.addEventListener('change', (e) => {
+      const itemType = e.target.value;
+      // Clear category
+      editCategory.innerHTML = '<option value="">Select a category...</option>';
+      
+      if (itemType === 'personal') {
+        // Personal items can only have Personal category
+        editCategory.innerHTML = '<option value="Personal">Personal</option>';
+        editCategory.value = 'Personal';
+      } else {
+        // Shared items can have Food or Household
+        editCategory.innerHTML = `
+          <option value="">Select a category...</option>
+          <option value="Food">Food</option>
+          <option value="Household">Household</option>
+        `;
+      }
+    });
+  }
+
+  // Hide popup
+  function hideEditPopup() {
+    editPopup.classList.remove('show');
+    editForm.reset();
+  }
+
+  // Event listeners
+  if (closeEditPopup) {
+    closeEditPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hideEditPopup();
+    });
+  }
+
+  if (cancelEditPopup) {
+    cancelEditPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hideEditPopup();
+    });
+  }
+
+  // Handle form submission
+  if (editForm) {
+    editForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const editItemId = document.getElementById('edit-item-id');
+      const itemId = editItemId.value;
+      const itemName = document.getElementById('edit-item-name').value.trim();
+      const itemType = document.getElementById('edit-item-type').value;
+      const category = document.getElementById('edit-category').value;
+      const expirationDate = document.getElementById('edit-expiration-date').value || null;
+      const addedByUsername = document.getElementById('edit-added-by-username').value;
+      
+      // Get preserved purchase date
+      const purchaseDate = editItemId.getAttribute('data-purchase-date') || null;
+
+      if (!itemName || !category || !addedByUsername) {
+        alert('Please fill in all required fields.');
+        return;
+      }
+
+      // Determine tag based on item type and category
+      let tag = category;
+      if (itemType === 'personal') {
+        tag = 'Personal';
+      }
+
+      try {
+        const response = await fetchWithAuth(`/api/supplies/${itemId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title: itemName,
+            tag: tag,
+            addedBy: addedByUsername,
+            purchaseDate: purchaseDate, // Preserve existing purchase date
+            expDate: expirationDate,
+          }),
+        });
+
+        if (response && response.ok) {
+          // Success - reload supplies and close popup
+          hideEditPopup();
+          await loadSummary();
+          if (currentTab === 'shared') {
+            await loadSharedItems();
+          } else {
+            await loadPersonalItems();
+          }
+        } else {
+          const errorData = await response.json();
+          alert(`Error updating item: ${errorData.error || 'Unknown error'}`);
+        }
+      } catch (error) {
+        console.error('Error updating item:', error);
+        alert('Failed to update item. Please try again.');
+      }
+    });
+  }
+
+  // Close popup when clicking outside
+  document.addEventListener('click', (e) => {
+    if (editPopup && editPopup.classList.contains('show')) {
+      const popupContent = editPopup.querySelector('.popup-content');
+      if (popupContent && !popupContent.contains(e.target)) {
+        hideEditPopup();
+      }
+    }
+  });
+}
+
+// Setup add item popup
+async function setupAddItemPopup() {
+  const addItemButton = document.getElementById('add-item-button');
+  const addItemPopup = document.getElementById('addItemPopup');
+  const closeItemPopup = document.getElementById('close-item-popup');
+  const cancelItemPopup = document.getElementById('cancel-item-popup');
+  const addItemForm = document.getElementById('add-item-form');
+  const addedByInput = document.getElementById('added-by');
+  const itemTypeSelect = document.getElementById('item-type');
+  const categorySelect = document.getElementById('category');
+
+  // Get current user info
+  let currentUser = null;
+  try {
+    const response = await fetchWithAuth('/api/auth/me');
+    if (response && response.ok) {
+      currentUser = await response.json();
+      // Set default "Added By" to current user
+      if (addedByInput && currentUser) {
+        const userName = currentUser.firstName 
+          ? `${currentUser.firstName} ${currentUser.lastName || ''}`.trim() 
+          : currentUser.username;
+        addedByInput.value = userName;
+        addedByInput.setAttribute('data-username', currentUser.username);
+      }
+    }
+  } catch (error) {
+    console.error('Error fetching user info:', error);
+  }
+
+  // Update category options based on item type
+  if (itemTypeSelect && categorySelect) {
+    itemTypeSelect.addEventListener('change', (e) => {
+      const itemType = e.target.value;
+      // Clear category
+      categorySelect.innerHTML = '<option value="">Select a category...</option>';
+      
+      if (itemType === 'personal') {
+        // Personal items can only have Personal category
+        categorySelect.innerHTML = '<option value="Personal">Personal</option>';
+        categorySelect.value = 'Personal';
+      } else {
+        // Shared items can have Food or Household
+        categorySelect.innerHTML = `
+          <option value="">Select a category...</option>
+          <option value="Food">Food</option>
+          <option value="Household">Household</option>
+        `;
+      }
+    });
+  }
+
+  // Show popup
+  async function showPopup() {
+    addItemPopup.classList.add('show');
+    // Reset form
+    addItemForm.reset();
+    // Reset added by to current user
+    if (addedByInput && currentUser) {
+      const userName = currentUser.firstName 
+        ? `${currentUser.firstName} ${currentUser.lastName || ''}`.trim() 
+        : currentUser.username;
+      addedByInput.value = userName;
+      addedByInput.setAttribute('data-username', currentUser.username);
+    }
+    // Reset item type and category
+    if (itemTypeSelect) {
+      itemTypeSelect.value = 'shared';
+      itemTypeSelect.dispatchEvent(new Event('change'));
+    }
+  }
+
+  // Hide popup
+  function hidePopup() {
+    addItemPopup.classList.remove('show');
+    addItemForm.reset();
+  }
+
+  // Event listeners
+  if (addItemButton) {
+    addItemButton.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showPopup();
+    });
+  }
+
+  if (closeItemPopup) {
+    closeItemPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  if (cancelItemPopup) {
+    cancelItemPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  // Handle form submission
+  if (addItemForm) {
+    addItemForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const itemName = document.getElementById('item-name').value.trim();
+      const addedByUsername = addedByInput.getAttribute('data-username') || currentUser?.username;
+      const itemType = document.getElementById('item-type').value;
+      const category = document.getElementById('category').value;
+      const purchaseDate = document.getElementById('purchase-date').value || null;
+      const expirationDate = document.getElementById('expiration-date').value || null;
+
+      if (!itemName || !category || !addedByUsername) {
+        alert('Please fill in all required fields.');
+        return;
+      }
+
+      // Determine tag based on item type and category
+      // If personal item type, tag must be Personal
+      // If shared item type, tag can be Food or Household
+      let tag = category;
+      if (itemType === 'personal') {
+        tag = 'Personal';
+      }
+
+      try {
+        const response = await fetchWithAuth('/api/supplies/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title: itemName,
+            tag: tag,
+            addedBy: addedByUsername,
+            purchaseDate: purchaseDate,
+            expDate: expirationDate,
+          }),
+        });
+
+        if (response && response.ok) {
+          // Success - reload supplies and close popup
+          hidePopup();
+          await loadSummary();
+          if (currentTab === 'shared') {
+            await loadSharedItems();
+          } else {
+            await loadPersonalItems();
+          }
+        } else {
+          const errorData = await response.json();
+          alert(`Error creating item: ${errorData.error || 'Unknown error'}`);
+        }
+      } catch (error) {
+        console.error('Error creating item:', error);
+        alert('Failed to create item. Please try again.');
+      }
+    });
+  }
+
+  // Close popup when clicking outside
+  document.addEventListener('click', (e) => {
+    if (addItemPopup && addItemPopup.classList.contains('show')) {
+      const popupContent = addItemPopup.querySelector('.popup-content');
+      if (popupContent && !popupContent.contains(e.target) &&
+          e.target !== addItemButton && !addItemButton.contains(e.target)) {
+        hidePopup();
+      }
+    }
+  });
+}
+
 // Load data when page loads
 document.addEventListener('DOMContentLoaded', async () => {
   // Load summary counts
@@ -178,6 +539,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Load shared items by default
   await loadSharedItems();
   updateTabStyling('shared');
+  
+  // Setup add item popup
+  await setupAddItemPopup();
+  
+  // Setup edit item popup
+  setupEditItemPopup();
   
   // Tab switching functionality
   const sharedTab = document.getElementById('shared-tab');

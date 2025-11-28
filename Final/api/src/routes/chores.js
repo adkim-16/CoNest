@@ -81,7 +81,7 @@ router.get("/", authenticateToken, async (req, res) => {
 
 // POST /chores - create a new chore in the database
 router.post("/", authenticateToken, async (req, res) => {
-  const { title, assignedTo, deadline, status } = req.body || {};
+  const { title, assignedTo, deadline, status, recurring } = req.body || {};
 
   if (!title || !assignedTo) {
     return res.status(400).json({ error: "title and assignedTo are required" });
@@ -121,18 +121,25 @@ router.post("/", authenticateToken, async (req, res) => {
 
     const assignedToId = users[0].id;
 
+    // Determine frequency and last_assigned_date based on recurring flag
+    const isRecurring = recurring === true || recurring === 'true';
+    const frequency = isRecurring ? 'weekly' : null;
+    const lastAssignedDate = isRecurring ? new Date() : null;
+
     // Insert into chores table
     const result = await db.query(
       `
-      INSERT INTO chores (household_id, name, description, assigned_to, frequency, status, deadline)
-      VALUES (?, ?, NULL, ?, 'weekly', ?, ?)
+      INSERT INTO chores (household_id, name, description, assigned_to, frequency, status, deadline, last_assigned_date)
+      VALUES (?, ?, NULL, ?, ?, ?, ?, ?)
       `,
       [
         householdId,
         title,
         assignedToId,
+        frequency,
         status ?? "Pending",
         deadline || null,
+        lastAssignedDate,
       ]
     );
 
@@ -144,6 +151,7 @@ router.post("/", authenticateToken, async (req, res) => {
       assignedTo,
       deadline: deadline ?? null,
       status: status ?? "Pending",
+      recurring: isRecurring,
     };
 
     return res

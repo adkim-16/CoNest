@@ -163,8 +163,155 @@ async function loadChoresData() {
   }
 }
 
+// Popup functionality for adding chores
+let householdMembersData = [];
+
+async function setupAddChorePopup() {
+  const addChoreButton = document.getElementById('add-chore-button');
+  const addChorePopup = document.getElementById('addChorePopup');
+  const closeChorePopup = document.getElementById('close-chore-popup');
+  const cancelChorePopup = document.getElementById('cancel-chore-popup');
+  const addChoreForm = document.getElementById('add-chore-form');
+  const assignToSelect = document.getElementById('assign-to');
+
+  // Initial load of household members (will be refreshed when popup opens)
+  try {
+    const householdData = await getHouseholdMembers();
+    householdMembersData = householdData.members || [];
+  } catch (error) {
+    console.error('Error loading household members:', error);
+  }
+
+  // Show popup
+  async function showPopup() {
+    // Refresh household members dropdown each time popup opens
+    try {
+      const householdData = await getHouseholdMembers();
+      householdMembersData = householdData.members || [];
+      
+      // Populate dropdown
+      assignToSelect.innerHTML = '<option value="">Select a household member...</option>';
+      householdMembersData.forEach((member) => {
+        const memberName = member.firstName 
+          ? `${member.firstName} ${member.lastName || ''}`.trim() 
+          : member.username;
+        const option = document.createElement('option');
+        option.value = member.username;
+        option.textContent = memberName;
+        assignToSelect.appendChild(option);
+      });
+    } catch (error) {
+      console.error('Error loading household members:', error);
+    }
+    
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('due-date').setAttribute('min', today);
+    // Reset form
+    addChoreForm.reset();
+    // Show popup
+    addChorePopup.classList.add('show');
+  }
+
+  // Hide popup
+  function hidePopup() {
+    addChorePopup.classList.remove('show');
+    addChoreForm.reset();
+  }
+
+  // Event listeners
+  if (addChoreButton) {
+    addChoreButton.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showPopup();
+    });
+  }
+
+  if (closeChorePopup) {
+    closeChorePopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  if (cancelChorePopup) {
+    cancelChorePopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  // Close popup when clicking outside the popup content
+  document.addEventListener('click', (e) => {
+    if (addChorePopup && addChorePopup.classList.contains('show')) {
+      const popupContent = addChorePopup.querySelector('.popup-content');
+      // Close if clicking outside the popup content area
+      // but not if clicking the button that opens it or any form elements
+      if (popupContent && !popupContent.contains(e.target) &&
+          e.target !== addChoreButton && !addChoreButton.contains(e.target) &&
+          !addChoreForm.contains(e.target)) {
+        hidePopup();
+      }
+    }
+  });
+
+  // Handle form submission
+  if (addChoreForm) {
+    addChoreForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const choreName = document.getElementById('chore-name').value.trim();
+      const assignTo = document.getElementById('assign-to').value;
+      const dueDate = document.getElementById('due-date').value;
+      const isRecurring = document.getElementById('recurring').checked;
+
+      if (!choreName || !assignTo || !dueDate) {
+        alert('Please fill in all required fields.');
+        return;
+      }
+
+      try {
+        const response = await fetchWithAuth('/api/chores/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title: choreName,
+            assignedTo: assignTo,
+            deadline: dueDate,
+            status: 'Pending',
+            recurring: isRecurring,
+          }),
+        });
+
+        if (response && response.ok) {
+          // Success - reload chores and close popup
+          const responseData = await response.json();
+          console.log('Chore created successfully:', responseData);
+          hidePopup();
+          await loadChoresData();
+          // Optional: Show success message
+          // You can replace this with a toast notification if you have one
+          console.log(`Chore "${choreName}" has been added successfully!`);
+        } else {
+          const errorData = await response.json();
+          alert(`Error creating chore: ${errorData.error || 'Unknown error'}`);
+        }
+      } catch (error) {
+        console.error('Error creating chore:', error);
+        alert('Failed to create chore. Please try again.');
+      }
+    });
+  }
+}
+
 // Load data when page loads
 document.addEventListener('DOMContentLoaded', async () => {
   await loadChoresData();
+  await setupAddChorePopup();
 });
 

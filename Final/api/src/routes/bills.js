@@ -416,13 +416,20 @@ router.get("/summary", authenticateToken, async (req, res) => {
     const totalMonthlyBills = monthlyBills[0]?.total ? Number(monthlyBills[0].total) : 0;
 
     // Calculate what the current user owes (sum of amount_owed - amount_paid for unpaid bills)
+    // Exclude bills where at least one person has paid (bills with status "Paid")
     const userOwed = await db.query(
       `SELECT SUM(bp.amount_owed - bp.amount_paid) as total_owed
        FROM bill_payments bp
        JOIN bills b ON bp.bill_id = b.id
        WHERE b.household_id = ?
          AND bp.user_id = ?
-         AND bp.paid = FALSE`,
+         AND bp.paid = FALSE
+         AND NOT EXISTS (
+           SELECT 1 
+           FROM bill_payments bp2 
+           WHERE bp2.bill_id = b.id 
+           AND bp2.paid = TRUE
+         )`,
       [householdId, req.user.id]
     );
 
@@ -481,35 +488,29 @@ router.get("/roommate-balances", authenticateToken, async (req, res) => {
       [householdId]
     );
 
-    // Calculate balance for each member
-    // Balance = (total they paid) - (total they owe)
+    // Calculate outstanding balance for each member (what they still owe)
+    // Only include bills that are not marked as paid (exclude bills where at least one person has paid)
     const balances = await Promise.all(
       members.map(async (member) => {
-        // Total they paid (sum of amount_paid where paid = TRUE)
-        const paidResult = await db.query(
-          `SELECT SUM(bp.amount_paid) as total_paid
-           FROM bill_payments bp
-           JOIN bills b ON bp.bill_id = b.id
-           WHERE b.household_id = ?
-             AND bp.user_id = ?
-             AND bp.paid = TRUE`,
-          [householdId, member.id]
-        );
-
-        // Total they owe (sum of amount_owed - amount_paid where paid = FALSE)
+        // Total outstanding amount they owe (sum of amount_owed - amount_paid for unpaid bills)
+        // Exclude bills where at least one person has paid (bills with status "Paid")
         const owedResult = await db.query(
           `SELECT SUM(bp.amount_owed - bp.amount_paid) as total_owed
            FROM bill_payments bp
            JOIN bills b ON bp.bill_id = b.id
            WHERE b.household_id = ?
              AND bp.user_id = ?
-             AND bp.paid = FALSE`,
+             AND bp.paid = FALSE
+             AND NOT EXISTS (
+               SELECT 1 
+               FROM bill_payments bp2 
+               WHERE bp2.bill_id = b.id 
+               AND bp2.paid = TRUE
+             )`,
           [householdId, member.id]
         );
 
-        const totalPaid = paidResult[0]?.total_paid ? Number(paidResult[0].total_paid) : 0;
-        const totalOwed = owedResult[0]?.total_owed ? Number(owedResult[0].total_owed) : 0;
-        const balance = totalPaid - totalOwed;
+        const outstanding = owedResult[0]?.total_owed ? Number(owedResult[0].total_owed) : 0;
 
         const memberName = member.first_name
           ? `${member.first_name} ${member.last_name || ''}`.trim()
@@ -519,7 +520,7 @@ router.get("/roommate-balances", authenticateToken, async (req, res) => {
           id: member.id,
           username: member.username,
           name: memberName,
-          balance: balance,
+          outstanding: outstanding,
         };
       })
     );

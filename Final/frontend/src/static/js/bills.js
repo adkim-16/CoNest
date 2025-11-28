@@ -156,8 +156,166 @@ async function loadBillsData() {
   }
 }
 
-// Load data when page loads
+// Load data when page loads and wire up Add Bill modal
 document.addEventListener('DOMContentLoaded', async () => {
   await loadBillsData();
-});
 
+  const modal = document.getElementById('add-bill-modal');
+  const openBtn = document.getElementById('add-bill-button');
+  const closeBtn = document.getElementById('close-add-bill');
+  const cancelBtn = document.getElementById('cancel-add-bill');
+  const form = document.getElementById('add-bill-form');
+  const splitMembersContainer = document.getElementById('bill-split-members');
+  const totalInputField = document.getElementById('bill-total');
+
+  // Load household members for the Split Among section
+  let householdMembers = [];
+  try {
+    const membersResponse = await fetchWithAuth('/api/users/household/members');
+    if (membersResponse && membersResponse.ok) {
+      const membersData = await membersResponse.json();
+      householdMembers = membersData.members || [];
+    }
+  } catch (err) {
+    console.error('Error loading household members for bills modal:', err);
+  }
+
+  if (splitMembersContainer) {
+    splitMembersContainer.innerHTML = '';
+    if (!householdMembers.length) {
+      splitMembersContainer.innerHTML = '<p class="text-sm text-gray-500">No roommates found in this household.</p>';
+    } else {
+      householdMembers.forEach((member) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'flex items-center space-x-2';
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'bill-split-checkbox';
+        checkbox.value = member.username;
+        checkbox.id = `bill-split-${member.id}`;
+
+        const displayName = member.firstName
+          ? `${member.firstName} ${member.lastName || ''}`.trim()
+          : member.username;
+
+        const label = document.createElement('label');
+        label.htmlFor = checkbox.id;
+        label.className = 'text-sm text-gray-800';
+        label.textContent = displayName;
+
+        wrapper.appendChild(checkbox);
+        wrapper.appendChild(label);
+        splitMembersContainer.appendChild(wrapper);
+      });
+    }
+  }
+
+  const hideModal = () => {
+    if (modal) {
+      modal.classList.add('hidden');
+    }
+  };
+
+  const showModal = () => {
+    if (modal) {
+      modal.classList.remove('hidden');
+    }
+  };
+
+  if (openBtn) {
+    openBtn.addEventListener('click', () => {
+      showModal();
+    });
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', hideModal);
+  }
+
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', hideModal);
+  }
+
+  if (modal) {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        hideModal();
+      }
+    });
+  }
+
+  // Auto-format the total amount field to two decimal places on blur
+  if (totalInputField) {
+    totalInputField.addEventListener('blur', () => {
+      const raw = totalInputField.value.trim();
+      if (!raw) return;
+      const num = Number(raw);
+      if (!Number.isFinite(num) || num < 0) return;
+      totalInputField.value = num.toFixed(2);
+    });
+  }
+
+  if (form) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const titleInput = document.getElementById('bill-title');
+      const totalInput = document.getElementById('bill-total');
+      const deadlineInput = document.getElementById('bill-deadline');
+
+      const title = titleInput?.value.trim();
+      const totalRaw = totalInput?.value;
+      const deadline = deadlineInput?.value || null;
+
+      // Validate money amount: non-negative, finite, max 2 decimal places
+      const moneyRegex = /^\d+(\.\d{1,2})?$/;
+      const totalNum = Number(totalRaw);
+      if (!totalRaw || !Number.isFinite(totalNum) || totalNum < 0 || !moneyRegex.test(totalRaw)) {
+        alert('Please enter a valid amount (e.g., 10, 10.5, 10.75). Up to two decimal places.');
+        return;
+      }
+
+      const selectedUsernames = Array.from(
+        document.querySelectorAll('.bill-split-checkbox:checked')
+      ).map((cb) => cb.value);
+
+      if (!title || selectedUsernames.length === 0) {
+        alert('Please provide a bill name and select at least one roommate.');
+        return;
+      }
+
+      try {
+        const response = await fetchWithAuth('/api/bills/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title,
+            total: totalNum,
+            deadline,
+            split: selectedUsernames,
+          }),
+        });
+
+        if (!response || !response.ok) {
+          const errorText = response ? await response.text() : 'No response from server';
+          console.error('Failed to create bill:', errorText);
+          alert('Failed to create bill. Please check your inputs and try again.');
+          return;
+        }
+
+        // Clear form and hide modal
+        form.reset();
+        hideModal();
+
+        // Reload data so the new bill appears and summary updates
+        await loadBillsData();
+      } catch (err) {
+        console.error('Error creating bill:', err);
+        alert('Error creating bill. Please try again.');
+      }
+    });
+  }
+});

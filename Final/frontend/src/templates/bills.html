@@ -90,6 +90,8 @@
           </p>
         </div>
         <button
+          id="add-bill-button"
+          type="button"
           class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
         >
           <img
@@ -149,6 +151,89 @@
         </div>
       </div>
     </main>
+
+    <!-- Add Bill Modal -->
+    <div
+      id="add-bill-modal"
+      class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl shadow-lg modal-card p-6">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">Add New Bill</h3>
+            <p class="text-xs text-gray-500 mt-1">Create a new bill and split it among roommates</p>
+          </div>
+          <button id="close-add-bill" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+        </div>
+
+        <form id="add-bill-form" class="space-y-4 mt-2">
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="bill-title">Bill Name <span class="text-red-500">*</span></label>
+            <input
+              id="bill-title"
+              name="title"
+              type="text"
+              placeholder="e.g., Electricity, Internet, Groceries"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="bill-total">Total Amount ($) <span class="text-red-500">*</span></label>
+            <input
+              id="bill-total"
+              name="total"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="0.00"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="bill-deadline">Due Date <span class="text-red-500">*</span></label>
+            <input
+              id="bill-deadline"
+              name="deadline"
+              type="date"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div>
+            <p class="block text-sm font-medium text-gray-700">Split Among <span class="text-red-500">*</span></p>
+            <div
+              id="bill-split-members"
+              class="mt-2 border rounded-md p-3 space-y-2 bg-gray-50"
+            >
+              <p class="text-sm text-gray-500">Loading roommates...</p>
+            </div>
+            <p class="mt-1 text-xs text-gray-500">Select the roommates who will split this bill</p>
+          </div>
+
+          <div class="flex items-center justify-end space-x-3 pt-2">
+            <button
+              type="button"
+              id="cancel-add-bill"
+              class="px-4 py-2 text-sm border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 text-sm bg-black text-white rounded-md hover:bg-gray-800"
+            >
+              Add Bill
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script src="/static/js/auth.js"></script>
     <script src="/static/js/common.js"></script>
     <script src="/static/js/bills.js"></script>

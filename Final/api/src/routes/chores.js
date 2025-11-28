@@ -79,6 +79,152 @@ router.get("/", authenticateToken, async (req, res) => {
   }
 });
 
+// GET /chores/recurring - get all recurring chores for the household
+router.get("/recurring", authenticateToken, async (req, res) => {
+  try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({ data: [] });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Get all recurring chores (where frequency is not null)
+    const rows = await db.query(
+      `
+      SELECT
+        c.id,
+        c.name,
+        c.description,
+        c.assigned_to,
+        c.frequency,
+        c.status,
+        u.username AS assigned_to_username,
+        u.first_name,
+        u.last_name
+      FROM chores c
+      LEFT JOIN users u ON c.assigned_to = u.id
+      WHERE c.household_id = ? AND c.frequency IS NOT NULL
+      ORDER BY c.name
+      `,
+      [householdId]
+    );
+
+    const chores = rows.map((row) => ({
+      id: String(row.id),
+      name: row.name,
+      description: row.description,
+      frequency: row.frequency,
+      status: row.status,
+      assignedTo: row.assigned_to_username || null,
+      assignedToName: row.first_name 
+        ? `${row.first_name} ${row.last_name || ''}`.trim() 
+        : row.username || 'Unassigned',
+    }));
+
+    res.json({ data: chores });
+  } catch (err) {
+    console.error("Get recurring chores error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
+// POST /chores/reassign - randomly reassign recurring chores to household members
+router.post("/reassign", authenticateToken, async (req, res) => {
+  try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Get all household members
+    const members = await db.query(
+      `SELECT u.id, u.username, u.first_name, u.last_name
+       FROM users u
+       INNER JOIN household_members hm ON u.id = hm.user_id
+       WHERE hm.household_id = ?`,
+      [householdId]
+    );
+
+    if (members.length === 0) {
+      return res.status(400).json({ error: "No household members found" });
+    }
+
+    // Get all recurring chores
+    const recurringChores = await db.query(
+      `SELECT id, name FROM chores 
+       WHERE household_id = ? AND frequency IS NOT NULL`,
+      [householdId]
+    );
+
+    if (recurringChores.length === 0) {
+      return res.json({ 
+        message: "No recurring chores to reassign",
+        data: { reassigned: 0 }
+      });
+    }
+
+    // Randomly assign each recurring chore to a household member
+    const assignments = [];
+    const now = new Date();
+    now.setHours(0, 0, 0, 0); // Set to start of day for consistency
+
+    for (const chore of recurringChores) {
+      // Randomly select a member
+      const randomMember = members[Math.floor(Math.random() * members.length)];
+      
+      // Calculate due date (3 days from last_assigned_date, which is now)
+      const dueDate = new Date(now);
+      dueDate.setDate(dueDate.getDate() + 3);
+      const dueDateString = dueDate.toISOString().split('T')[0]; // Format as YYYY-MM-DD
+      
+      // Update the chore assignment, last_assigned_date, status to Pending, and due date
+      await db.query(
+        `UPDATE chores 
+         SET assigned_to = ?, last_assigned_date = ?, status = 'Pending', deadline = ?
+         WHERE id = ? AND household_id = ?`,
+        [randomMember.id, now, dueDateString, chore.id, householdId]
+      );
+
+      assignments.push({
+        choreId: chore.id,
+        choreName: chore.name,
+        assignedTo: randomMember.username,
+        assignedToName: randomMember.first_name 
+          ? `${randomMember.first_name} ${randomMember.last_name || ''}`.trim() 
+          : randomMember.username,
+        dueDate: dueDateString,
+      });
+    }
+
+    res.json({
+      message: `Successfully reassigned ${assignments.length} recurring chores`,
+      data: { reassigned: assignments.length, assignments }
+    });
+  } catch (err) {
+    console.error("Reassign chores error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
 // POST /chores - create a new chore in the database
 router.post("/", authenticateToken, async (req, res) => {
   const { title, assignedTo, deadline, status, recurring } = req.body || {};
@@ -194,27 +340,50 @@ router.get("/current-week", authenticateToken, async (req, res) => {
     endOfWeek.setHours(23, 59, 59, 999);
 
     // Get chores assigned for the current week
-    // For weekly chores, due date is 7 days after last_assigned_date
+    // Include both:
+    // 1. Recurring chores: where last_assigned_date + 7 days falls in current week
+    // 2. Non-recurring chores: where deadline falls in current week
     const chores = await db.query(
       `SELECT c.id, c.name, c.description, c.assigned_to, c.frequency,
-              c.last_assigned_date, c.date_created,
+              c.last_assigned_date, c.deadline, c.status, c.date_created,
               u.first_name, u.last_name, u.username,
-              DATE_ADD(c.last_assigned_date, INTERVAL 7 DAY) as due_date
+              COALESCE(
+                DATE_ADD(c.last_assigned_date, INTERVAL 7 DAY),
+                c.deadline
+              ) as due_date
        FROM chores c
        LEFT JOIN users u ON c.assigned_to = u.id
        WHERE c.household_id = ?
-         AND c.last_assigned_date IS NOT NULL
-         AND DATE_ADD(c.last_assigned_date, INTERVAL 7 DAY) >= ?
-         AND DATE_ADD(c.last_assigned_date, INTERVAL 7 DAY) <= ?
+         AND (
+           -- Recurring chores: due date is 7 days after last_assigned_date
+           (c.last_assigned_date IS NOT NULL 
+            AND DATE_ADD(c.last_assigned_date, INTERVAL 7 DAY) >= ?
+            AND DATE_ADD(c.last_assigned_date, INTERVAL 7 DAY) <= ?)
+           OR
+           -- Non-recurring chores: deadline falls in current week
+           (c.deadline IS NOT NULL 
+            AND c.deadline >= ?
+            AND c.deadline <= ?)
+         )
        ORDER BY due_date, c.name`,
-      [householdId, startOfWeek, endOfWeek]
+      [householdId, startOfWeek, endOfWeek, startOfWeek, endOfWeek]
     );
 
     const formattedChores = chores.map((chore) => {
-      const dueDate = new Date(chore.due_date);
-
-      // For now, status is always "Pending"; could be computed based on due date/completion later
-      const status = "Pending";
+      // Use the computed due_date or fall back to deadline
+      const dueDate = chore.due_date ? new Date(chore.due_date) : (chore.deadline ? new Date(chore.deadline) : null);
+      
+      // Determine status: use from database, or compute based on due date
+      let status = chore.status || "Pending";
+      if (dueDate && status === "Pending") {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const dueDateOnly = new Date(dueDate);
+        dueDateOnly.setHours(0, 0, 0, 0);
+        if (dueDateOnly < today) {
+          status = "Overdue";
+        }
+      }
 
       return {
         id: chore.id,
@@ -226,7 +395,7 @@ router.get("/current-week", authenticateToken, async (req, res) => {
           : chore.username || "Unassigned",
         frequency: chore.frequency,
         lastAssignedDate: chore.last_assigned_date,
-        dueDate: dueDate.toISOString().split("T")[0], // YYYY-MM-DD
+        dueDate: dueDate ? dueDate.toISOString().split("T")[0] : null, // YYYY-MM-DD
         status,
       };
     });
@@ -296,6 +465,86 @@ router.get("/assignment-rules", authenticateToken, async (req, res) => {
     });
   } catch (err) {
     console.error("Get assignment rules error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
+// PATCH /chores/:id/status - update only the status of a chore
+router.patch("/:id/status", authenticateToken, async (req, res) => {
+  const choreId = Number(req.params.id);
+  if (!Number.isInteger(choreId) || choreId <= 0) {
+    return res.status(400).json({ error: "invalid id" });
+  }
+
+  const { status } = req.body || {};
+
+  if (!status) {
+    return res.status(400).json({ error: "status is required" });
+  }
+
+  if (!STATUS.has(status)) {
+    return res.status(400).json({
+      error: "status must be 'Pending', 'In Progress', or 'Completed'",
+    });
+  }
+
+  try {
+    // Get user's household_id to verify the chore belongs to their household
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Ensure the chore exists and belongs to the user's household
+    const choresRows = await db.query(
+      "SELECT id, name, assigned_to, deadline FROM chores WHERE id = ? AND household_id = ? LIMIT 1",
+      [choreId, householdId]
+    );
+    
+    if (choresRows.length === 0) {
+      return res.status(404).json({ error: "chore not found" });
+    }
+
+    const chore = choresRows[0];
+
+    // Update only the status
+    await db.query(
+      `UPDATE chores SET status = ? WHERE id = ? AND household_id = ?`,
+      [status, choreId, householdId]
+    );
+
+    // Get assigned user info for response
+    let assignedToUsername = null;
+    if (chore.assigned_to) {
+      const users = await db.query(
+        "SELECT username FROM users WHERE id = ? LIMIT 1",
+        [chore.assigned_to]
+      );
+      if (users.length > 0) {
+        assignedToUsername = users[0].username;
+      }
+    }
+
+    const updated = {
+      id: String(choreId),
+      title: chore.name,
+      assignedTo: assignedToUsername,
+      deadline: chore.deadline ? chore.deadline.toISOString().split("T")[0] : null,
+      status,
+    };
+
+    return res.json({ data: updated });
+  } catch (err) {
+    console.error("Update chore status error:", err);
     res.status(500).json({ error: "internal server error" });
   }
 });

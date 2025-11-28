@@ -89,17 +89,134 @@
           </h2>
           <p class="text-gray-500">Track shared and personal items</p>
         </div>
-        <button
-          class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
-        >
-           <img
-                src="/static/img/plus.png"
-                alt="edit icon"
-                class="w-4 h-4"
-                style="filter: invert(100%) sepia(0%) saturate(1%) hue-rotate(307deg) brightness(103%) contrast(101%);"
-              />
-          <span>Add Item</span>
-        </button>
+        <div class="popup">
+          <button
+            type="button"
+            id="add-item-button"
+            class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
+          >
+             <img
+                  src="/static/img/plus.png"
+                  alt="edit icon"
+                  class="w-4 h-4"
+                  style="filter: invert(100%) sepia(0%) saturate(1%) hue-rotate(307deg) brightness(103%) contrast(101%);"
+                />
+            <span>Add Item</span>
+          </button>
+          <div class="popuptext" id="addItemPopup">
+            <div class="popup-content">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Add New Item</h3>
+                <button type="button" id="close-item-popup" class="text-gray-400 hover:text-gray-600">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+                </button>
+              </div>
+
+              <form id="add-item-form" class="space-y-3">
+                <div>
+                  <label for="item-name" class="block text-xs font-medium text-gray-700 mb-1">
+                    Item Name
+                  </label>
+                  <input
+                    type="text"
+                    id="item-name"
+                    name="item-name"
+                    required
+                    class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                    placeholder="Enter item name"
+                  />
+                </div>
+
+                <div>
+                  <label for="added-by" class="block text-xs font-medium text-gray-700 mb-1">
+                    Added By
+                  </label>
+                  <input
+                    type="text"
+                    id="added-by"
+                    name="added-by"
+                    readonly
+                    class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-black"
+                  />
+                </div>
+
+                <div>
+                  <label for="item-type" class="block text-xs font-medium text-gray-700 mb-1">
+                    Item Type
+                  </label>
+                  <select
+                    id="item-type"
+                    name="item-type"
+                    required
+                    class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                  >
+                    <option value="shared">Shared Item</option>
+                    <option value="personal">Personal Item</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="category" class="block text-xs font-medium text-gray-700 mb-1">
+                    Category
+                  </label>
+                  <select
+                    id="category"
+                    name="category"
+                    required
+                    class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                  >
+                    <option value="">Select a category...</option>
+                    <option value="Food">Food</option>
+                    <option value="Household">Household</option>
+                    <option value="Personal">Personal</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="purchase-date" class="block text-xs font-medium text-gray-700 mb-1">
+                    Purchase Date <span class="text-gray-400">(optional)</span>
+                  </label>
+                  <input
+                    type="date"
+                    id="purchase-date"
+                    name="purchase-date"
+                    class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                  />
+                </div>
+
+                <div>
+                  <label for="expiration-date" class="block text-xs font-medium text-gray-700 mb-1">
+                    Expiration Date <span class="text-gray-400">(optional)</span>
+                  </label>
+                  <input
+                    type="date"
+                    id="expiration-date"
+                    name="expiration-date"
+                    class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                  />
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-2">
+                  <button
+                    type="button"
+                    id="cancel-item-popup"
+                    class="px-3 py-1.5 text-xs border border-gray-300 rounded-md hover:bg-gray-100 transition"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    class="px-3 py-1.5 text-xs bg-black text-white rounded-md hover:bg-gray-800 transition"
+                  >
+                    Add Item
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Tabs -->
@@ -131,6 +248,182 @@
         </div>
       </div>
     </main>
+
+    <!-- Edit Item Popup -->
+    <div class="popup">
+      <div class="popuptext" id="editItemPopup">
+        <div class="popup-content">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900">Edit Item</h3>
+            <button type="button" id="close-edit-popup" class="text-gray-400 hover:text-gray-600">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+
+          <form id="edit-item-form" class="space-y-3">
+            <input type="hidden" id="edit-item-id" name="edit-item-id" />
+            <input type="hidden" id="edit-added-by-username" name="edit-added-by-username" />
+
+            <div>
+              <label for="edit-item-name" class="block text-xs font-medium text-gray-700 mb-1">
+                Item Name
+              </label>
+              <input
+                type="text"
+                id="edit-item-name"
+                name="edit-item-name"
+                required
+                class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                placeholder="Enter item name"
+              />
+            </div>
+
+            <div>
+              <label for="edit-item-type" class="block text-xs font-medium text-gray-700 mb-1">
+                Item Type
+              </label>
+              <select
+                id="edit-item-type"
+                name="edit-item-type"
+                required
+                class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+              >
+                <option value="shared">Shared Item</option>
+                <option value="personal">Personal Item</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="edit-category" class="block text-xs font-medium text-gray-700 mb-1">
+                Category
+              </label>
+              <select
+                id="edit-category"
+                name="edit-category"
+                required
+                class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+              >
+                <option value="">Select a category...</option>
+                <option value="Food">Food</option>
+                <option value="Household">Household</option>
+                <option value="Personal">Personal</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="edit-expiration-date" class="block text-xs font-medium text-gray-700 mb-1">
+                Expiration Date <span class="text-gray-400">(optional)</span>
+              </label>
+              <input
+                type="date"
+                id="edit-expiration-date"
+                name="edit-expiration-date"
+                class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+              />
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2">
+              <button
+                type="button"
+                id="cancel-edit-popup"
+                class="px-3 py-1.5 text-xs border border-gray-300 rounded-md hover:bg-gray-100 transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                class="px-3 py-1.5 text-xs bg-black text-white rounded-md hover:bg-gray-800 transition"
+              >
+                Save Changes
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <style>
+      /* Popup container */
+      .popup {
+        position: relative;
+        display: inline-block;
+        cursor: pointer;
+      }
+
+      /* Backdrop overlay - removed or made transparent */
+      .popup .popuptext::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: transparent;
+        z-index: 999;
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+      }
+
+      /* The actual popup (centered on page) - transparent background */
+      .popup .popuptext {
+        visibility: hidden;
+        width: 400px;
+        background-color: transparent;
+        color: #333;
+        text-align: left;
+        border-radius: 8px;
+        padding: 0;
+        position: fixed;
+        z-index: 1000;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        box-shadow: none;
+        border: none;
+        opacity: 0;
+        transition: opacity 0.3s;
+        pointer-events: none;
+      }
+
+      /* Popup content with white background for readability */
+      .popup-content {
+        padding: 1.5rem;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        border: 1px solid #e5e7eb;
+        pointer-events: auto;
+        position: relative;
+        z-index: 1001;
+      }
+
+      /* Toggle this class when clicking on the popup container (hide and show the popup) */
+      .popup .show {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      .popup .show::before {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      /* Add animation (fade in the popup) */
+      @-webkit-keyframes fadeIn {
+        from {opacity: 0;}
+        to {opacity: 1;}
+      }
+
+      @keyframes fadeIn {
+        from {opacity: 0;}
+        to {opacity: 1;}
+      }
+    </style>
+
     <script src="/static/js/auth.js"></script>
     <script src="/static/js/common.js"></script>
     <script src="/static/js/supplies.js"></script>

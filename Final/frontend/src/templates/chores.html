@@ -92,16 +92,53 @@
           </p>
         </div>
         <div class="flex space-x-3">
-          <button
-            class="flex items-center space-x-2 border border-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-100 transition"
-          >
-            <img
-                src="/static/img/load.png"
-                alt="reassign icon"
-                class="w-4 h-4"
-              />
-            <span>Reassign Chores</span>
-          </button>
+          <div class="popup">
+            <button
+              type="button"
+              id="reassign-chores-button"
+              class="flex items-center space-x-2 border border-gray-300 text-gray-700 py-2 px-4 rounded-md hover:bg-gray-100 transition"
+            >
+              <img
+                  src="/static/img/load.png"
+                  alt="reassign icon"
+                  class="w-4 h-4"
+                />
+              <span>Reassign Chores</span>
+            </button>
+            <div class="popuptext" id="reassignChoresPopup">
+              <div class="popup-content">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-lg font-semibold text-gray-900">Reassign Recurring Chores</h3>
+                  <button type="button" id="close-reassign-popup" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+
+                <div id="recurring-chores-list" class="mb-4 max-h-64 overflow-y-auto">
+                  <p class="text-sm text-gray-500">Loading recurring chores...</p>
+                </div>
+
+                <div class="flex justify-end space-x-2 pt-2">
+                  <button
+                    type="button"
+                    id="cancel-reassign-popup"
+                    class="px-3 py-1.5 text-xs border border-gray-300 rounded-md hover:bg-gray-100 transition"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    id="confirm-reassign-button"
+                    class="px-3 py-1.5 text-xs bg-black text-white rounded-md hover:bg-gray-800 transition"
+                  >
+                    Reassign
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
           <div class="popup">
             <button
               type="button"

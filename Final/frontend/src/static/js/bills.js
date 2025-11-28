@@ -35,7 +35,30 @@ async function loadBillsData() {
         if (!billsData.data || billsData.data.length === 0) {
           currentBillsDiv.innerHTML = '<p class="text-sm text-gray-500 py-4">No bills found.</p>';
         } else {
-          billsData.data.forEach((bill) => {
+          // Filter out bills that are paid AND have a due date that has passed
+          const filteredBills = billsData.data.filter((bill) => {
+            // If bill is not paid, show it
+            if (bill.status !== 'Paid') {
+              return true;
+            }
+            // If bill is paid but has no due date, show it
+            if (!bill.deadline) {
+              return true;
+            }
+            // If bill is paid, check if due date has passed
+            const dueDate = new Date(bill.deadline);
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const dueDateOnly = new Date(dueDate);
+            dueDateOnly.setHours(0, 0, 0, 0);
+            // Hide if due date has passed
+            return dueDateOnly >= today;
+          });
+          
+          if (filteredBills.length === 0) {
+            currentBillsDiv.innerHTML = '<p class="text-sm text-gray-500 py-4">No bills found.</p>';
+          } else {
+            filteredBills.forEach((bill) => {
             const billDiv = document.createElement('div');
             billDiv.className = 'border rounded-lg p-4 flex justify-between items-center hover:bg-gray-50';
             
@@ -95,7 +118,8 @@ async function loadBillsData() {
             }
             
             currentBillsDiv.appendChild(billDiv);
-          });
+            });
+          }
         }
       }
     }
@@ -116,13 +140,15 @@ async function loadBillsData() {
             const balanceRow = document.createElement('div');
             balanceRow.className = 'flex items-center justify-between py-3';
             
-            const balanceAmount = balance.balance || 0;
-            const balanceClass = balanceAmount >= 0 
-              ? 'text-green-600' 
-              : 'text-red-600';
-            const balanceText = balanceAmount >= 0 
-              ? `+$${balanceAmount.toFixed(2)}` 
-              : `-$${Math.abs(balanceAmount).toFixed(2)}`;
+            const outstandingAmount = balance.outstanding || 0;
+            // Outstanding balance is always positive (what they owe)
+            const balanceText = outstandingAmount > 0 
+              ? `$${outstandingAmount.toFixed(2)}` 
+              : '$0.00';
+            // Show in red if they owe money, green if they're paid up
+            const balanceClass = outstandingAmount > 0 
+              ? 'text-red-600' 
+              : 'text-green-600';
             
             balanceRow.innerHTML = `
               <div class="flex items-center space-x-3">
@@ -156,132 +182,127 @@ async function loadBillsData() {
   }
 }
 
-// Load data when page loads and wire up Add Bill modal
-document.addEventListener('DOMContentLoaded', async () => {
-  await loadBillsData();
+// Setup add bill popup
+async function setupAddBillPopup() {
+  const addBillButton = document.getElementById('add-bill-button');
+  const addBillPopup = document.getElementById('addBillPopup');
+  const closeBillPopup = document.getElementById('close-bill-popup');
+  const cancelBillPopup = document.getElementById('cancel-bill-popup');
+  const addBillForm = document.getElementById('add-bill-form');
+  const billSplitCheckboxes = document.getElementById('bill-split-checkboxes');
 
-  const modal = document.getElementById('add-bill-modal');
-  const openBtn = document.getElementById('add-bill-button');
-  const closeBtn = document.getElementById('close-add-bill');
-  const cancelBtn = document.getElementById('cancel-add-bill');
-  const form = document.getElementById('add-bill-form');
-  const splitMembersContainer = document.getElementById('bill-split-members');
-  const totalInputField = document.getElementById('bill-total');
-
-  // Load household members for the Split Among section
   let householdMembers = [];
-  try {
-    const membersResponse = await fetchWithAuth('/api/users/household/members');
-    if (membersResponse && membersResponse.ok) {
-      const membersData = await membersResponse.json();
-      householdMembers = membersData.members || [];
-    }
-  } catch (err) {
-    console.error('Error loading household members for bills modal:', err);
-  }
 
-  if (splitMembersContainer) {
-    splitMembersContainer.innerHTML = '';
-    if (!householdMembers.length) {
-      splitMembersContainer.innerHTML = '<p class="text-sm text-gray-500">No roommates found in this household.</p>';
-    } else {
-      householdMembers.forEach((member) => {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'flex items-center space-x-2';
-
-        const checkbox = document.createElement('input');
-        checkbox.type = 'checkbox';
-        checkbox.className = 'bill-split-checkbox';
-        checkbox.value = member.username;
-        checkbox.id = `bill-split-${member.id}`;
-
-        const displayName = member.firstName
-          ? `${member.firstName} ${member.lastName || ''}`.trim()
-          : member.username;
-
-        const label = document.createElement('label');
-        label.htmlFor = checkbox.id;
-        label.className = 'text-sm text-gray-800';
-        label.textContent = displayName;
-
-        wrapper.appendChild(checkbox);
-        wrapper.appendChild(label);
-        splitMembersContainer.appendChild(wrapper);
-      });
-    }
-  }
-
-  const hideModal = () => {
-    if (modal) {
-      modal.classList.add('hidden');
-    }
-  };
-
-  const showModal = () => {
-    if (modal) {
-      modal.classList.remove('hidden');
-    }
-  };
-
-  if (openBtn) {
-    openBtn.addEventListener('click', () => {
-      showModal();
-    });
-  }
-
-  if (closeBtn) {
-    closeBtn.addEventListener('click', hideModal);
-  }
-
-  if (cancelBtn) {
-    cancelBtn.addEventListener('click', hideModal);
-  }
-
-  if (modal) {
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        hideModal();
+  // Fetch household members
+  async function loadHouseholdMembers() {
+    try {
+      const response = await fetchWithAuth('/api/users/household/members');
+      if (response && response.ok) {
+        const data = await response.json();
+        householdMembers = data.members || [];
+        
+        // Populate checkboxes
+        if (billSplitCheckboxes) {
+          billSplitCheckboxes.innerHTML = '';
+          householdMembers.forEach((member) => {
+            const checkboxDiv = document.createElement('div');
+            checkboxDiv.className = 'flex items-center';
+            checkboxDiv.innerHTML = `
+              <input
+                type="checkbox"
+                id="split-${member.username}"
+                name="split"
+                value="${member.username}"
+                class="w-4 h-4 text-black border-gray-300 rounded focus:ring-black"
+                checked
+              />
+              <label for="split-${member.username}" class="ml-2 text-sm text-gray-700">
+                ${member.first_name || member.username}
+              </label>
+            `;
+            billSplitCheckboxes.appendChild(checkboxDiv);
+          });
+        }
       }
+    } catch (error) {
+      console.error('Error loading household members:', error);
+    }
+  }
+
+  function showPopup() {
+    if (addBillPopup) {
+      addBillPopup.classList.add('show');
+    }
+  }
+
+  function hidePopup() {
+    if (addBillPopup) {
+      addBillPopup.classList.remove('show');
+    }
+    if (addBillForm) {
+      addBillForm.reset();
+      // Reset checkboxes to checked
+      if (billSplitCheckboxes) {
+        const checkboxes = billSplitCheckboxes.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach((cb) => {
+          cb.checked = true;
+        });
+      }
+    }
+  }
+
+  // Event listeners
+  if (addBillButton) {
+    addBillButton.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showPopup();
     });
   }
 
-  // Auto-format the total amount field to two decimal places on blur
-  if (totalInputField) {
-    totalInputField.addEventListener('blur', () => {
-      const raw = totalInputField.value.trim();
-      if (!raw) return;
-      const num = Number(raw);
-      if (!Number.isFinite(num) || num < 0) return;
-      totalInputField.value = num.toFixed(2);
+  if (closeBillPopup) {
+    closeBillPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
     });
   }
 
-  if (form) {
-    form.addEventListener('submit', async (e) => {
+  if (cancelBillPopup) {
+    cancelBillPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  // Close popup when clicking outside the popup content
+  document.addEventListener('click', (e) => {
+    if (addBillPopup && addBillPopup.classList.contains('show')) {
+      const popupContent = addBillPopup.querySelector('.popup-content');
+      if (popupContent && !popupContent.contains(e.target) &&
+          e.target !== addBillButton && !addBillButton.contains(e.target) &&
+          !addBillForm.contains(e.target)) {
+        hidePopup();
+      }
+    }
+  });
+
+  // Handle form submission
+  if (addBillForm) {
+    addBillForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
-      const titleInput = document.getElementById('bill-title');
-      const totalInput = document.getElementById('bill-total');
-      const deadlineInput = document.getElementById('bill-deadline');
+      const title = document.getElementById('bill-title').value.trim();
+      const total = document.getElementById('bill-total').value;
+      const deadline = document.getElementById('bill-deadline').value;
 
-      const title = titleInput?.value.trim();
-      const totalRaw = totalInput?.value;
-      const deadline = deadlineInput?.value || null;
+      // Get selected usernames from checkboxes
+      const splitCheckboxes = billSplitCheckboxes.querySelectorAll('input[type="checkbox"]:checked');
+      const split = Array.from(splitCheckboxes).map((cb) => cb.value);
 
-      // Validate money amount: non-negative, finite, max 2 decimal places
-      const moneyRegex = /^\d+(\.\d{1,2})?$/;
-      const totalNum = Number(totalRaw);
-      if (!totalRaw || !Number.isFinite(totalNum) || totalNum < 0 || !moneyRegex.test(totalRaw)) {
-        alert('Please enter a valid amount (e.g., 10, 10.5, 10.75). Up to two decimal places.');
-        return;
-      }
-
-      const selectedUsernames = Array.from(
-        document.querySelectorAll('.bill-split-checkbox:checked')
-      ).map((cb) => cb.value);
-
-      if (!title || selectedUsernames.length === 0) {
-        alert('Please provide a bill name and select at least one roommate.');
+      if (!title || !total || split.length === 0) {
+        alert('Please fill in all required fields and select at least one person to split the bill with.');
         return;
       }
 
@@ -293,29 +314,35 @@ document.addEventListener('DOMContentLoaded', async () => {
           },
           body: JSON.stringify({
             title,
-            total: totalNum,
-            deadline,
-            split: selectedUsernames,
+            total: parseFloat(total),
+            deadline: deadline || null,
+            split,
+            status: 'Pending',
           }),
         });
 
-        if (!response || !response.ok) {
-          const errorText = response ? await response.text() : 'No response from server';
-          console.error('Failed to create bill:', errorText);
-          alert('Failed to create bill. Please check your inputs and try again.');
-          return;
+        if (response && response.ok) {
+          hidePopup();
+          // Reload bills data
+          await loadBillsData();
+        } else {
+          const errorData = await response.json();
+          alert(errorData.error || 'Failed to add bill. Please try again.');
         }
-
-        // Clear form and hide modal
-        form.reset();
-        hideModal();
-
-        // Reload data so the new bill appears and summary updates
-        await loadBillsData();
-      } catch (err) {
-        console.error('Error creating bill:', err);
-        alert('Error creating bill. Please try again.');
+      } catch (error) {
+        console.error('Error adding bill:', error);
+        alert('An error occurred while adding the bill. Please try again.');
       }
     });
   }
+
+  // Load household members on initialization
+  await loadHouseholdMembers();
+}
+
+// Load data when page loads
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadBillsData();
+  await setupAddBillPopup();
 });
+

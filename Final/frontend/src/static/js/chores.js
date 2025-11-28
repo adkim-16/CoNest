@@ -244,7 +244,7 @@ let householdMembersData = [];
 
 async function setupAddChorePopup() {
   const addChoreButton = document.getElementById('add-chore-button');
-  const addChorePopup = document.getElementById('addChorePopup');
+  const addChoreModal = document.getElementById('add-chore-modal');
   const closeChorePopup = document.getElementById('close-chore-popup');
   const cancelChorePopup = document.getElementById('cancel-chore-popup');
   const addChoreForm = document.getElementById('add-chore-form');
@@ -286,13 +286,19 @@ async function setupAddChorePopup() {
     // Reset form
     addChoreForm.reset();
     // Show popup
-    addChorePopup.classList.add('show');
+    if (addChoreModal) {
+      addChoreModal.classList.remove('hidden');
+    }
   }
 
   // Hide popup
   function hidePopup() {
-    addChorePopup.classList.remove('show');
-    addChoreForm.reset();
+    if (addChoreModal) {
+      addChoreModal.classList.add('hidden');
+    }
+    if (addChoreForm) {
+      addChoreForm.reset();
+    }
   }
 
   // Event listeners
@@ -320,19 +326,15 @@ async function setupAddChorePopup() {
     });
   }
 
-  // Close popup when clicking outside the popup content
-  document.addEventListener('click', (e) => {
-    if (addChorePopup && addChorePopup.classList.contains('show')) {
-      const popupContent = addChorePopup.querySelector('.popup-content');
-      // Close if clicking outside the popup content area
-      // but not if clicking the button that opens it or any form elements
-      if (popupContent && !popupContent.contains(e.target) &&
-          e.target !== addChoreButton && !addChoreButton.contains(e.target) &&
-          !addChoreForm.contains(e.target)) {
+  // Close modal when clicking outside the modal content or on the backdrop
+  if (addChoreModal) {
+    addChoreModal.addEventListener('click', (e) => {
+      // If clicking directly on the modal backdrop (not on the modal card)
+      if (e.target === addChoreModal) {
         hidePopup();
       }
-    }
-  });
+    });
+  }
 
   // Handle form submission
   if (addChoreForm) {

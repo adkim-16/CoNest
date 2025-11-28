@@ -359,7 +359,7 @@ function setupEditItemPopup() {
 // Setup add item popup
 async function setupAddItemPopup() {
   const addItemButton = document.getElementById('add-item-button');
-  const addItemPopup = document.getElementById('addItemPopup');
+  const addItemModal = document.getElementById('add-item-modal');
   const closeItemPopup = document.getElementById('close-item-popup');
   const cancelItemPopup = document.getElementById('cancel-item-popup');
   const addItemForm = document.getElementById('add-item-form');
@@ -410,7 +410,9 @@ async function setupAddItemPopup() {
 
   // Show popup
   async function showPopup() {
-    addItemPopup.classList.add('show');
+    if (addItemModal) {
+      addItemModal.classList.remove('hidden');
+    }
     // Reset form
     addItemForm.reset();
     // Reset added by to current user
@@ -430,8 +432,12 @@ async function setupAddItemPopup() {
 
   // Hide popup
   function hidePopup() {
-    addItemPopup.classList.remove('show');
-    addItemForm.reset();
+    if (addItemModal) {
+      addItemModal.classList.add('hidden');
+    }
+    if (addItemForm) {
+      addItemForm.reset();
+    }
   }
 
   // Event listeners
@@ -519,16 +525,15 @@ async function setupAddItemPopup() {
     });
   }
 
-  // Close popup when clicking outside
-  document.addEventListener('click', (e) => {
-    if (addItemPopup && addItemPopup.classList.contains('show')) {
-      const popupContent = addItemPopup.querySelector('.popup-content');
-      if (popupContent && !popupContent.contains(e.target) &&
-          e.target !== addItemButton && !addItemButton.contains(e.target)) {
+  // Close modal when clicking outside the modal content or on the backdrop
+  if (addItemModal) {
+    addItemModal.addEventListener('click', (e) => {
+      // If clicking directly on the modal backdrop (not on the modal card)
+      if (e.target === addItemModal) {
         hidePopup();
       }
-    }
-  });
+    });
+  }
 }
 
 // Load data when page loads

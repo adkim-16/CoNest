@@ -110,9 +110,8 @@ async function loadBillsData() {
               const markPaidBtn = document.createElement('button');
               markPaidBtn.className = 'text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100';
               markPaidBtn.textContent = 'Mark Paid';
-              markPaidBtn.addEventListener('click', () => {
-                // TODO: Implement mark as paid functionality
-                console.log('Mark paid for bill:', bill.id);
+              markPaidBtn.addEventListener('click', async () => {
+                await markBillAsPaid(bill);
               });
               billDiv.appendChild(markPaidBtn);
             }
@@ -182,14 +181,84 @@ async function loadBillsData() {
   }
 }
 
+// Helper function to get full name from member object
+function getFullName(member) {
+  const firstName = member.firstName || member.first_name || '';
+  const lastName = member.lastName || member.last_name || '';
+  if (firstName && lastName) {
+    return `${firstName} ${lastName}`;
+  } else if (firstName) {
+    return firstName;
+  } else {
+    return member.username;
+  }
+}
+
+// Mark a bill as paid
+async function markBillAsPaid(bill) {
+  try {
+    // Get current user's username
+    const user = getUser();
+    if (!user || !user.username) {
+      // Try to fetch from API if not in localStorage
+      const userResponse = await fetchWithAuth('/api/auth/me');
+      if (!userResponse || !userResponse.ok) {
+        alert('Unable to get current user information. Please try again.');
+        return;
+      }
+      const userData = await userResponse.json();
+      if (!userData.username) {
+        alert('Unable to get current user information. Please try again.');
+        return;
+      }
+      user.username = userData.username;
+    }
+
+    // Validate bill data
+    if (!bill.split || !Array.isArray(bill.split) || bill.split.length === 0) {
+      alert('Invalid bill data. Cannot mark as paid.');
+      return;
+    }
+
+    // Send PUT request to update bill status to Paid
+    const response = await fetchWithAuth(`/api/bills/${bill.id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        title: bill.title,
+        total: bill.total,
+        split: bill.split,
+        deadline: bill.deadline || null,
+        status: 'Paid',
+        paidBy: user.username,
+      }),
+    });
+
+    if (!response || !response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const errorMessage = errorData.error || 'Failed to mark bill as paid. Please try again.';
+      alert(errorMessage);
+      return;
+    }
+
+    // Reload bills data to reflect the change
+    await loadBillsData();
+  } catch (error) {
+    console.error('Error marking bill as paid:', error);
+    alert('An error occurred while marking the bill as paid. Please try again.');
+  }
+}
+
 // Setup add bill popup
 async function setupAddBillPopup() {
   const addBillButton = document.getElementById('add-bill-button');
-  const addBillPopup = document.getElementById('addBillPopup');
-  const closeBillPopup = document.getElementById('close-bill-popup');
-  const cancelBillPopup = document.getElementById('cancel-bill-popup');
+  const addBillModal = document.getElementById('add-bill-modal');
+  const closeBillPopup = document.getElementById('close-add-bill');
+  const cancelBillPopup = document.getElementById('cancel-add-bill');
   const addBillForm = document.getElementById('add-bill-form');
-  const billSplitCheckboxes = document.getElementById('bill-split-checkboxes');
+  const billSplitCheckboxes = document.getElementById('bill-split-members');
 
   let householdMembers = [];
 
@@ -214,10 +283,9 @@ async function setupAddBillPopup() {
                 name="split"
                 value="${member.username}"
                 class="w-4 h-4 text-black border-gray-300 rounded focus:ring-black"
-                checked
               />
               <label for="split-${member.username}" class="ml-2 text-sm text-gray-700">
-                ${member.first_name || member.username}
+                ${getFullName(member)}
               </label>
             `;
             billSplitCheckboxes.appendChild(checkboxDiv);
@@ -230,22 +298,22 @@ async function setupAddBillPopup() {
   }
 
   function showPopup() {
-    if (addBillPopup) {
-      addBillPopup.classList.add('show');
+    if (addBillModal) {
+      addBillModal.classList.remove('hidden');
     }
   }
 
   function hidePopup() {
-    if (addBillPopup) {
-      addBillPopup.classList.remove('show');
+    if (addBillModal) {
+      addBillModal.classList.add('hidden');
     }
     if (addBillForm) {
       addBillForm.reset();
-      // Reset checkboxes to checked
+      // Reset checkboxes to unchecked
       if (billSplitCheckboxes) {
         const checkboxes = billSplitCheckboxes.querySelectorAll('input[type="checkbox"]');
         checkboxes.forEach((cb) => {
-          cb.checked = true;
+          cb.checked = false;
         });
       }
     }
@@ -276,17 +344,15 @@ async function setupAddBillPopup() {
     });
   }
 
-  // Close popup when clicking outside the popup content
-  document.addEventListener('click', (e) => {
-    if (addBillPopup && addBillPopup.classList.contains('show')) {
-      const popupContent = addBillPopup.querySelector('.popup-content');
-      if (popupContent && !popupContent.contains(e.target) &&
-          e.target !== addBillButton && !addBillButton.contains(e.target) &&
-          !addBillForm.contains(e.target)) {
+  // Close modal when clicking outside the modal content or on the backdrop
+  if (addBillModal) {
+    addBillModal.addEventListener('click', (e) => {
+      // If clicking directly on the modal backdrop (not on the modal card)
+      if (e.target === addBillModal) {
         hidePopup();
       }
-    }
-  });
+    });
+  }
 
   // Handle form submission
   if (addBillForm) {
@@ -294,17 +360,21 @@ async function setupAddBillPopup() {
       e.preventDefault();
 
       const title = document.getElementById('bill-title').value.trim();
-      const total = document.getElementById('bill-total').value;
+      const totalInput = document.getElementById('bill-total');
+      const totalValue = totalInput.value;
       const deadline = document.getElementById('bill-deadline').value;
 
       // Get selected usernames from checkboxes
       const splitCheckboxes = billSplitCheckboxes.querySelectorAll('input[type="checkbox"]:checked');
       const split = Array.from(splitCheckboxes).map((cb) => cb.value);
 
-      if (!title || !total || split.length === 0) {
+      if (!title || !totalValue || split.length === 0) {
         alert('Please fill in all required fields and select at least one person to split the bill with.');
         return;
       }
+
+      // Round to 2 decimal places
+      const total = Math.round(parseFloat(totalValue) * 100) / 100;
 
       try {
         const response = await fetchWithAuth('/api/bills/', {
@@ -314,7 +384,7 @@ async function setupAddBillPopup() {
           },
           body: JSON.stringify({
             title,
-            total: parseFloat(total),
+            total: total,
             deadline: deadline || null,
             split,
             status: 'Pending',
@@ -332,6 +402,18 @@ async function setupAddBillPopup() {
       } catch (error) {
         console.error('Error adding bill:', error);
         alert('An error occurred while adding the bill. Please try again.');
+      }
+    });
+  }
+
+  // Format amount input to 2 decimal places on blur
+  const totalInput = document.getElementById('bill-total');
+  if (totalInput) {
+    totalInput.addEventListener('blur', (e) => {
+      const value = parseFloat(e.target.value);
+      if (!isNaN(value)) {
+        const rounded = Math.round(value * 100) / 100;
+        e.target.value = rounded.toFixed(2);
       }
     });
   }

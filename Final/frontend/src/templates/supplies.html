@@ -89,134 +89,19 @@
           </h2>
           <p class="text-gray-500">Track shared and personal items</p>
         </div>
-        <div class="popup">
-          <button
-            type="button"
-            id="add-item-button"
-            class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
-          >
-             <img
-                  src="/static/img/plus.png"
-                  alt="edit icon"
-                  class="w-4 h-4"
-                  style="filter: invert(100%) sepia(0%) saturate(1%) hue-rotate(307deg) brightness(103%) contrast(101%);"
-                />
-            <span>Add Item</span>
-          </button>
-          <div class="popuptext" id="addItemPopup">
-            <div class="popup-content">
-              <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-semibold text-gray-900">Add New Item</h3>
-                <button type="button" id="close-item-popup" class="text-gray-400 hover:text-gray-600">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                  </svg>
-                </button>
-              </div>
-
-              <form id="add-item-form" class="space-y-3">
-                <div>
-                  <label for="item-name" class="block text-xs font-medium text-gray-700 mb-1">
-                    Item Name
-                  </label>
-                  <input
-                    type="text"
-                    id="item-name"
-                    name="item-name"
-                    required
-                    class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-                    placeholder="Enter item name"
-                  />
-                </div>
-
-                <div>
-                  <label for="added-by" class="block text-xs font-medium text-gray-700 mb-1">
-                    Added By
-                  </label>
-                  <input
-                    type="text"
-                    id="added-by"
-                    name="added-by"
-                    readonly
-                    class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-black"
-                  />
-                </div>
-
-                <div>
-                  <label for="item-type" class="block text-xs font-medium text-gray-700 mb-1">
-                    Item Type
-                  </label>
-                  <select
-                    id="item-type"
-                    name="item-type"
-                    required
-                    class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-                  >
-                    <option value="shared">Shared Item</option>
-                    <option value="personal">Personal Item</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="category" class="block text-xs font-medium text-gray-700 mb-1">
-                    Category
-                  </label>
-                  <select
-                    id="category"
-                    name="category"
-                    required
-                    class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-                  >
-                    <option value="">Select a category...</option>
-                    <option value="Food">Food</option>
-                    <option value="Household">Household</option>
-                    <option value="Personal">Personal</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label for="purchase-date" class="block text-xs font-medium text-gray-700 mb-1">
-                    Purchase Date <span class="text-gray-400">(optional)</span>
-                  </label>
-                  <input
-                    type="date"
-                    id="purchase-date"
-                    name="purchase-date"
-                    class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-                  />
-                </div>
-
-                <div>
-                  <label for="expiration-date" class="block text-xs font-medium text-gray-700 mb-1">
-                    Expiration Date <span class="text-gray-400">(optional)</span>
-                  </label>
-                  <input
-                    type="date"
-                    id="expiration-date"
-                    name="expiration-date"
-                    class="w-full border border-gray-300 rounded-md py-1.5 px-2 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-                  />
-                </div>
-
-                <div class="flex justify-end space-x-2 pt-2">
-                  <button
-                    type="button"
-                    id="cancel-item-popup"
-                    class="px-3 py-1.5 text-xs border border-gray-300 rounded-md hover:bg-gray-100 transition"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    class="px-3 py-1.5 text-xs bg-black text-white rounded-md hover:bg-gray-800 transition"
-                  >
-                    Add Item
-                  </button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
+        <button
+          type="button"
+          id="add-item-button"
+          class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
+        >
+           <img
+                src="/static/img/plus.png"
+                alt="edit icon"
+                class="w-4 h-4"
+                style="filter: invert(100%) sepia(0%) saturate(1%) hue-rotate(307deg) brightness(103%) contrast(101%);"
+              />
+          <span>Add Item</span>
+        </button>
       </div>
 
       <!-- Tabs -->
@@ -248,6 +133,111 @@
         </div>
       </div>
     </main>
+
+    <!-- Add Item Modal -->
+    <div
+      id="add-item-modal"
+      class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl shadow-lg modal-card p-6">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">Add New Item</h3>
+            <p class="text-xs text-gray-500 mt-1">Add a new item to your household inventory</p>
+          </div>
+          <button id="close-item-popup" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+        </div>
+
+        <form id="add-item-form" class="space-y-4 mt-2">
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="item-name">Item Name <span class="text-red-500">*</span></label>
+            <input
+              id="item-name"
+              name="item-name"
+              type="text"
+              placeholder="Enter item name"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="added-by">Added By</label>
+            <input
+              id="added-by"
+              name="added-by"
+              type="text"
+              readonly
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="item-type">Item Type <span class="text-red-500">*</span></label>
+            <select
+              id="item-type"
+              name="item-type"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            >
+              <option value="shared">Shared Item</option>
+              <option value="personal">Personal Item</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="category">Category <span class="text-red-500">*</span></label>
+            <select
+              id="category"
+              name="category"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            >
+              <option value="">Select a category...</option>
+              <option value="Food">Food</option>
+              <option value="Household">Household</option>
+              <option value="Personal">Personal</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="purchase-date">Purchase Date <span class="text-gray-400">(optional)</span></label>
+            <input
+              id="purchase-date"
+              name="purchase-date"
+              type="date"
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="expiration-date">Expiration Date <span class="text-gray-400">(optional)</span></label>
+            <input
+              id="expiration-date"
+              name="expiration-date"
+              type="date"
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div class="flex items-center justify-end space-x-3 pt-2">
+            <button
+              type="button"
+              id="cancel-item-popup"
+              class="px-4 py-2 text-sm border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 text-sm bg-black text-white rounded-md hover:bg-gray-800"
+            >
+              Add Item
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- Edit Item Popup -->
     <div class="popup">

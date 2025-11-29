@@ -190,8 +190,6 @@ document.addEventListener('DOMContentLoaded', () => {
               });
 
               if (householdResponse && householdResponse.ok) {
-                const householdData = await householdResponse.json();
-                console.log('Household created:', householdData);
                 // Redirect to dashboard
                 window.location.href = '/dashboard';
               } else {
@@ -216,8 +214,6 @@ document.addEventListener('DOMContentLoaded', () => {
               });
 
               if (joinResponse && joinResponse.ok) {
-                const joinData = await joinResponse.json();
-                console.log('Joined household:', joinData);
                 // Redirect to dashboard
                 window.location.href = '/dashboard';
               } else {

@@ -76,7 +76,7 @@ async function loadTasksData() {
         } else {
           tasks.forEach((task) => {
             const taskDiv = document.createElement('div');
-            taskDiv.className = 'border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50';
+            taskDiv.className = 'task-item-container border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50';
             
             // Map status to display format
             let statusClass = 'bg-gray-200 text-gray-700';
@@ -134,7 +134,7 @@ async function loadTasksData() {
                 ${task.description ? `<p class="text-sm text-gray-600">${task.description}</p>` : ''}
                 <p class="text-xs text-gray-500 mt-1">${metadata}</p>
               </div>
-              <div class="flex space-x-2">
+              <div class="task-buttons-container flex space-x-2">
                 <button
                   class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100 update-status-btn"
                   data-task-id="${task.id}"
@@ -382,7 +382,6 @@ async function setupEditTaskPopup() {
           // Success - reload tasks and close popup
           hidePopup();
           await loadTasksData();
-          console.log(`Task "${taskTitle}" has been updated successfully!`);
         } else {
           const errorData = await response.json();
           alert(`Error updating task: ${errorData.error || 'Unknown error'}`);
@@ -489,7 +488,6 @@ function setupUpdateStatusPopup() {
           // Success - reload tasks and close popup
           hidePopup();
           await loadTasksData();
-          console.log(`Task status updated to "${newStatus}" successfully!`);
         } else {
           const errorData = await response.json();
           alert(`Error updating task status: ${errorData.error || 'Unknown error'}`);
@@ -543,7 +541,7 @@ async function setupAddTaskPopup() {
       console.error('Error loading household members:', error);
     }
     
-    // Set minimum date to today (optional field, but if filled, should be today or later)
+    // Set minimum date to today
     const today = new Date().toISOString().split('T')[0];
     const dueDateInput = document.getElementById('task-due-date');
     if (dueDateInput) {
@@ -649,12 +647,8 @@ async function setupAddTaskPopup() {
 
         if (response && response.ok) {
           // Success - reload tasks and close popup
-          const responseData = await response.json();
-          console.log('Task created successfully:', responseData);
           hidePopup();
           await loadTasksData();
-          // Optional: Show success message
-          console.log(`Task "${taskTitle}" has been added successfully!`);
         } else {
           const errorData = await response.json();
           alert(`Error creating task: ${errorData.error || 'Unknown error'}`);

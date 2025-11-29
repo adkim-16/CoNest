@@ -60,7 +60,7 @@ async function loadBillsData() {
           } else {
             filteredBills.forEach((bill) => {
             const billDiv = document.createElement('div');
-            billDiv.className = 'border rounded-lg p-4 flex justify-between items-center hover:bg-gray-50';
+            billDiv.className = 'bill-item-container border rounded-lg p-4 flex justify-between items-center hover:bg-gray-50';
             
             // Determine status styling
             let statusClass = 'bg-gray-200 text-gray-700';
@@ -110,13 +110,18 @@ async function loadBillsData() {
             
             // Add "Mark Paid" button if this user's share is not yet paid
             if (!youArePaid) {
+              const billButtonsContainer = document.createElement('div');
+              billButtonsContainer.className = 'bill-buttons-container';
+              
               const markPaidBtn = document.createElement('button');
               markPaidBtn.className = 'text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100';
               markPaidBtn.textContent = 'Mark Paid';
               markPaidBtn.addEventListener('click', async () => {
                 await markBillAsPaid(bill);
               });
-              billDiv.appendChild(markPaidBtn);
+              
+              billButtonsContainer.appendChild(markPaidBtn);
+              billDiv.appendChild(billButtonsContainer);
             }
             
             currentBillsDiv.appendChild(billDiv);

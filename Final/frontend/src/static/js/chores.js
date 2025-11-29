@@ -368,13 +368,8 @@ async function setupAddChorePopup() {
 
         if (response && response.ok) {
           // Success - reload chores and close popup
-          const responseData = await response.json();
-          console.log('Chore created successfully:', responseData);
           hidePopup();
           await loadChoresData();
-          // Optional: Show success message
-          // You can replace this with a toast notification if you have one
-          console.log(`Chore "${choreName}" has been added successfully!`);
         } else {
           const errorData = await response.json();
           alert(`Error creating chore: ${errorData.error || 'Unknown error'}`);

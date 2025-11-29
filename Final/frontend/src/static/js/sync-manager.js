@@ -8,7 +8,6 @@
   // Sync all pending operations from offline queue (Phase 3: Enhanced with progress)
   window.syncOfflineQueue = async function() {
     if (!navigator.onLine) {
-      console.log('[Sync] Offline - skipping sync');
       showSyncNotification('Cannot sync while offline. Please check your connection.', 'error');
       return { success: 0, failed: 0 };
     }
@@ -22,15 +21,12 @@
       const queue = await window.getOfflineQueue();
       
       if (queue.length === 0) {
-        console.log('[Sync] No items in queue');
         updateQueueIndicator(0);
         if (window.updateOfflineBannerQueue) {
           await window.updateOfflineBannerQueue();
         }
         return { success: 0, failed: 0 };
       }
-
-      console.log(`[Sync] Syncing ${queue.length} queued operation(s)...`);
       
       // Show sync started notification
       showSyncProgress(queue.length, 0);
@@ -62,7 +58,6 @@
           if (success) {
             await window.removeFromOfflineQueue(item.id);
             results.success++;
-            console.log(`[Sync] Successfully synced item ${item.id}`);
           } else {
             // Increment retry count
             await window.updateQueueItemRetry(item.id, (item.retries || 0) + 1);
@@ -91,8 +86,6 @@
       if (window.updateOfflineBannerQueue) {
         await window.updateOfflineBannerQueue();
       }
-
-      console.log(`[Sync] Sync complete: ${results.success} succeeded, ${results.failed} failed`);
 
       // Hide progress and show final notification
       hideSyncProgress();
@@ -301,17 +294,98 @@
     }
   }
 
+  // Register Periodic Background Sync (Phase 4: Periodic Background Sync)
+  window.registerPeriodicSync = async function() {
+    if (!('serviceWorker' in navigator) || !('periodicSync' in ServiceWorkerRegistration.prototype)) {
+      return false;
+    }
+
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      
+      if (!registration.periodicSync) {
+        return false;
+      }
+
+      // Register periodic sync with minimum interval of 1 hour
+      // The browser may extend this based on user engagement and network conditions
+      await registration.periodicSync.register('sync-offline-queue', {
+        minInterval: 60 * 60 * 1000, // 1 hour minimum
+      });
+
+      return true;
+    } catch (error) {
+      console.error('[PeriodicSync] Registration failed:', error);
+      return false;
+    }
+  };
+
+  // Check if periodic sync is registered
+  window.checkPeriodicSync = async function() {
+    if (!('serviceWorker' in navigator) || !('periodicSync' in ServiceWorkerRegistration.prototype)) {
+      return false;
+    }
+
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      if (!registration.periodicSync) {
+        return false;
+      }
+
+      const tags = await registration.periodicSync.getTags();
+      return tags.includes('sync-offline-queue');
+    } catch (error) {
+      console.error('[PeriodicSync] Check failed:', error);
+      return false;
+    }
+  };
+
+  // Unregister periodic sync
+  window.unregisterPeriodicSync = async function() {
+    if (!('serviceWorker' in navigator) || !('periodicSync' in ServiceWorkerRegistration.prototype)) {
+      return false;
+    }
+
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      if (!registration.periodicSync) {
+        return false;
+      }
+
+      await registration.periodicSync.unregister('sync-offline-queue');
+      return true;
+    } catch (error) {
+      console.error('[PeriodicSync] Unregistration failed:', error);
+      return false;
+    }
+  };
+
+  // Listen for periodic sync messages from service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'PERIODIC_SYNC') {
+        if (navigator.onLine) {
+          window.syncOfflineQueue();
+        }
+      }
+    });
+  }
+
   // Initialize queue indicator on load
   window.addEventListener('load', async () => {
     if (window.getQueueCount) {
       const count = await window.getQueueCount();
       updateQueueIndicator(count);
     }
+    
+    // Register Periodic Background Sync (if supported)
+    if ('serviceWorker' in navigator && 'periodicSync' in ServiceWorkerRegistration.prototype) {
+      window.registerPeriodicSync();
+    }
   });
 
   // Listen for online event and sync
   window.addEventListener('online', async () => {
-    console.log('[Sync] Connection restored, syncing offline queue...');
     // Small delay to ensure connection is stable
     setTimeout(async () => {
       try {
@@ -328,7 +402,6 @@
       try {
         const count = await window.getQueueCount();
         if (count > 0) {
-          console.log('[Sync] Periodic sync check - found queued items');
           await window.syncOfflineQueue();
         }
       } catch (error) {

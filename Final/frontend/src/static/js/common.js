@@ -217,7 +217,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       e.preventDefault();
 
       try {
-        // Call logout endpoint (optional with JWT)
         await fetchWithAuth('/api/auth/logout', {
           method: 'POST',
         });

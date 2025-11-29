@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline - CoNest</title>
+    <link rel="stylesheet" href="./static/css/styles.css" />
+  </head>
+  <body class="bg-gray-50 flex min-h-screen items-center justify-center font-sans">
+    <div class="max-w-md w-full bg-white rounded-xl shadow-lg p-8 text-center">
+      <div class="mb-6">
+        <div class="w-20 h-20 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+          <svg
+            class="w-10 h-10 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M18.364 5.636a9 9 0 010 12.728m0 0l-2.829-2.829m2.829 2.829L21 21M15.536 8.464a5 5 0 010 7.072m0 0l-2.829-2.829m-4.243 2.829a4.978 4.978 0 01-1.414-2.83m-1.414 5.658a9 9 0 01-2.167-9.238m7.824 2.167a1 1 0 111.414 1.414m-1.414-1.414L3 3m8.293 8.293l1.414 1.414"
+            />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-semibold text-gray-900 mb-2">You're Offline</h1>
+        <p class="text-gray-600 mb-6">
+          It looks like you've lost your internet connection. Some features may not be available while offline.
+        </p>
+      </div>
+
+      <div class="space-y-4">
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 text-left">
+          <h2 class="font-semibold text-blue-900 mb-2">What you can do offline:</h2>
+          <ul class="text-sm text-blue-800 space-y-1">
+            <li>• View cached pages</li>
+            <li>• Browse previously loaded content</li>
+            <li>• Navigate between pages</li>
+          </ul>
+        </div>
+
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 text-left">
+          <h2 class="font-semibold text-yellow-900 mb-2">What requires internet:</h2>
+          <ul class="text-sm text-yellow-800 space-y-1">
+            <li>• Creating or updating bills, chores, tasks</li>
+            <li>• Viewing real-time data</li>
+            <li>• Signing in or registering</li>
+          </ul>
+        </div>
+
+        <button
+          id="retry-button"
+          class="w-full bg-black text-white py-3 rounded-md hover:bg-gray-800 transition font-medium"
+        >
+          Try Again
+        </button>
+
+        <button
+          id="go-home-button"
+          class="w-full border border-gray-300 text-gray-700 py-3 rounded-md hover:bg-gray-50 transition"
+        >
+          Go to Dashboard
+        </button>
+      </div>
+
+      <p class="text-xs text-gray-500 mt-6">
+        We'll automatically reconnect when your internet is back.
+      </p>
+    </div>
+
+    <script>
+      // Check online status
+      function updateOnlineStatus() {
+        if (navigator.onLine) {
+          window.location.href = '/dashboard';
+        }
+      }
+
+      // Retry button
+      document.getElementById('retry-button').addEventListener('click', () => {
+        updateOnlineStatus();
+        if (!navigator.onLine) {
+          alert('Still offline. Please check your internet connection.');
+        }
+      });
+
+      // Go home button
+      document.getElementById('go-home-button').addEventListener('click', () => {
+        window.location.href = '/dashboard';
+      });
+
+      // Listen for online event
+      window.addEventListener('online', () => {
+        updateOnlineStatus();
+      });
+
+      // Periodically check connection
+      setInterval(updateOnlineStatus, 3000);
+    </script>
+  </body>
+</html>
+

@@ -46,5 +46,9 @@ app.get('/register', (req, res) => {
   res.sendFile(path.join(templatesFolder, 'register.html'));
 });
 
+app.get('/offline.html', (req, res) => {
+  res.sendFile(path.join(templatesFolder, 'offline.html'));
+});
+
 // As our server to listen for incoming connections
 app.listen(PORT, () => console.log(`Server listening on port: ${PORT}`));

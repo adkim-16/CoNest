@@ -38,8 +38,89 @@ if (typeof window.conestAuthLoaded === 'undefined') {
     return !!window.getAuthToken();
   };
 
-  // Make authenticated API request
+  // Make authenticated API request with caching support
   window.fetchWithAuth = async function(url, options = {}) {
+    const method = (options.method || 'GET').toUpperCase();
+    const isOffline = !navigator.onLine;
+
+    // For GET requests when offline, try cache first
+    if (method === 'GET' && isOffline && window.getCachedResponse) {
+      try {
+        const cachedData = await window.getCachedResponse(url);
+        if (cachedData) {
+          console.log(`[fetchWithAuth] Serving cached data for: ${url}`);
+          // Return a Response-like object with cached data
+          return {
+            ok: true,
+            status: 200,
+            statusText: 'OK (cached)',
+            json: async () => cachedData,
+            text: async () => JSON.stringify(cachedData),
+            headers: new Headers(),
+            cached: true, // Flag to indicate this is cached data
+          };
+        }
+      } catch (error) {
+        console.warn('[fetchWithAuth] Error reading from cache:', error);
+      }
+    }
+
+    // For POST/PUT/DELETE when offline, queue the operation (Phase 2)
+    if ((method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE') && isOffline) {
+      if (window.addToOfflineQueue) {
+        try {
+          const requestData = options.body ? JSON.parse(options.body) : null;
+          const queueId = await window.addToOfflineQueue(
+            method,
+            url,
+            requestData,
+            options.headers || {}
+          );
+          
+          console.log(`[fetchWithAuth] Queued ${method} request to ${url} (queue ID: ${queueId})`);
+          
+          // Update queue indicator and offline banner
+          if (window.getQueueCount && typeof window.updateQueueIndicator === 'function') {
+            const count = await window.getQueueCount();
+            await window.updateQueueIndicator(count);
+          }
+          // Also update offline banner if offline
+          if (!navigator.onLine && window.updateOfflineBannerQueue) {
+            await window.updateOfflineBannerQueue();
+          }
+          
+          // Return a success response indicating the operation was queued
+          return {
+            ok: true,
+            status: 202, // Accepted
+            statusText: 'Request queued for offline sync',
+            json: async () => ({ 
+              message: 'Request queued for offline sync',
+              queueId: queueId,
+              offline: true 
+            }),
+            text: async () => JSON.stringify({ 
+              message: 'Request queued for offline sync',
+              queueId: queueId,
+              offline: true 
+            }),
+            headers: new Headers(),
+            queued: true, // Flag to indicate this was queued
+          };
+        } catch (error) {
+          console.error('[fetchWithAuth] Error queueing request:', error);
+          throw new Error('Failed to queue request. Please try again when online.');
+        }
+      } else {
+        throw new Error('You are currently offline. Please check your internet connection.');
+      }
+    }
+
+    // If offline and no cache/queue available, throw error
+    if (isOffline) {
+      throw new Error('You are currently offline and no cached data is available. Please check your internet connection.');
+    }
+
     const token = window.getAuthToken();
     
     const headers = {
@@ -51,19 +132,60 @@ if (typeof window.conestAuthLoaded === 'undefined') {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const response = await fetch(url, {
-      ...options,
-      headers,
-    });
+    try {
+      const response = await fetch(url, {
+        ...options,
+        headers,
+      });
 
-    // If unauthorized, redirect to login
-    if (response.status === 401) {
-      window.removeAuthToken();
-      window.location.href = '/';
-      return;
+      // If unauthorized, redirect to login
+      if (response.status === 401) {
+        window.removeAuthToken();
+        window.location.href = '/';
+        return;
+      }
+
+      // Cache successful GET responses
+      if (method === 'GET' && response.ok && window.cacheResponse) {
+        try {
+          const data = await response.clone().json();
+          await window.cacheResponse(url, data);
+          console.log(`[fetchWithAuth] Cached response for: ${url}`);
+        } catch (error) {
+          // Response might not be JSON or cache might fail - that's okay
+          console.warn('[fetchWithAuth] Could not cache response:', error);
+        }
+      }
+
+      return response;
+    } catch (error) {
+      // Handle network errors - try cache one more time for GET requests
+      if (method === 'GET' && window.getCachedResponse) {
+        try {
+          const cachedData = await window.getCachedResponse(url);
+          if (cachedData) {
+            console.log(`[fetchWithAuth] Network failed, serving cached data for: ${url}`);
+            return {
+              ok: true,
+              status: 200,
+              statusText: 'OK (cached)',
+              json: async () => cachedData,
+              text: async () => JSON.stringify(cachedData),
+              headers: new Headers(),
+              cached: true,
+            };
+          }
+        } catch (cacheError) {
+          console.warn('[fetchWithAuth] Cache read failed:', cacheError);
+        }
+      }
+
+      // If still no cache, throw error
+      if (error.message.includes('Failed to fetch') || !navigator.onLine) {
+        throw new Error('Network error: You appear to be offline. Please check your internet connection.');
+      }
+      throw error;
     }
-
-    return response;
   };
 
   // Redirect to dashboard if already logged in
@@ -79,4 +201,5 @@ if (typeof window.conestAuthLoaded === 'undefined') {
       window.location.href = '/';
     }
   };
+
 }

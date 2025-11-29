@@ -111,7 +111,7 @@ async function loadAgreementsData() {
       } else {
         agreements.forEach((agreement, index) => {
           const sectionDiv = document.createElement('div');
-          sectionDiv.className = 'bg-white border rounded-xl p-5 shadow-sm';
+          sectionDiv.className = 'agreement-section-container bg-white border rounded-xl p-5 shadow-sm';
           
           // Format last modified date
           let lastModifiedText = 'N/A';
@@ -127,35 +127,37 @@ async function loadAgreementsData() {
           }
           
           sectionDiv.innerHTML = `
-            <div class="flex justify-between items-center mb-2">
+            <div class="agreement-section-header flex justify-between items-center mb-2">
               <h4 class="font-semibold text-gray-800">${index + 1}. ${agreement.title || 'Untitled Section'}</h4>
-              <p class="text-xs text-gray-500">
+              <p class="agreement-section-meta text-xs text-gray-500">
                 Last modified by: <span class="font-medium">${agreement.lastModifiedBy}</span> at ${lastModifiedText}
               </p>
             </div>
             <p class="text-sm text-gray-700">${agreement.description || 'No description provided.'}</p>
-            <button
-              class="mt-3 flex items-center text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100 edit-section-btn"
-              data-agreement-id="${agreement.id}"
-              data-agreement-title="${(agreement.title || '').replace(/"/g, '&quot;')}"
-              data-agreement-description="${(agreement.description || '').replace(/"/g, '&quot;').replace(/\n/g, '\\n')}"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="w-4 h-4 mr-1 text-gray-500"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
+            <div class="agreement-buttons-container mt-3">
+              <button
+                class="flex items-center text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100 edit-section-btn"
+                data-agreement-id="${agreement.id}"
+                data-agreement-title="${(agreement.title || '').replace(/"/g, '&quot;')}"
+                data-agreement-description="${(agreement.description || '').replace(/"/g, '&quot;').replace(/\n/g, '\\n')}"
               >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M11 5h2M12 3v2m0 4v10m0 0h-2m2 0h2"
-                />
-              </svg>
-              Edit Section
-            </button>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="w-4 h-4 mr-1 text-gray-500"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M11 5h2M12 3v2m0 4v10m0 0h-2m2 0h2"
+                  />
+                </svg>
+                Edit Section
+              </button>
+            </div>
           `;
           
           agreementsSectionsDiv.appendChild(sectionDiv);

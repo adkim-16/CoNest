@@ -99,30 +99,32 @@
 
     <!-- Main Content -->
     <main class="px-10 py-8">
-      <div class="flex items-center justify-between mb-8">
+      <div class="bills-header-container flex items-center justify-between mb-8">
         <div>
           <h2 class="text-2xl font-semibold text-gray-900">Bills & Expenses</h2>
           <p class="text-gray-500">
             Track and split household expenses
           </p>
         </div>
-        <button
-          id="add-bill-button"
-          type="button"
-          class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
-        >
-          <img
-                src="/static/img/plus.png"
-                alt="bills icon"
-                class="w-4 h-4"
-                style="filter: invert(90%) sepia(14%) saturate(194%) hue-rotate(258deg) brightness(108%) contrast(97%)"
-              />
-          <span>Add Bill</span>
-        </button>
+        <div class="bills-buttons-container">
+          <button
+            id="add-bill-button"
+            type="button"
+            class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
+          >
+            <img
+                  src="/static/img/plus.png"
+                  alt="Add Bill"
+                  class="w-4 h-4"
+                  style="filter: invert(90%) sepia(14%) saturate(194%) hue-rotate(258deg) brightness(108%) contrast(97%)"
+                />
+            <span class="bill-button-text">Add Bill</span>
+          </button>
+        </div>
       </div>
 
       <!-- Summary Cards -->
-      <div class="grid grid-cols-3 gap-6 mb-8">
+      <div class="bills-summary-grid grid grid-cols-3 gap-6 mb-8">
         <div class="bg-white border rounded-xl p-5 shadow-sm">
           <div class="flex justify-between items-center">
             <h3 class="text-sm text-gray-500 font-medium">Total Monthly Bills</h3>

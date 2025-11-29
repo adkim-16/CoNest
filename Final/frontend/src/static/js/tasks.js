@@ -76,7 +76,7 @@ async function loadTasksData() {
         } else {
           tasks.forEach((task) => {
             const taskDiv = document.createElement('div');
-            taskDiv.className = 'border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50';
+            taskDiv.className = 'task-item-container border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50';
             
             // Map status to display format
             let statusClass = 'bg-gray-200 text-gray-700';
@@ -134,7 +134,7 @@ async function loadTasksData() {
                 ${task.description ? `<p class="text-sm text-gray-600">${task.description}</p>` : ''}
                 <p class="text-xs text-gray-500 mt-1">${metadata}</p>
               </div>
-              <div class="flex space-x-2">
+              <div class="task-buttons-container flex space-x-2">
                 <button
                   class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100 update-status-btn"
                   data-task-id="${task.id}"

@@ -99,7 +99,7 @@
 
     <!-- Main Content -->
     <main class="px-10 py-8">
-      <div class="flex items-center justify-between mb-8">
+      <div class="chores-header-container flex items-center justify-between mb-8">
         <div>
           <h2 class="text-2xl font-semibold text-gray-900">
             Chore Management
@@ -108,7 +108,7 @@
             Manage and assign household chores
           </p>
         </div>
-        <div class="flex space-x-3">
+        <div class="chores-buttons-container flex space-x-3">
           <div class="popup">
             <button
               type="button"
@@ -120,7 +120,7 @@
                   alt="reassign icon"
                   class="w-4 h-4"
                 />
-              <span>Reassign Chores</span>
+              <span class="chore-button-text">Reassign Chores</span>
             </button>
             <div class="popuptext" id="reassignChoresPopup">
               <div class="popup-content">
@@ -167,13 +167,13 @@
                 class="w-5 h-5"
                 style="filter: invert(90%) sepia(14%) saturate(194%) hue-rotate(258deg) brightness(108%) contrast(97%)"
               />
-            <span>Add Chore</span>
+            <span class="chore-button-text">Add Chore</span>
           </button>
         </div>
       </div>
 
       <!-- Two-column Layout -->
-      <div class="grid grid-cols-2 gap-6 mb-8">
+      <div class="chores-two-column grid grid-cols-2 gap-6 mb-8">
         <!-- Left: Current Week Assignments -->
         <div class="bg-white border rounded-xl p-5 shadow-sm">
           <h3 class="text-base font-semibold text-gray-800 mb-4">
@@ -203,7 +203,7 @@
           Chore Assignment Rules
         </h3>
 
-        <div class="grid grid-cols-3 gap-4 text-sm">
+        <div class="chores-rules-grid grid grid-cols-3 gap-4 text-sm">
           <div>
             <p class="text-gray-500 mb-1">Assignment frequency:</p>
             <p id="assignment-frequency" class="font-medium text-gray-800">

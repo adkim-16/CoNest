@@ -949,6 +949,215 @@ video {
   nav .nav-text {
     display: none;
   }
+  
+  /* Dashboard: Stack sections vertically on small screens */
+  .dashboard-stats-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .dashboard-two-column {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* Chores: Stack buttons below title on small screens */
+  .chores-header-container {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  
+  .chores-buttons-container {
+    margin-top: 1rem;
+    width: 100%;
+  }
+  
+  /* Chores: Stack sections vertically on small screens */
+  .chores-two-column {
+    grid-template-columns: 1fr !important;
+  }
+  
+  .chores-rules-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* Chores: Hide button text on small screens */
+  .chore-button-text {
+    display: none;
+  }
+  
+  /* Bills: Stack buttons below title on small screens */
+  .bills-header-container {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  
+  .bills-buttons-container {
+    margin-top: 1rem;
+    width: 100%;
+  }
+  
+  /* Bills: Stack summary cards vertically on small screens */
+  .bills-summary-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* Bills: Hide button text on small screens */
+  .bill-button-text {
+    display: none;
+  }
+  
+  /* Bills: Move buttons to bottom on small screens */
+  .bill-item-container {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  
+  .bill-buttons-container {
+    margin-top: 1rem;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
+  
+  /* Supplies: Stack buttons below title on small screens */
+  .supplies-header-container {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  
+  .supplies-buttons-container {
+    margin-top: 1rem;
+    width: 100%;
+  }
+  
+  /* Supplies: Hide button text on small screens */
+  .supply-button-text {
+    display: none;
+  }
+  
+  /* Tasks: Stack buttons below title on small screens */
+  .tasks-header-container {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  
+  .tasks-buttons-container {
+    margin-top: 1rem;
+    width: 100%;
+  }
+  
+  /* Tasks: Stack summary cards vertically on small screens */
+  .tasks-summary-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* Tasks: Hide button text on small screens */
+  .task-button-text {
+    display: none;
+  }
+  
+  /* Tasks: Move buttons to bottom on small screens */
+  .task-item-container {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+  
+  .task-buttons-container {
+    margin-top: 1rem;
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  /* Agreements: Stack buttons below title on small screens */
+  .agreements-header-container {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  
+  .agreements-buttons-container {
+    margin-top: 1rem;
+    width: 100%;
+  }
+  
+  /* Agreements: Stack overview grid vertically on small screens */
+  .agreements-overview-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* Agreements: Move buttons to bottom on small screens */
+  .agreement-section-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  
+  .agreement-section-meta {
+    margin-top: 0.5rem;
+  }
+  
+  .agreement-buttons-container {
+    margin-top: 1rem;
+    width: 100%;
+    display: flex;
+    justify-content: flex-end;
+  }
+  
+  /* Agreements: Hide button text on small screens */
+  .agreement-button-text {
+    display: none;
+  }
+  
+  /* Roommates: Stack profile header vertically on small screens */
+  .roommates-profile-header {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+  }
+  
+  .roommates-profile-buttons-container {
+    margin-top: 1rem;
+    width: 100%;
+  }
+  
+  /* Roommates: Stack household grid vertically on small screens */
+  .roommates-household-grid {
+    grid-template-columns: 1fr !important;
+  }
+  
+  /* Roommates: Keep buttons on the side on small screens */
+  .roommate-item-container {
+    flex-direction: row !important;
+    align-items: center !important;
+    flex-wrap: wrap;
+  }
+  
+  .roommate-item-right {
+    margin-top: 0;
+    width: auto;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+  }
+  
+  .roommate-buttons-container {
+    margin-top: 0;
+    width: auto;
+    justify-content: flex-start;
+    flex-direction: row !important;
+  }
+  
+  /* Roommates: Make action buttons smaller on small screens */
+  .roommate-buttons-container button {
+    padding: 0.125rem 0.375rem !important;
+    font-size: 0.625rem !important;
+  }
+  
+  /* Roommates: Hide button text on small screens */
+  .roommate-button-text {
+    display: none;
+  }
+  
+  /* Roommates: Hide joined date on small screens */
+  .roommate-joined-date {
+    display: none;
+  }
 }
 
 @media (min-width: 601px) {

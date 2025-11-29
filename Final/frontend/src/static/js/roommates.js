@@ -122,7 +122,7 @@ async function loadRoommatesData() {
       } else {
         members.forEach((member) => {
           const memberRow = document.createElement('div');
-          memberRow.className = 'flex items-center justify-between py-4';
+          memberRow.className = 'roommate-item-container flex items-center justify-between py-4';
           
           const memberName = member.firstName 
             ? `${member.firstName} ${member.lastName || ''}`.trim()
@@ -161,10 +161,10 @@ async function loadRoommatesData() {
                 <p class="text-xs text-gray-500">${member.email || 'No email'}</p>
               </div>
             </div>
-            <div class="flex items-center space-x-4">
-              <p class="text-xs text-gray-500">Joined: ${dateJoined}</p>
+            <div class="roommate-item-right flex items-center space-x-4">
+              <p class="roommate-joined-date text-xs text-gray-500">Joined: ${dateJoined}</p>
               ${currentUserRole === 'admin' && !isCurrentUser && !isCreator ? `
-                <div class="flex items-center space-x-2">
+                <div class="roommate-buttons-container flex items-center space-x-2">
                   ${!isAdmin ? `
                     <button
                       class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100 promote-admin-btn"

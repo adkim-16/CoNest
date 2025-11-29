@@ -46,10 +46,10 @@ if (typeof window.conestAuthLoaded === 'undefined') {
     // For GET requests when offline, try cache first
     if (method === 'GET' && isOffline && window.getCachedResponse) {
       try {
-        console.log(`[fetchWithAuth] 🔍 Offline GET request - checking cache for: ${url}`);
+        console.log(`[fetchWithAuth] Offline GET request - checking cache for: ${url}`);
         const cachedData = await window.getCachedResponse(url);
         if (cachedData) {
-          console.log(`[fetchWithAuth] ✅ Serving cached data for: ${url}`);
+          console.log(`[fetchWithAuth] Serving cached data for: ${url}`);
           // Return a Response-like object with cached data
           return {
             ok: true,
@@ -61,7 +61,7 @@ if (typeof window.conestAuthLoaded === 'undefined') {
             cached: true, // Flag to indicate this is cached data
           };
         } else {
-          console.log(`[fetchWithAuth] ❌ No cached data available for: ${url}`);
+          console.log(`[fetchWithAuth] No cached data available for: ${url}`);
         }
       } catch (error) {
         console.warn('[fetchWithAuth] Error reading from cache:', error);
@@ -72,7 +72,7 @@ if (typeof window.conestAuthLoaded === 'undefined') {
     if ((method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE') && isOffline) {
       if (window.addToOfflineQueue) {
         try {
-          console.log(`[fetchWithAuth] 📝 Offline ${method} request - queueing: ${url}`);
+          console.log(`[fetchWithAuth] Offline ${method} request - queueing: ${url}`);
           const requestData = options.body ? JSON.parse(options.body) : null;
           const queueId = await window.addToOfflineQueue(
             method,
@@ -81,12 +81,12 @@ if (typeof window.conestAuthLoaded === 'undefined') {
             options.headers || {}
           );
           
-          console.log(`[fetchWithAuth] ✅ Request queued successfully (ID: ${queueId})`);
+          console.log(`[fetchWithAuth] Request queued successfully (ID: ${queueId})`);
           
           // Update queue indicator and offline banner
           if (window.getQueueCount && typeof window.updateQueueIndicator === 'function') {
             const count = await window.getQueueCount();
-            console.log(`[fetchWithAuth] 📊 Queue count updated: ${count}`);
+            console.log(`[fetchWithAuth] Queue count updated: ${count}`);
             await window.updateQueueIndicator(count);
           }
           // Also update offline banner if offline
@@ -113,7 +113,7 @@ if (typeof window.conestAuthLoaded === 'undefined') {
             queued: true, // Flag to indicate this was queued
           };
         } catch (error) {
-          console.error('[fetchWithAuth] ❌ Error queueing request:', error);
+          console.error('[fetchWithAuth] Error queueing request:', error);
           throw new Error('Failed to queue request. Please try again when online.');
         }
       } else {
@@ -167,10 +167,10 @@ if (typeof window.conestAuthLoaded === 'undefined') {
       // Handle network errors - try cache one more time for GET requests
       if (method === 'GET' && window.getCachedResponse) {
         try {
-          console.log(`[fetchWithAuth] ⚠️ Network failed, trying cache fallback for: ${url}`);
+          console.log(`[fetchWithAuth] Network failed, trying cache fallback for: ${url}`);
           const cachedData = await window.getCachedResponse(url);
           if (cachedData) {
-            console.log(`[fetchWithAuth] ✅ Serving cached data after network failure for: ${url}`);
+            console.log(`[fetchWithAuth] Serving cached data after network failure for: ${url}`);
             return {
               ok: true,
               status: 200,

@@ -53,35 +53,35 @@ const STATIC_ASSETS = [
 
 // Install event - cache static assets
 self.addEventListener('install', (event) => {
-  console.log('[Service Worker] 🔧 Installing service worker...');
+  console.log('[Service Worker] Installing service worker...');
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log(`[Service Worker] 📦 Caching ${STATIC_ASSETS.length} static assets`);
+      console.log(`[Service Worker] Caching ${STATIC_ASSETS.length} static assets`);
       return cache.addAll(STATIC_ASSETS).then(() => {
-        console.log('[Service Worker] ✅ All static assets cached successfully');
+      console.log('[Service Worker] All static assets cached successfully');
         // Verify icons were cached
         return Promise.all([
           cache.match('/static/img/icon-192.png'),
           cache.match('/static/img/icon-512.png')
         ]).then(([icon192, icon512]) => {
           if (icon192) {
-            console.log('[Service Worker] ✅ icon-192.png cached');
+            console.log('[Service Worker] icon-192.png cached');
           } else {
-            console.warn('[Service Worker] ⚠️ icon-192.png NOT cached');
+            console.warn('[Service Worker] icon-192.png NOT cached');
           }
           if (icon512) {
-            console.log('[Service Worker] ✅ icon-512.png cached');
+            console.log('[Service Worker] icon-512.png cached');
           } else {
-            console.warn('[Service Worker] ⚠️ icon-512.png NOT cached');
+            console.warn('[Service Worker] icon-512.png NOT cached');
           }
         });
       }).catch((err) => {
-        console.error('[Service Worker] ❌ Error caching assets:', err);
+        console.error('[Service Worker] Error caching assets:', err);
         // Continue even if some assets fail
         return Promise.resolve();
       });
     }).then(() => {
-      console.log('[Service Worker] ✅ Service worker installed successfully');
+      console.log('[Service Worker] Service worker installed successfully');
     })
   );
   // Force the waiting service worker to become the active service worker
@@ -90,12 +90,12 @@ self.addEventListener('install', (event) => {
 
 // Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
-  console.log('[Service Worker] 🚀 Activating service worker...');
+  console.log('[Service Worker] Activating service worker...');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       const oldCaches = cacheNames.filter(name => name !== CACHE_NAME);
       if (oldCaches.length > 0) {
-        console.log(`[Service Worker] 🗑️ Cleaning up ${oldCaches.length} old cache(s)`);
+        console.log(`[Service Worker] Cleaning up ${oldCaches.length} old cache(s)`);
       }
       return Promise.all(
         cacheNames.map((cacheName) => {
@@ -105,13 +105,13 @@ self.addEventListener('activate', (event) => {
         })
       );
     }).then(() => {
-      console.log('[Service Worker] ✅ Service worker activated');
+      console.log('[Service Worker] Service worker activated');
       // Verify we can control clients
       return self.clients.claim().then(() => {
-        console.log('[Service Worker] ✅ Service worker is now controlling clients');
+      console.log('[Service Worker] Service worker is now controlling clients');
         // List all controlled clients
         return self.clients.matchAll().then((clients) => {
-          console.log(`[Service Worker] 📱 Controlling ${clients.length} client(s)`);
+        console.log(`[Service Worker] Controlling ${clients.length} client(s)`);
         });
       });
     })
@@ -121,10 +121,10 @@ self.addEventListener('activate', (event) => {
 // Periodic Background Sync event - sync offline queue and refresh cache (Phase 4)
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'sync-offline-queue') {
-    console.log('[Service Worker] ⏰ Periodic background sync triggered');
+    console.log('[Service Worker] Periodic background sync triggered');
     event.waitUntil(
       syncOfflineQueueInWorker().catch((error) => {
-        console.error('[Service Worker] ❌ Periodic sync failed:', error);
+        console.error('[Service Worker] Periodic sync failed:', error);
       })
     );
   }
@@ -133,10 +133,10 @@ self.addEventListener('periodicsync', (event) => {
 // Sync offline queue from service worker context
 async function syncOfflineQueueInWorker() {
   try {
-    console.log('[Service Worker] 🔄 Starting periodic sync...');
+    console.log('[Service Worker] Starting periodic sync...');
     // Get all clients (open tabs/windows)
     const clients = await self.clients.matchAll();
-    console.log(`[Service Worker] 📡 Sending sync message to ${clients.length} client(s)`);
+    console.log(`[Service Worker] Sending sync message to ${clients.length} client(s)`);
     
     // Send message to clients to sync offline queue
     // The client-side sync manager will handle the actual sync
@@ -149,9 +149,9 @@ async function syncOfflineQueueInWorker() {
 
     // Also refresh cached data for common endpoints
     await refreshCachedData();
-    console.log('[Service Worker] ✅ Periodic sync completed');
+    console.log('[Service Worker] Periodic sync completed');
   } catch (error) {
-    console.error('[Service Worker] ❌ Periodic sync error:', error);
+    console.error('[Service Worker] Periodic sync error:', error);
     throw error;
   }
 }
@@ -170,7 +170,7 @@ self.addEventListener('message', (event) => {
 
   // Allow pages to request immediate activation of a waiting service worker.
   if (event.data.type === 'SKIP_WAITING') {
-    console.log('[Service Worker] 🔁 SKIP_WAITING message received, activating new worker');
+    console.log('[Service Worker] SKIP_WAITING message received, activating new worker');
     self.skipWaiting();
   }
 });
@@ -192,9 +192,9 @@ self.addEventListener('fetch', (event) => {
 
   // Log all intercepted requests for debugging (especially icons)
   if (url.pathname.includes('icon') || url.pathname.includes('.png') || url.pathname.includes('.jpg') || url.pathname.includes('.jpeg')) {
-    console.log(`[Service Worker] 🖼️ Intercepted image request: ${request.url} (mode: ${request.mode})`);
+    console.log(`[Service Worker] Intercepted image request: ${request.url} (mode: ${request.mode})`);
   } else {
-    console.log(`[Service Worker] 🔍 Intercepted request: ${request.url} (mode: ${request.mode})`);
+    console.log(`[Service Worker] Intercepted request: ${request.url} (mode: ${request.mode})`);
   }
 
   event.respondWith(
@@ -202,7 +202,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(request, {ignoreSearch: true, ignoreVary: true}).then((cachedResponse) => {
       // Return cached version if available
       if (cachedResponse) {
-        console.log(`[Service Worker] ✅ Serving from cache: ${request.url}`);
+        console.log(`[Service Worker] Serving from cache: ${request.url}`);
         return cachedResponse;
       }
 
@@ -243,32 +243,32 @@ self.addEventListener('fetch', (event) => {
             // First, try exact match
             return cache.match(request).then((cachedResponse) => {
               if (cachedResponse) {
-                console.log(`[Service Worker] ✅ Found cached resource (exact match): ${request.url}`);
+                console.log(`[Service Worker] Found cached resource (exact match): ${request.url}`);
                 return cachedResponse;
               }
               
               // Try matching by URL only (ignore search params and headers)
               return cache.match(url.href, {ignoreSearch: true, ignoreVary: true}).then((cachedResponse) => {
                 if (cachedResponse) {
-                  console.log(`[Service Worker] ✅ Found cached resource (URL match): ${url.href}`);
+                  console.log(`[Service Worker] Found cached resource (URL match): ${url.href}`);
                   return cachedResponse;
                 }
                 
                 // Try matching just the pathname
                 return cache.match(url.pathname, {ignoreSearch: true, ignoreVary: true}).then((cachedResponse) => {
                   if (cachedResponse) {
-                    console.log(`[Service Worker] ✅ Found cached resource (pathname match): ${url.pathname}`);
+                    console.log(`[Service Worker] Found cached resource (pathname match): ${url.pathname}`);
                     return cachedResponse;
                   }
                   
                   // For navigation requests, show offline page
                   if (request.mode === 'navigate') {
-                    console.log(`[Service Worker] ⚠️ No cached page found for: ${request.url}, showing offline page`);
+                    console.log(`[Service Worker] No cached page found for: ${request.url}, showing offline page`);
                     return caches.match(OFFLINE_PAGE);
                   }
                   
                   // For other requests (images, CSS, JS), return a basic offline response
-                  console.log(`[Service Worker] ⚠️ No cached resource found for: ${request.url}`);
+                  console.log(`[Service Worker] No cached resource found for: ${request.url}`);
                   return new Response('Offline', {
                     status: 503,
                     statusText: 'Service Unavailable',

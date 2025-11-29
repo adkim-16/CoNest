@@ -6,13 +6,13 @@
   // Sync all pending operations from the offline queue
   window.syncOfflineQueue = async function() {
     if (!navigator.onLine) {
-      console.log('[Sync] ❌ Cannot sync while offline');
+      console.log('[Sync] Cannot sync while offline');
       showSyncNotification('Cannot sync while offline. Please check your connection.', 'error');
       return { success: 0, failed: 0 };
     }
 
     if (!window.getOfflineQueue || !window.removeFromOfflineQueue) {
-      console.warn('[Sync] ⚠️ Queue functions not available');
+      console.warn('[Sync] Queue functions not available');
       return { success: 0, failed: 0 };
     }
 
@@ -20,7 +20,7 @@
       const queue = await window.getOfflineQueue();
       
       if (queue.length === 0) {
-        console.log('[Sync] ✅ Queue is empty, nothing to sync');
+        console.log('[Sync] Queue is empty, nothing to sync');
         updateQueueIndicator(0);
         if (window.updateOfflineBannerQueue) {
           await window.updateOfflineBannerQueue();
@@ -28,7 +28,7 @@
         return { success: 0, failed: 0 };
       }
       
-      console.log(`[Sync] 🚀 Starting sync of ${queue.length} operation(s)`);
+      console.log(`[Sync] Starting sync of ${queue.length} operation(s)`);
       // Show sync started notification
       showSyncProgress(queue.length, 0);
 
@@ -55,20 +55,20 @@
         }
 
         try {
-          console.log(`[Sync] 🔄 Syncing item ${item.id}: ${item.method} ${item.url} (attempt ${(item.retries || 0) + 1})`);
+          console.log(`[Sync] Syncing item ${item.id}: ${item.method} ${item.url} (attempt ${(item.retries || 0) + 1})`);
           const success = await syncQueueItem(item);
           if (success) {
             await window.removeFromOfflineQueue(item.id);
             results.success++;
-            console.log(`[Sync] ✅ Successfully synced item ${item.id}`);
+            console.log(`[Sync] Successfully synced item ${item.id}`);
           } else {
             // Increment retry count
             await window.updateQueueItemRetry(item.id, (item.retries || 0) + 1);
             results.failed++;
-            console.warn(`[Sync] ⚠️ Failed to sync item ${item.id}, will retry (retries: ${(item.retries || 0) + 1})`);
+            console.warn(`[Sync] Failed to sync item ${item.id}, will retry (retries: ${(item.retries || 0) + 1})`);
           }
         } catch (error) {
-          console.error(`[Sync] ❌ Error syncing item ${item.id}:`, error);
+          console.error(`[Sync] Error syncing item ${item.id}:`, error);
           await window.updateQueueItemRetry(item.id, (item.retries || 0) + 1);
           results.failed++;
           results.errors.push({
@@ -93,7 +93,7 @@
       // Hide progress and show final notification
       hideSyncProgress();
 
-      console.log(`[Sync] ✅ Sync completed: ${results.success} succeeded, ${results.failed} failed out of ${results.total} total`);
+      console.log(`[Sync] Sync completed: ${results.success} succeeded, ${results.failed} failed out of ${results.total} total`);
 
       if (results.success > 0 && results.failed === 0) {
         showSyncNotification(`Successfully synced ${results.success} operation(s).`, 'success');
@@ -137,14 +137,14 @@
       if (!response.ok) {
         // Don't retry on client errors (4xx), only server errors (5xx)
         if (response.status >= 400 && response.status < 500) {
-          console.error(`[Sync] ❌ Client error for item ${item.id}: HTTP ${response.status}`);
+          console.error(`[Sync] Client error for item ${item.id}: HTTP ${response.status}`);
           return false;
         }
-        console.error(`[Sync] ❌ Server error for item ${item.id}: HTTP ${response.status}`);
+        console.error(`[Sync] Server error for item ${item.id}: HTTP ${response.status}`);
         throw new Error(`HTTP ${response.status}: ${response.statusText}`);
       }
 
-      console.log(`[Sync] ✅ Item ${item.id} synced successfully (HTTP ${response.status})`);
+      console.log(`[Sync] Item ${item.id} synced successfully (HTTP ${response.status})`);
 
       // Update local cache if response has data
       if (response.status === 200 || response.status === 201) {
@@ -169,13 +169,13 @@
     let bgColor, icon;
     if (type === 'error') {
       bgColor = 'bg-red-500';
-      icon = '❌';
+      icon = 'Error';
     } else if (type === 'warning') {
       bgColor = 'bg-yellow-500';
-      icon = '⚠️';
+      icon = 'Warning';
     } else {
       bgColor = 'bg-green-500';
-      icon = '✅';
+      icon = 'Success';
     }
     
     let notification = document.getElementById('sync-notification');
@@ -227,7 +227,7 @@
         minInterval: 60 * 60 * 1000, // 1 hour minimum
       });
 
-      console.log('[PeriodicSync] ✅ Periodic background sync registered');
+      console.log('[PeriodicSync] Periodic background sync registered');
       return true;
     } catch (error) {
       console.error('[PeriodicSync] Registration failed:', error);
@@ -290,7 +290,7 @@
   window.addEventListener('load', async () => {
     if (window.getQueueCount) {
       const count = await window.getQueueCount();
-      console.log(`[Sync] 📊 Initial queue count: ${count}`);
+      console.log(`[Sync] Initial queue count: ${count}`);
       updateQueueIndicator(count);
     }
     
@@ -298,22 +298,22 @@
     if ('serviceWorker' in navigator && 'periodicSync' in ServiceWorkerRegistration.prototype) {
       const registered = await window.registerPeriodicSync();
       if (registered) {
-        console.log('[PeriodicSync] ✅ Periodic sync registered on page load');
+        console.log('[PeriodicSync] Periodic sync registered on page load');
       } else {
-        console.log('[PeriodicSync] ⚠️ Periodic sync not supported or registration failed');
+        console.log('[PeriodicSync] Periodic sync not supported or registration failed');
       }
     }
   });
 
   // Listen for online event and sync
   window.addEventListener('online', async () => {
-    console.log('[Sync] 🌐 Connection restored, starting auto-sync...');
+    console.log('[Sync] Connection restored, starting auto-sync...');
     // Small delay to ensure connection is stable
     setTimeout(async () => {
       try {
         await window.syncOfflineQueue();
       } catch (error) {
-        console.error('[Sync] ❌ Error during auto-sync:', error);
+        console.error('[Sync] Error during auto-sync:', error);
       }
     }, 1000);
   });

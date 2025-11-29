@@ -12,7 +12,7 @@
     e.preventDefault();
     // Stash the event so it can be triggered later
     deferredPrompt = e;
-    console.log('[Install] ✅ PWA install prompt available');
+    console.log('[Install] PWA install prompt available');
     
     // Show custom install button if it exists
     showInstallButton();
@@ -47,9 +47,9 @@
         const choiceResult = await deferredPrompt.userChoice;
         
         if (choiceResult.outcome === 'accepted') {
-          console.log('[Install] ✅ User accepted the install prompt');
+          console.log('[Install] User accepted the install prompt');
         } else {
-          console.log('[Install] ❌ User dismissed the install prompt');
+          console.log('[Install] User dismissed the install prompt');
         }
         
         // Clear the deferredPrompt
@@ -74,7 +74,7 @@
 
   // Listen for app installed event
   window.addEventListener('appinstalled', () => {
-    console.log('[Install] ✅ PWA was installed');
+    console.log('[Install] PWA was installed');
     deferredPrompt = null;
     hideInstallButton();
     

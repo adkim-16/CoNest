@@ -4,8 +4,6 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker
       .register('/static/js/service-worker.js')
       .then((registration) => {
-        console.log('[Service Worker] Registered successfully:', registration.scope);
-
         // Check for updates periodically
         setInterval(() => {
           registration.update();
@@ -17,8 +15,6 @@ if ('serviceWorker' in navigator) {
           newWorker.addEventListener('statechange', () => {
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
               // New service worker available
-              console.log('[Service Worker] New version available');
-              // Optionally show a notification to the user
             }
           });
         });
@@ -26,11 +22,6 @@ if ('serviceWorker' in navigator) {
       .catch((error) => {
         console.error('[Service Worker] Registration failed:', error);
       });
-
-    // Listen for service worker messages
-    navigator.serviceWorker.addEventListener('message', (event) => {
-      console.log('[Service Worker] Message received:', event.data);
-    });
   });
 }
 

@@ -382,7 +382,6 @@ async function setupEditTaskPopup() {
           // Success - reload tasks and close popup
           hidePopup();
           await loadTasksData();
-          console.log(`Task "${taskTitle}" has been updated successfully!`);
         } else {
           const errorData = await response.json();
           alert(`Error updating task: ${errorData.error || 'Unknown error'}`);
@@ -489,7 +488,6 @@ function setupUpdateStatusPopup() {
           // Success - reload tasks and close popup
           hidePopup();
           await loadTasksData();
-          console.log(`Task status updated to "${newStatus}" successfully!`);
         } else {
           const errorData = await response.json();
           alert(`Error updating task status: ${errorData.error || 'Unknown error'}`);
@@ -543,7 +541,7 @@ async function setupAddTaskPopup() {
       console.error('Error loading household members:', error);
     }
     
-    // Set minimum date to today (optional field, but if filled, should be today or later)
+    // Set minimum date to today
     const today = new Date().toISOString().split('T')[0];
     const dueDateInput = document.getElementById('task-due-date');
     if (dueDateInput) {
@@ -649,12 +647,8 @@ async function setupAddTaskPopup() {
 
         if (response && response.ok) {
           // Success - reload tasks and close popup
-          const responseData = await response.json();
-          console.log('Task created successfully:', responseData);
           hidePopup();
           await loadTasksData();
-          // Optional: Show success message
-          console.log(`Task "${taskTitle}" has been added successfully!`);
         } else {
           const errorData = await response.json();
           alert(`Error creating task: ${errorData.error || 'Unknown error'}`);

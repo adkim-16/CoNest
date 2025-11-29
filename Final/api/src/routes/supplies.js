@@ -26,7 +26,6 @@ router.get("/", authenticateToken, async (req, res) => {
 
     const householdId = householdMembers[0].household_id;
 
-    // Get is_shared filter from query parameter (optional)
     const isShared = req.query.shared === 'true' ? true : req.query.shared === 'false' ? false : null;
 
     let query = `

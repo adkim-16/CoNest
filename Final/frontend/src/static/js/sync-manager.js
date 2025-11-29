@@ -8,7 +8,6 @@
   // Sync all pending operations from offline queue (Phase 3: Enhanced with progress)
   window.syncOfflineQueue = async function() {
     if (!navigator.onLine) {
-      console.log('[Sync] Offline - skipping sync');
       showSyncNotification('Cannot sync while offline. Please check your connection.', 'error');
       return { success: 0, failed: 0 };
     }
@@ -22,15 +21,12 @@
       const queue = await window.getOfflineQueue();
       
       if (queue.length === 0) {
-        console.log('[Sync] No items in queue');
         updateQueueIndicator(0);
         if (window.updateOfflineBannerQueue) {
           await window.updateOfflineBannerQueue();
         }
         return { success: 0, failed: 0 };
       }
-
-      console.log(`[Sync] Syncing ${queue.length} queued operation(s)...`);
       
       // Show sync started notification
       showSyncProgress(queue.length, 0);
@@ -62,7 +58,6 @@
           if (success) {
             await window.removeFromOfflineQueue(item.id);
             results.success++;
-            console.log(`[Sync] Successfully synced item ${item.id}`);
           } else {
             // Increment retry count
             await window.updateQueueItemRetry(item.id, (item.retries || 0) + 1);
@@ -91,8 +86,6 @@
       if (window.updateOfflineBannerQueue) {
         await window.updateOfflineBannerQueue();
       }
-
-      console.log(`[Sync] Sync complete: ${results.success} succeeded, ${results.failed} failed`);
 
       // Hide progress and show final notification
       hideSyncProgress();
@@ -304,7 +297,6 @@
   // Register Periodic Background Sync (Phase 4: Periodic Background Sync)
   window.registerPeriodicSync = async function() {
     if (!('serviceWorker' in navigator) || !('periodicSync' in ServiceWorkerRegistration.prototype)) {
-      console.log('[PeriodicSync] Not supported in this browser');
       return false;
     }
 
@@ -312,7 +304,6 @@
       const registration = await navigator.serviceWorker.ready;
       
       if (!registration.periodicSync) {
-        console.log('[PeriodicSync] Periodic sync not available');
         return false;
       }
 
@@ -322,7 +313,6 @@
         minInterval: 60 * 60 * 1000, // 1 hour minimum
       });
 
-      console.log('[PeriodicSync] Registered periodic background sync');
       return true;
     } catch (error) {
       console.error('[PeriodicSync] Registration failed:', error);
@@ -363,7 +353,6 @@
       }
 
       await registration.periodicSync.unregister('sync-offline-queue');
-      console.log('[PeriodicSync] Unregistered periodic background sync');
       return true;
     } catch (error) {
       console.error('[PeriodicSync] Unregistration failed:', error);
@@ -375,7 +364,6 @@
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', (event) => {
       if (event.data && event.data.type === 'PERIODIC_SYNC') {
-        console.log('[Sync] Periodic sync triggered by service worker');
         if (navigator.onLine) {
           window.syncOfflineQueue();
         }
@@ -392,21 +380,12 @@
     
     // Register Periodic Background Sync (if supported)
     if ('serviceWorker' in navigator && 'periodicSync' in ServiceWorkerRegistration.prototype) {
-      window.registerPeriodicSync().then(registered => {
-        if (registered) {
-          console.log('[PeriodicSync] Periodic background sync registered');
-        } else {
-          console.log('[PeriodicSync] Periodic background sync not available');
-        }
-      });
-    } else {
-      console.log('[PeriodicSync] Browser does not support Periodic Background Sync');
+      window.registerPeriodicSync();
     }
   });
 
   // Listen for online event and sync
   window.addEventListener('online', async () => {
-    console.log('[Sync] Connection restored, syncing offline queue...');
     // Small delay to ensure connection is stable
     setTimeout(async () => {
       try {
@@ -423,7 +402,6 @@
       try {
         const count = await window.getQueueCount();
         if (count > 0) {
-          console.log('[Sync] Periodic sync check - found queued items');
           await window.syncOfflineQueue();
         }
       } catch (error) {

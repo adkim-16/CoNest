@@ -44,9 +44,7 @@
         deferredPrompt.prompt();
 
         // Wait for the user to respond to the prompt
-        const { outcome } = await deferredPrompt.userChoice;
-        
-        console.log(`[Install] User response: ${outcome}`);
+        await deferredPrompt.userChoice;
         
         // Clear the deferredPrompt
         deferredPrompt = null;
@@ -70,7 +68,6 @@
 
   // Listen for app installed event
   window.addEventListener('appinstalled', () => {
-    console.log('[Install] PWA was installed');
     deferredPrompt = null;
     hideInstallButton();
     
@@ -97,7 +94,6 @@
 
   // Check if app is already installed
   if (window.matchMedia('(display-mode: standalone)').matches) {
-    console.log('[Install] App is running in standalone mode');
     // Hide install button if app is already installed
     hideInstallButton();
   }

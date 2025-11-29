@@ -48,7 +48,6 @@ if (typeof window.conestAuthLoaded === 'undefined') {
       try {
         const cachedData = await window.getCachedResponse(url);
         if (cachedData) {
-          console.log(`[fetchWithAuth] Serving cached data for: ${url}`);
           // Return a Response-like object with cached data
           return {
             ok: true,
@@ -76,8 +75,6 @@ if (typeof window.conestAuthLoaded === 'undefined') {
             requestData,
             options.headers || {}
           );
-          
-          console.log(`[fetchWithAuth] Queued ${method} request to ${url} (queue ID: ${queueId})`);
           
           // Update queue indicator and offline banner
           if (window.getQueueCount && typeof window.updateQueueIndicator === 'function') {
@@ -150,7 +147,6 @@ if (typeof window.conestAuthLoaded === 'undefined') {
         try {
           const data = await response.clone().json();
           await window.cacheResponse(url, data);
-          console.log(`[fetchWithAuth] Cached response for: ${url}`);
         } catch (error) {
           // Response might not be JSON or cache might fail - that's okay
           console.warn('[fetchWithAuth] Could not cache response:', error);
@@ -164,7 +160,6 @@ if (typeof window.conestAuthLoaded === 'undefined') {
         try {
           const cachedData = await window.getCachedResponse(url);
           if (cachedData) {
-            console.log(`[fetchWithAuth] Network failed, serving cached data for: ${url}`);
             return {
               ok: true,
               status: 200,

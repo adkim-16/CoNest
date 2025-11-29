@@ -25,7 +25,6 @@
 
       request.onsuccess = () => {
         db = request.result;
-        console.log('[Cache] Database opened successfully');
         resolve(db);
       };
 
@@ -34,13 +33,11 @@
         if (!database.objectStoreNames.contains(STORE_NAME)) {
           const objectStore = database.createObjectStore(STORE_NAME, { keyPath: 'url' });
           objectStore.createIndex('timestamp', 'timestamp', { unique: false });
-          console.log('[Cache] Created cache store');
         }
         if (!database.objectStoreNames.contains(QUEUE_STORE_NAME)) {
           const queueStore = database.createObjectStore(QUEUE_STORE_NAME, { keyPath: 'id', autoIncrement: true });
           queueStore.createIndex('timestamp', 'timestamp', { unique: false });
           queueStore.createIndex('method', 'method', { unique: false });
-          console.log('[Cache] Created offline queue store');
         }
       };
     });
@@ -73,7 +70,6 @@
         request.onerror = () => reject(request.error);
       });
 
-      console.log(`[Cache] Cached response for: ${url}`);
       return true;
     } catch (error) {
       console.error('[Cache] Error caching response:', error);
@@ -100,7 +96,6 @@
           // Check if cache is expired
           const age = Date.now() - result.timestamp;
           if (age > CACHE_EXPIRY) {
-            console.log(`[Cache] Cache expired for: ${url}`);
             // Delete expired cache
             const deleteTransaction = database.transaction([STORE_NAME], 'readwrite');
             const deleteStore = deleteTransaction.objectStore(STORE_NAME);
@@ -109,7 +104,6 @@
             return;
           }
 
-          console.log(`[Cache] Retrieved cached response for: ${url}`);
           resolve(result.data);
         };
         request.onerror = () => reject(request.error);
@@ -130,7 +124,6 @@
       await new Promise((resolve, reject) => {
         const request = store.clear();
         request.onsuccess = () => {
-          console.log('[Cache] Cache cleared');
           resolve();
         };
         request.onerror = () => reject(request.error);
@@ -163,7 +156,6 @@
         request.onerror = () => reject(request.error);
       });
 
-      console.log(`[Queue] Added ${method} ${url} to offline queue (ID: ${id})`);
       return id;
     } catch (error) {
       console.error('[Queue] Error adding to offline queue:', error);
@@ -199,7 +191,6 @@
       await new Promise((resolve, reject) => {
         const request = store.delete(id);
         request.onsuccess = () => {
-          console.log(`[Queue] Removed item ${id} from queue`);
           resolve();
         };
         request.onerror = () => reject(request.error);

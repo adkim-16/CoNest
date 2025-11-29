@@ -50,10 +50,8 @@ const STATIC_ASSETS = [
 
 // Install event - cache static assets
 self.addEventListener('install', (event) => {
-  console.log('[Service Worker] Installing...');
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Caching static assets');
       return cache.addAll(STATIC_ASSETS).catch((err) => {
         console.warn('[Service Worker] Some assets failed to cache:', err);
         // Continue even if some assets fail
@@ -67,13 +65,11 @@ self.addEventListener('install', (event) => {
 
 // Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
-  console.log('[Service Worker] Activating...');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
           if (cacheName !== CACHE_NAME) {
-            console.log('[Service Worker] Deleting old cache:', cacheName);
             return caches.delete(cacheName);
           }
         })
@@ -86,8 +82,6 @@ self.addEventListener('activate', (event) => {
 
 // Periodic Background Sync event - sync offline queue and refresh cache (Phase 4)
 self.addEventListener('periodicsync', (event) => {
-  console.log('[Service Worker] Periodic sync event:', event.tag);
-  
   if (event.tag === 'sync-offline-queue') {
     event.waitUntil(
       syncOfflineQueueInWorker().catch((error) => {
@@ -114,8 +108,6 @@ async function syncOfflineQueueInWorker() {
 
     // Also refresh cached data for common endpoints
     await refreshCachedData();
-    
-    console.log('[Service Worker] Periodic sync completed');
   } catch (error) {
     console.error('[Service Worker] Periodic sync error:', error);
     throw error;
@@ -126,8 +118,6 @@ async function syncOfflineQueueInWorker() {
 async function refreshCachedData() {
   // Note: API endpoints require authentication, so we'll let the client-side
   // sync manager handle the actual data refresh when it receives the message
-  console.log('[Service Worker] Periodic sync: Requesting cache refresh from clients');
-  
   // The actual cache refresh will be handled by the client-side code
   // when it receives the PERIODIC_SYNC message and calls syncOfflineQueue
 }
@@ -135,7 +125,6 @@ async function refreshCachedData() {
 // Listen for messages from clients
 self.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'PERIODIC_SYNC') {
-    console.log('[Service Worker] Received periodic sync request from client');
     syncOfflineQueueInWorker();
   }
 });

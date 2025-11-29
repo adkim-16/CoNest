@@ -89,6 +89,19 @@
           </h2>
           <p class="text-gray-500">Shared household rules and expectations</p>
         </div>
+        <button
+          id="add-section-button"
+          type="button"
+          class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
+        >
+          <img
+            src="/static/img/plus.png"
+            alt="add icon"
+            class="w-4 h-4"
+            style="filter: invert(100%) sepia(0%) saturate(1%) hue-rotate(307deg) brightness(103%) contrast(101%);"
+          />
+          <span>Add New Section</span>
+        </button>
       </div>
 
       <!-- Agreement Overview -->
@@ -138,38 +151,6 @@
         <!-- Agreement sections will be dynamically inserted here -->
       </div>
 
-      <!-- Add New Section -->
-      <div class="bg-white border rounded-xl p-5 shadow-sm mb-8">
-        <h3 class="text-base font-semibold text-gray-800 mb-4">
-          Add New Section
-        </h3>
-
-        <div class="space-y-3">
-          <input
-            type="text"
-            placeholder="Section Title e.g., Parking Rules, Pet Policy, etc."
-            class="w-full border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-black"
-          />
-          <textarea
-            placeholder="Describe the rules and expectations for this section..."
-            class="w-full border border-gray-300 rounded-md py-2 px-3 text-sm h-20 focus:outline-none focus:ring-2 focus:ring-black"
-          ></textarea>
-        </div>
-
-        <div class="flex justify-end space-x-2 mt-4">
-          <button
-            class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-          >
-            Cancel
-          </button>
-          <button
-            class="text-sm bg-black text-white rounded-md py-1 px-3 hover:bg-gray-800"
-          >
-            Save Section
-          </button>
-        </div>
-      </div>
-
       <!-- Agreement Signatures -->
       <div class="bg-white border rounded-xl p-5 shadow-sm">
         <h3 class="text-base font-semibold text-gray-800 mb-4">
@@ -181,6 +162,125 @@
         </div>
       </div>
     </main>
+
+    <!-- Add Section Modal -->
+    <div
+      id="add-section-modal"
+      class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl shadow-lg modal-card p-6">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">Add New Section</h3>
+            <p class="text-xs text-gray-500 mt-1">Create a new agreement section</p>
+          </div>
+          <button id="close-add-section-popup" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+        </div>
+
+        <form id="add-section-form" class="space-y-4 mt-2">
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="section-title">Section Title <span class="text-red-500">*</span></label>
+            <input
+              id="section-title"
+              name="section-title"
+              type="text"
+              placeholder="e.g., Parking Rules, Pet Policy, etc."
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="section-description">Description <span class="text-red-500">*</span></label>
+            <textarea
+              id="section-description"
+              name="section-description"
+              rows="4"
+              placeholder="Describe the rules and expectations for this section..."
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center justify-end space-x-3 pt-2">
+            <button
+              type="button"
+              id="cancel-add-section-popup"
+              class="px-4 py-2 text-sm border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 text-sm bg-black text-white rounded-md hover:bg-gray-800"
+            >
+              Save Section
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Section Modal -->
+    <div
+      id="edit-section-modal"
+      class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl shadow-lg modal-card p-6">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">Edit Section</h3>
+            <p class="text-xs text-gray-500 mt-1">Update section information</p>
+          </div>
+          <button id="close-edit-section-popup" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+        </div>
+
+        <form id="edit-section-form" class="space-y-4 mt-2">
+          <input type="hidden" id="edit-section-id" name="edit-section-id" />
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="edit-section-title">Section Title <span class="text-red-500">*</span></label>
+            <input
+              id="edit-section-title"
+              name="edit-section-title"
+              type="text"
+              placeholder="e.g., Parking Rules, Pet Policy, etc."
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="edit-section-description">Description <span class="text-red-500">*</span></label>
+            <textarea
+              id="edit-section-description"
+              name="edit-section-description"
+              rows="4"
+              placeholder="Describe the rules and expectations for this section..."
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center justify-end space-x-3 pt-2">
+            <button
+              type="button"
+              id="cancel-edit-section-popup"
+              class="px-4 py-2 text-sm border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 text-sm bg-black text-white rounded-md hover:bg-gray-800"
+            >
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script src="/static/js/auth.js"></script>
     <script src="/static/js/common.js"></script>
     <script src="/static/js/agreements.js"></script>

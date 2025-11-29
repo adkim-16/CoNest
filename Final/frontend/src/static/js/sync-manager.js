@@ -301,11 +301,106 @@
     }
   }
 
+  // Register Periodic Background Sync (Phase 4: Periodic Background Sync)
+  window.registerPeriodicSync = async function() {
+    if (!('serviceWorker' in navigator) || !('periodicSync' in ServiceWorkerRegistration.prototype)) {
+      console.log('[PeriodicSync] Not supported in this browser');
+      return false;
+    }
+
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      
+      if (!registration.periodicSync) {
+        console.log('[PeriodicSync] Periodic sync not available');
+        return false;
+      }
+
+      // Register periodic sync with minimum interval of 1 hour
+      // The browser may extend this based on user engagement and network conditions
+      await registration.periodicSync.register('sync-offline-queue', {
+        minInterval: 60 * 60 * 1000, // 1 hour minimum
+      });
+
+      console.log('[PeriodicSync] Registered periodic background sync');
+      return true;
+    } catch (error) {
+      console.error('[PeriodicSync] Registration failed:', error);
+      return false;
+    }
+  };
+
+  // Check if periodic sync is registered
+  window.checkPeriodicSync = async function() {
+    if (!('serviceWorker' in navigator) || !('periodicSync' in ServiceWorkerRegistration.prototype)) {
+      return false;
+    }
+
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      if (!registration.periodicSync) {
+        return false;
+      }
+
+      const tags = await registration.periodicSync.getTags();
+      return tags.includes('sync-offline-queue');
+    } catch (error) {
+      console.error('[PeriodicSync] Check failed:', error);
+      return false;
+    }
+  };
+
+  // Unregister periodic sync
+  window.unregisterPeriodicSync = async function() {
+    if (!('serviceWorker' in navigator) || !('periodicSync' in ServiceWorkerRegistration.prototype)) {
+      return false;
+    }
+
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      if (!registration.periodicSync) {
+        return false;
+      }
+
+      await registration.periodicSync.unregister('sync-offline-queue');
+      console.log('[PeriodicSync] Unregistered periodic background sync');
+      return true;
+    } catch (error) {
+      console.error('[PeriodicSync] Unregistration failed:', error);
+      return false;
+    }
+  };
+
+  // Listen for periodic sync messages from service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'PERIODIC_SYNC') {
+        console.log('[Sync] Periodic sync triggered by service worker');
+        if (navigator.onLine) {
+          window.syncOfflineQueue();
+        }
+      }
+    });
+  }
+
   // Initialize queue indicator on load
   window.addEventListener('load', async () => {
     if (window.getQueueCount) {
       const count = await window.getQueueCount();
       updateQueueIndicator(count);
+    }
+    
+    // Register Periodic Background Sync (if supported)
+    if ('serviceWorker' in navigator && 'periodicSync' in ServiceWorkerRegistration.prototype) {
+      window.registerPeriodicSync().then(registered => {
+        if (registered) {
+          console.log('[PeriodicSync] Periodic background sync registered');
+        } else {
+          console.log('[PeriodicSync] Periodic background sync not available');
+        }
+      });
+    } else {
+      console.log('[PeriodicSync] Browser does not support Periodic Background Sync');
     }
   });
 

@@ -943,3 +943,16 @@ video {
   --tw-ring-opacity: 1;
   --tw-ring-color: rgb(0 0 0 / var(--tw-ring-opacity));
 }
+
+/* Responsive Navigation - Hide text labels at 600px or less, show at 601px or more */
+@media (max-width: 600px) {
+  nav .nav-text {
+    display: none;
+  }
+}
+
+@media (min-width: 601px) {
+  nav .nav-text {
+    display: inline;
+  }
+}

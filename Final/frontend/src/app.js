@@ -9,6 +9,11 @@ const templatesFolder = path.join(__dirname, 'templates');
 // Designate the static folder as serving static resources
 app.use('/static', express.static(__dirname + '/static'));
 
+// Serve manifest.json
+app.get('/manifest.json', (req, res) => {
+  res.sendFile(path.join(__dirname, 'static', 'manifest.json'));
+});
+
 // Serve all the HTML pages
 app.get('/', (req, res) => {
   res.sendFile(path.join(templatesFolder, 'index.html'));

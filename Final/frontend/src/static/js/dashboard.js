@@ -179,61 +179,106 @@ async function loadDashboardData() {
     // Build roommate status
     const roommateStatusList = document.getElementById('roommate-status-list');
     if (roommateStatusList && members.length > 0) {
-      const roommateStatuses = await Promise.all(members.map(async (member) => {
+      // Fetch roommate balances for accurate bill calculations
+      let roommateBalances = {};
+      try {
+        const balancesResponse = await fetchWithAuth('/api/bills/roommate-balances');
+        if (balancesResponse && balancesResponse.ok) {
+          const balancesData = await balancesResponse.json();
+          if (balancesData.balances) {
+            balancesData.balances.forEach(balance => {
+              roommateBalances[balance.username] = balance.outstanding || 0;
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Error fetching roommate balances:', error);
+      }
+
+      const roommateStatuses = members.map((member) => {
         // Count chores for this member
         const memberChores = chores.filter(c => c.assignedTo === member.username);
         const completedChores = memberChores.filter(c => c.status === 'Completed').length;
+        const pendingChores = memberChores.filter(c => c.status === 'Pending').length;
         const totalChores = memberChores.length;
 
-        // Calculate what this member owes
-        const memberBills = bills.filter(b => {
-          const share = b.share?.find(s => s.name === member.username);
-          return share && !share.paid;
-        });
-        const totalOwed = memberBills.reduce((sum, bill) => {
-          const share = bill.share.find(s => s.name === member.username);
-          return sum + (share ? share.amount - share.amountPaid : 0);
-        }, 0);
+        // Get outstanding balance from API or calculate from bills
+        let totalOwed = roommateBalances[member.username] || 0;
+        if (totalOwed === 0) {
+          // Fallback calculation if API doesn't have data
+          const unpaidBills = bills.filter(b => b.status !== 'Paid');
+          unpaidBills.forEach(bill => {
+            const share = bill.share?.find(s => s.name === member.username);
+            if (share && !share.paid) {
+              totalOwed += (share.amount || 0) - (share.amountPaid || 0);
+            }
+          });
+        }
 
         // Count tasks for this member
         const memberTasks = tasks.filter(t => t.assignedTo === member.username);
         const pendingTasks = memberTasks.filter(t => t.status === 'Pending').length;
         const inProgressTasks = memberTasks.filter(t => t.status === 'In Progress').length;
         const completedTasks = memberTasks.filter(t => t.status === 'Completed').length;
+        const totalTasks = memberTasks.length;
 
         const memberName = member.firstName 
           ? `${member.firstName} ${member.lastName || ''}`.trim()
           : member.username;
 
+        // Build status strings
+        let choreStatus = totalChores > 0 ? `${completedChores}/${totalChores} completed` : 'No chores';
+        if (pendingChores > 0) {
+          choreStatus += ` (${pendingChores} pending)`;
+        }
+
         let taskStatus = '';
-        if (pendingTasks > 0) {
-          taskStatus = `${pendingTasks} pending`;
-        } else if (inProgressTasks > 0) {
-          taskStatus = `${inProgressTasks} in progress`;
-        } else if (completedTasks > 0) {
-          taskStatus = `${completedTasks} completed`;
+        if (totalTasks === 0) {
+          taskStatus = 'No tasks';
         } else {
-          taskStatus = '0 tasks';
+          const taskParts = [];
+          if (pendingTasks > 0) taskParts.push(`${pendingTasks} pending`);
+          if (inProgressTasks > 0) taskParts.push(`${inProgressTasks} in progress`);
+          if (completedTasks > 0) taskParts.push(`${completedTasks} completed`);
+          taskStatus = taskParts.join(', ') || '0 tasks';
+        }
+
+        // Determine status badge
+        let statusBadge = 'Active';
+        let badgeClass = 'bg-green-500 text-white';
+        if (totalOwed > 0 && pendingChores > 0 && pendingTasks > 0) {
+          statusBadge = 'Needs Attention';
+          badgeClass = 'bg-yellow-500 text-white';
+        } else if (totalOwed > 0 || pendingChores > 0 || pendingTasks > 0) {
+          statusBadge = 'Active';
+          badgeClass = 'bg-green-500 text-white';
         }
 
         return {
           name: memberName,
-          chores: `${completedChores}/${totalChores}`,
-          owes: totalOwed > 0 ? `$${totalOwed.toFixed(2)}` : '$0',
+          chores: choreStatus,
+          owes: totalOwed > 0 ? `$${totalOwed.toFixed(2)}` : 'All paid',
           tasks: taskStatus,
-          role: member.role || 'member'
+          role: member.role || 'member',
+          statusBadge,
+          badgeClass
         };
-      }));
+      });
 
       roommateStatusList.innerHTML = roommateStatuses.map(status => `
-        <div class="flex items-center justify-between border rounded-lg p-3">
-          <div>
-            <p class="font-medium">${status.name}</p>
-            <p class="text-xs text-gray-500">
-              Chores: ${status.chores} | Owes: ${status.owes} | Tasks: ${status.tasks}
-            </p>
+        <div class="flex items-center justify-between border rounded-lg p-3 hover:bg-gray-50">
+          <div class="flex-1">
+            <div class="flex items-center space-x-2 mb-1">
+              <p class="font-medium text-gray-800">${status.name}</p>
+              ${status.role === 'admin' ? '<span class="text-xs bg-gray-200 text-gray-700 px-2 py-0.5 rounded">Admin</span>' : ''}
+            </div>
+            <div class="text-xs text-gray-600 space-y-1">
+              <p><span class="font-medium">Chores:</span> ${status.chores}</p>
+              <p><span class="font-medium">Bills:</span> ${status.owes}</p>
+              <p><span class="font-medium">Tasks:</span> ${status.tasks}</p>
+            </div>
           </div>
-          <span class="bg-gray-900 text-white text-xs px-3 py-1 rounded-full">Active</span>
+          <span class="${status.badgeClass} text-xs px-3 py-1 rounded-full ml-4">${status.statusBadge}</span>
         </div>
       `).join('');
     } else if (roommateStatusList) {

@@ -95,9 +95,9 @@ async function loadAgreementsData() {
       lastUpdatedEl.textContent = lastUpdated ? `${lastUpdated} by ${lastUpdatedBy}` : 'N/A';
     }
     if (signedCountEl) {
-      // For now, show all members as potential signers
-      // TODO: Implement actual signature tracking
-      const signedCount = 0; // Placeholder - would need signature table
+      // Get signed users from localStorage
+      const signedUsers = getSignedUsers();
+      const signedCount = signedUsers.length;
       signedCountEl.textContent = `${signedCount}/${householdMembers.length} roommates`;
     }
     
@@ -137,6 +137,8 @@ async function loadAgreementsData() {
             <button
               class="mt-3 flex items-center text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100 edit-section-btn"
               data-agreement-id="${agreement.id}"
+              data-agreement-title="${(agreement.title || '').replace(/"/g, '&quot;')}"
+              data-agreement-description="${(agreement.description || '').replace(/"/g, '&quot;').replace(/\n/g, '\\n')}"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -157,6 +159,23 @@ async function loadAgreementsData() {
           `;
           
           agreementsSectionsDiv.appendChild(sectionDiv);
+          
+          // Add event listener for edit button
+          const editBtn = sectionDiv.querySelector('.edit-section-btn');
+          if (editBtn) {
+            editBtn.addEventListener('click', (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              const agreementId = editBtn.getAttribute('data-agreement-id');
+              const agreementTitle = editBtn.getAttribute('data-agreement-title');
+              const agreementDescription = editBtn.getAttribute('data-agreement-description');
+              showEditSectionPopup({
+                id: agreementId,
+                title: agreementTitle,
+                description: agreementDescription
+              });
+            });
+          }
         });
       }
     }
@@ -169,6 +188,11 @@ async function loadAgreementsData() {
       if (householdMembers.length === 0) {
         signaturesDiv.innerHTML = '<p class="text-sm text-gray-500 py-4">No household members found.</p>';
       } else {
+        // Get signed users from localStorage
+        const signedUsers = getSignedUsers();
+        const currentUser = getUser();
+        const currentUsername = currentUser ? currentUser.username : null;
+        
         householdMembers.forEach((member) => {
           const memberRow = document.createElement('div');
           memberRow.className = 'flex items-center justify-between py-3';
@@ -177,6 +201,9 @@ async function loadAgreementsData() {
             ? `${member.firstName} ${member.lastName || ''}`.trim()
             : member.username;
           
+          const isSigned = signedUsers.includes(member.username);
+          const isCurrentUser = currentUsername === member.username;
+          
           memberRow.innerHTML = `
             <div class="flex items-center space-x-3">
               <div class="w-8 h-8 rounded-full bg-gray-200 flex items-center justify-center text-sm font-medium text-gray-700">
@@ -184,10 +211,37 @@ async function loadAgreementsData() {
               </div>
               <span class="text-sm text-gray-800">${memberName}</span>
             </div>
-            <span class="text-sm text-gray-500">Not signed</span>
+            <div class="flex items-center space-x-2">
+              ${isSigned 
+                ? '<span class="text-sm text-green-600 font-medium">Signed</span>' 
+                : '<span class="text-sm text-gray-500">Not signed</span>'
+              }
+              ${!isSigned && isCurrentUser 
+                ? `<button 
+                    class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100 sign-agreement-btn" 
+                    data-username="${member.username}"
+                  >
+                    Sign Agreement
+                  </button>` 
+                : ''
+              }
+            </div>
           `;
           
           signaturesDiv.appendChild(memberRow);
+          
+          // Add event listener for sign button
+          if (!isSigned && isCurrentUser) {
+            const signBtn = memberRow.querySelector('.sign-agreement-btn');
+            if (signBtn) {
+              signBtn.addEventListener('click', async (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                const username = signBtn.getAttribute('data-username');
+                await signAgreement(username);
+              });
+            }
+          }
         });
       }
     }
@@ -201,8 +255,231 @@ async function loadAgreementsData() {
   }
 }
 
+// Helper functions for signature tracking (using localStorage for now)
+function getSignedUsers() {
+  const signed = localStorage.getItem('agreement_signatures');
+  return signed ? JSON.parse(signed) : [];
+}
+
+function addSignedUser(username) {
+  const signed = getSignedUsers();
+  if (!signed.includes(username)) {
+    signed.push(username);
+    localStorage.setItem('agreement_signatures', JSON.stringify(signed));
+  }
+}
+
+// Sign agreement function
+async function signAgreement(username) {
+  try {
+    addSignedUser(username);
+    // Reload data to update signature count
+    await loadAgreementsData();
+    alert('You have successfully signed the agreement!');
+  } catch (error) {
+    console.error('Error signing agreement:', error);
+    alert('Failed to sign agreement. Please try again.');
+  }
+}
+
+// Show edit section popup
+function showEditSectionPopup(agreementData) {
+  const editModal = document.getElementById('edit-section-modal');
+  const editSectionId = document.getElementById('edit-section-id');
+  const editSectionTitle = document.getElementById('edit-section-title');
+  const editSectionDescription = document.getElementById('edit-section-description');
+
+  if (editSectionId) editSectionId.value = agreementData.id;
+  if (editSectionTitle) editSectionTitle.value = agreementData.title || '';
+  if (editSectionDescription) editSectionDescription.value = agreementData.description || '';
+
+  if (editModal) {
+    editModal.classList.remove('hidden');
+  }
+}
+
+// Setup add section popup
+async function setupAddSectionPopup() {
+  const addSectionButton = document.getElementById('add-section-button');
+  const addSectionModal = document.getElementById('add-section-modal');
+  const closeAddSectionPopup = document.getElementById('close-add-section-popup');
+  const cancelAddSectionPopup = document.getElementById('cancel-add-section-popup');
+  const addSectionForm = document.getElementById('add-section-form');
+
+  function showPopup() {
+    if (addSectionModal) {
+      addSectionModal.classList.remove('hidden');
+    }
+  }
+
+  function hidePopup() {
+    if (addSectionModal) {
+      addSectionModal.classList.add('hidden');
+    }
+    if (addSectionForm) {
+      addSectionForm.reset();
+    }
+  }
+
+  if (addSectionButton) {
+    addSectionButton.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showPopup();
+    });
+  }
+
+  if (closeAddSectionPopup) {
+    closeAddSectionPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  if (cancelAddSectionPopup) {
+    cancelAddSectionPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  // Close modal when clicking outside
+  if (addSectionModal) {
+    addSectionModal.addEventListener('click', (e) => {
+      if (e.target === addSectionModal) {
+        hidePopup();
+      }
+    });
+  }
+
+  // Handle form submission
+  if (addSectionForm) {
+    addSectionForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const title = document.getElementById('section-title').value.trim();
+      const description = document.getElementById('section-description').value.trim();
+
+      if (!title || !description) {
+        alert('Please fill in all required fields (Title and Description).');
+        return;
+      }
+
+      try {
+        const response = await fetchWithAuth('/api/agreements/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title,
+            description,
+          }),
+        });
+
+        if (response && response.ok) {
+          hidePopup();
+          await loadAgreementsData();
+        } else {
+          const errorData = await response.json();
+          alert(`Error creating section: ${errorData.error || 'Unknown error'}`);
+        }
+      } catch (error) {
+        console.error('Error creating section:', error);
+        alert('Failed to create section. Please try again.');
+      }
+    });
+  }
+}
+
+// Setup edit section popup
+async function setupEditSectionPopup() {
+  const editSectionModal = document.getElementById('edit-section-modal');
+  const closeEditSectionPopup = document.getElementById('close-edit-section-popup');
+  const cancelEditSectionPopup = document.getElementById('cancel-edit-section-popup');
+  const editSectionForm = document.getElementById('edit-section-form');
+
+  function hidePopup() {
+    if (editSectionModal) {
+      editSectionModal.classList.add('hidden');
+    }
+    if (editSectionForm) {
+      editSectionForm.reset();
+    }
+  }
+
+  if (closeEditSectionPopup) {
+    closeEditSectionPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  if (cancelEditSectionPopup) {
+    cancelEditSectionPopup.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      hidePopup();
+    });
+  }
+
+  // Close modal when clicking outside
+  if (editSectionModal) {
+    editSectionModal.addEventListener('click', (e) => {
+      if (e.target === editSectionModal) {
+        hidePopup();
+      }
+    });
+  }
+
+  // Handle form submission
+  if (editSectionForm) {
+    editSectionForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const sectionId = document.getElementById('edit-section-id').value;
+      const title = document.getElementById('edit-section-title').value.trim();
+      const description = document.getElementById('edit-section-description').value.trim();
+
+      if (!title || !description) {
+        alert('Please fill in all required fields (Title and Description).');
+        return;
+      }
+
+      try {
+        const response = await fetchWithAuth(`/api/agreements/${sectionId}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            title,
+            description,
+          }),
+        });
+
+        if (response && response.ok) {
+          hidePopup();
+          await loadAgreementsData();
+        } else {
+          const errorData = await response.json();
+          alert(`Error updating section: ${errorData.error || 'Unknown error'}`);
+        }
+      } catch (error) {
+        console.error('Error updating section:', error);
+        alert('Failed to update section. Please try again.');
+      }
+    });
+  }
+}
+
 // Load data when page loads
 document.addEventListener('DOMContentLoaded', async () => {
   await loadAgreementsData();
+  await setupAddSectionPopup();
+  await setupEditSectionPopup();
 });
 

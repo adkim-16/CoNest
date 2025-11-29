@@ -233,9 +233,63 @@
               <p id="confirm-password-error" class="hidden text-xs text-red-600 mt-1"></p>
             </div>
 
+            <!-- Household Selection -->
+            <div class="border-t border-gray-200 pt-4 mt-4">
+              <label class="text-sm font-medium text-gray-700 mb-3 block">Household Setup</label>
+              
+              <div class="space-y-3">
+                <div class="flex items-center space-x-2">
+                  <input
+                    type="radio"
+                    id="create-household"
+                    name="household-option"
+                    value="create"
+                    checked
+                    class="w-4 h-4 text-black border-gray-300 focus:ring-black"
+                  />
+                  <label for="create-household" class="text-sm text-gray-700 cursor-pointer">
+                    Create New Household
+                  </label>
+                </div>
+                
+                <div id="create-household-fields" class="ml-6">
+                  <input
+                    id="household-name-input"
+                    type="text"
+                    placeholder="Enter household name"
+                    class="w-full border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                  />
+                  <p id="household-name-error" class="hidden text-xs text-red-600 mt-1"></p>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                  <input
+                    type="radio"
+                    id="join-household"
+                    name="household-option"
+                    value="join"
+                    class="w-4 h-4 text-black border-gray-300 focus:ring-black"
+                  />
+                  <label for="join-household" class="text-sm text-gray-700 cursor-pointer">
+                    Join Existing Household
+                  </label>
+                </div>
+                
+                <div id="join-household-fields" class="ml-6 hidden">
+                  <input
+                    id="invite-code-input"
+                    type="text"
+                    placeholder="Enter invite code"
+                    class="w-full border border-gray-300 rounded-md py-2 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-black"
+                  />
+                  <p id="invite-code-error" class="hidden text-xs text-red-600 mt-1"></p>
+                </div>
+              </div>
+            </div>
+
             <button
               type="submit"
-              class="block w-full bg-black text-white py-2 rounded-md hover:bg-gray-800 transition text-center"
+              class="block w-full bg-black text-white py-2 rounded-md hover:bg-gray-800 transition text-center mt-4"
             >
               Create Account
             </button>

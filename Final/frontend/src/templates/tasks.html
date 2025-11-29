@@ -90,6 +90,8 @@
           </p>
         </div>
         <button
+          id="add-task-button"
+          type="button"
           class="flex items-center space-x-2 bg-black text-white py-2 px-4 rounded-md hover:bg-gray-800 transition"
         >
           <img
@@ -153,6 +155,235 @@
         </div>
       </div>
     </main>
+
+    <!-- Add Task Modal -->
+    <div
+      id="add-task-modal"
+      class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl shadow-lg modal-card p-6">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">Add New Task</h3>
+            <p class="text-xs text-gray-500 mt-1">Create a new task and assign it to a roommate</p>
+          </div>
+          <button id="close-task-popup" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+        </div>
+
+        <form id="add-task-form" class="space-y-4 mt-2">
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="task-title">Task Title <span class="text-red-500">*</span></label>
+            <input
+              id="task-title"
+              name="task-title"
+              type="text"
+              placeholder="Enter task title"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="task-description">Description <span class="text-red-500">*</span></label>
+            <textarea
+              id="task-description"
+              name="task-description"
+              rows="3"
+              placeholder="Enter task description"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            ></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="assign-to-task">Assign To <span class="text-red-500">*</span></label>
+            <select
+              id="assign-to-task"
+              name="assign-to-task"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            >
+              <option value="">Select a household member...</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="task-priority">Priority <span class="text-red-500">*</span></label>
+            <select
+              id="task-priority"
+              name="task-priority"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            >
+              <option value="">Select priority...</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="task-due-date">Due Date <span class="text-gray-400">(optional)</span></label>
+            <input
+              id="task-due-date"
+              name="task-due-date"
+              type="date"
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div class="flex items-center justify-end space-x-3 pt-2">
+            <button
+              type="button"
+              id="cancel-task-popup"
+              class="px-4 py-2 text-sm border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 text-sm bg-black text-white rounded-md hover:bg-gray-800"
+            >
+              Add Task
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div
+      id="edit-task-modal"
+      class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl shadow-lg modal-card p-6">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">Edit Task</h3>
+            <p class="text-xs text-gray-500 mt-1">Update task information</p>
+          </div>
+          <button id="close-edit-task-popup" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+        </div>
+
+        <form id="edit-task-form" class="space-y-4 mt-2">
+          <input type="hidden" id="edit-task-id" name="edit-task-id" />
+          <input type="hidden" id="edit-task-created-by" name="edit-task-created-by" />
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="edit-task-title">Task Title <span class="text-red-500">*</span></label>
+            <input
+              id="edit-task-title"
+              name="edit-task-title"
+              type="text"
+              placeholder="Enter task title"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="edit-task-description">Description <span class="text-red-500">*</span></label>
+            <textarea
+              id="edit-task-description"
+              name="edit-task-description"
+              rows="3"
+              placeholder="Enter task description"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            ></textarea>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="edit-assign-to-task">Assign To <span class="text-red-500">*</span></label>
+            <select
+              id="edit-assign-to-task"
+              name="edit-assign-to-task"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            >
+              <option value="">Select a household member...</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="edit-task-due-date">Due Date <span class="text-gray-400">(optional)</span></label>
+            <input
+              id="edit-task-due-date"
+              name="edit-task-due-date"
+              type="date"
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            />
+          </div>
+
+          <div class="flex items-center justify-end space-x-3 pt-2">
+            <button
+              type="button"
+              id="cancel-edit-task-popup"
+              class="px-4 py-2 text-sm border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 text-sm bg-black text-white rounded-md hover:bg-gray-800"
+            >
+              Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Update Status Modal -->
+    <div
+      id="update-status-modal"
+      class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50 hidden"
+    >
+      <div class="bg-white rounded-xl shadow-lg modal-card p-6">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h3 class="text-lg font-semibold text-gray-900">Update Task Status</h3>
+            <p class="text-xs text-gray-500 mt-1">Change the status of this task</p>
+          </div>
+          <button id="close-update-status-popup" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+        </div>
+
+        <form id="update-status-form" class="space-y-4 mt-2">
+          <input type="hidden" id="update-status-task-id" name="update-status-task-id" />
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700" for="task-status-select">Status <span class="text-red-500">*</span></label>
+            <select
+              id="task-status-select"
+              name="task-status-select"
+              required
+              class="mt-1 w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+            >
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-end space-x-3 pt-2">
+            <button
+              type="button"
+              id="cancel-update-status-popup"
+              class="px-4 py-2 text-sm border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 text-sm bg-black text-white rounded-md hover:bg-gray-800"
+            >
+              Update Status
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script src="/static/js/auth.js"></script>
     <script src="/static/js/common.js"></script>
     <script src="/static/js/tasks.js"></script>

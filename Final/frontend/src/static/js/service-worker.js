@@ -2,17 +2,8 @@
 const CACHE_NAME = 'conest-v1';
 const OFFLINE_PAGE = '/offline.html';
 
-// Assets to cache on install
+// Static assets to cache on install (HTML pages are cached dynamically when visited)
 const STATIC_ASSETS = [
-  '/',
-  '/dashboard',
-  '/chores',
-  '/bills',
-  '/supplies',
-  '/tasks',
-  '/agreements',
-  '/roommates',
-  '/register',
   '/offline.html',
   '/manifest.json',
   '/static/css/styles.css',
@@ -50,13 +41,35 @@ const STATIC_ASSETS = [
 
 // Install event - cache static assets
 self.addEventListener('install', (event) => {
+  console.log('[Service Worker] 🔧 Installing service worker...');
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS).catch((err) => {
-        console.warn('[Service Worker] Some assets failed to cache:', err);
+      console.log(`[Service Worker] 📦 Caching ${STATIC_ASSETS.length} static assets`);
+      return cache.addAll(STATIC_ASSETS).then(() => {
+        console.log('[Service Worker] ✅ All static assets cached successfully');
+        // Verify icons were cached
+        return Promise.all([
+          cache.match('/static/img/icon-192.png'),
+          cache.match('/static/img/icon-512.png')
+        ]).then(([icon192, icon512]) => {
+          if (icon192) {
+            console.log('[Service Worker] ✅ icon-192.png cached');
+          } else {
+            console.warn('[Service Worker] ⚠️ icon-192.png NOT cached');
+          }
+          if (icon512) {
+            console.log('[Service Worker] ✅ icon-512.png cached');
+          } else {
+            console.warn('[Service Worker] ⚠️ icon-512.png NOT cached');
+          }
+        });
+      }).catch((err) => {
+        console.error('[Service Worker] ❌ Error caching assets:', err);
         // Continue even if some assets fail
         return Promise.resolve();
       });
+    }).then(() => {
+      console.log('[Service Worker] ✅ Service worker installed successfully');
     })
   );
   // Force the waiting service worker to become the active service worker
@@ -65,8 +78,13 @@ self.addEventListener('install', (event) => {
 
 // Activate event - clean up old caches
 self.addEventListener('activate', (event) => {
+  console.log('[Service Worker] 🚀 Activating service worker...');
   event.waitUntil(
     caches.keys().then((cacheNames) => {
+      const oldCaches = cacheNames.filter(name => name !== CACHE_NAME);
+      if (oldCaches.length > 0) {
+        console.log(`[Service Worker] 🗑️ Cleaning up ${oldCaches.length} old cache(s)`);
+      }
       return Promise.all(
         cacheNames.map((cacheName) => {
           if (cacheName !== CACHE_NAME) {
@@ -74,6 +92,8 @@ self.addEventListener('activate', (event) => {
           }
         })
       );
+    }).then(() => {
+      console.log('[Service Worker] ✅ Service worker activated');
     })
   );
   // Take control of all pages immediately
@@ -83,9 +103,10 @@ self.addEventListener('activate', (event) => {
 // Periodic Background Sync event - sync offline queue and refresh cache (Phase 4)
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'sync-offline-queue') {
+    console.log('[Service Worker] ⏰ Periodic background sync triggered');
     event.waitUntil(
       syncOfflineQueueInWorker().catch((error) => {
-        console.error('[Service Worker] Periodic sync failed:', error);
+        console.error('[Service Worker] ❌ Periodic sync failed:', error);
       })
     );
   }
@@ -94,8 +115,10 @@ self.addEventListener('periodicsync', (event) => {
 // Sync offline queue from service worker context
 async function syncOfflineQueueInWorker() {
   try {
+    console.log('[Service Worker] 🔄 Starting periodic sync...');
     // Get all clients (open tabs/windows)
     const clients = await self.clients.matchAll();
+    console.log(`[Service Worker] 📡 Sending sync message to ${clients.length} client(s)`);
     
     // Send message to clients to sync offline queue
     // The client-side sync manager will handle the actual sync
@@ -108,8 +131,9 @@ async function syncOfflineQueueInWorker() {
 
     // Also refresh cached data for common endpoints
     await refreshCachedData();
+    console.log('[Service Worker] ✅ Periodic sync completed');
   } catch (error) {
-    console.error('[Service Worker] Periodic sync error:', error);
+    console.error('[Service Worker] ❌ Periodic sync error:', error);
     throw error;
   }
 }
@@ -144,10 +168,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Log all intercepted requests for debugging
+  console.log(`[Service Worker] 🔍 Intercepted request: ${request.url} (mode: ${request.mode})`);
+
   event.respondWith(
-    caches.match(request).then((cachedResponse) => {
+    // Try cache first with flexible matching
+    caches.match(request, {ignoreSearch: true, ignoreVary: true}).then((cachedResponse) => {
       // Return cached version if available
       if (cachedResponse) {
+        console.log(`[Service Worker] ✅ Serving from cache: ${request.url}`);
         return cachedResponse;
       }
 
@@ -162,26 +191,68 @@ self.addEventListener('fetch', (event) => {
           // Clone the response for caching
           const responseToCache = response.clone();
 
-          // Cache successful responses
+          // Cache successful responses (including HTML pages when visited)
+          // Use the URL as the key for more reliable matching
           caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, responseToCache);
+            // Create a new request with just the URL to ensure consistent caching
+            const cacheRequest = new Request(url.href, {
+              method: request.method,
+              headers: request.headers,
+              mode: request.mode,
+              credentials: request.credentials,
+              cache: request.cache,
+              redirect: request.redirect,
+              referrer: request.referrer,
+              integrity: request.integrity
+            });
+            cache.put(cacheRequest, responseToCache);
+            console.log(`[Service Worker] 💾 Cached: ${url.href}`);
           });
 
           return response;
         })
         .catch(() => {
-          // Network failed - check if it's a navigation request
-          if (request.mode === 'navigate') {
-            // Return offline page for navigation requests
-            return caches.match(OFFLINE_PAGE);
-          }
-          // For other requests, return a basic offline response
-          return new Response('Offline', {
-            status: 503,
-            statusText: 'Service Unavailable',
-            headers: new Headers({
-              'Content-Type': 'text/plain',
-            }),
+          // Network failed - try to find in cache with multiple strategies
+          return caches.open(CACHE_NAME).then((cache) => {
+            // First, try exact match
+            return cache.match(request).then((cachedResponse) => {
+              if (cachedResponse) {
+                console.log(`[Service Worker] ✅ Found cached resource (exact match): ${request.url}`);
+                return cachedResponse;
+              }
+              
+              // Try matching by URL only (ignore search params and headers)
+              return cache.match(url.href, {ignoreSearch: true, ignoreVary: true}).then((cachedResponse) => {
+                if (cachedResponse) {
+                  console.log(`[Service Worker] ✅ Found cached resource (URL match): ${url.href}`);
+                  return cachedResponse;
+                }
+                
+                // Try matching just the pathname
+                return cache.match(url.pathname, {ignoreSearch: true, ignoreVary: true}).then((cachedResponse) => {
+                  if (cachedResponse) {
+                    console.log(`[Service Worker] ✅ Found cached resource (pathname match): ${url.pathname}`);
+                    return cachedResponse;
+                  }
+                  
+                  // For navigation requests, show offline page
+                  if (request.mode === 'navigate') {
+                    console.log(`[Service Worker] ⚠️ No cached page found for: ${request.url}, showing offline page`);
+                    return caches.match(OFFLINE_PAGE);
+                  }
+                  
+                  // For other requests (images, CSS, JS), return a basic offline response
+                  console.log(`[Service Worker] ⚠️ No cached resource found for: ${request.url}`);
+                  return new Response('Offline', {
+                    status: 503,
+                    statusText: 'Service Unavailable',
+                    headers: new Headers({
+                      'Content-Type': 'text/plain',
+                    }),
+                  });
+                });
+              });
+            });
           });
         });
     })

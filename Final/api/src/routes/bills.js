@@ -108,21 +108,31 @@ router.get("/", authenticateToken, async (req, res) => {
       const share = relatedPayments.map((p) => ({
         name: p.username,
         amount: Number(p.amount_owed),
-        paid: p.paid,
+        paid: !!p.paid,
         amountPaid: Number(p.amount_paid),
       }));
 
-      const paidByEntry = relatedPayments.find((p) => p.paid);
-      const paidBy = paidByEntry ? paidByEntry.username : null;
+      const anyPaid = relatedPayments.some((p) => p.paid);
+      const allPaid =
+        relatedPayments.length > 0 && relatedPayments.every((p) => p.paid);
+
+      // For display, list all users who have paid their share
+      const paidByNames = relatedPayments
+        .filter((p) => p.paid)
+        .map((p) => p.username);
+      const paidBy = paidByNames.length > 0 ? paidByNames.join(", ") : null;
 
       // Get current user's share for this bill
       const currentUserShare = relatedPayments.find(
         (p) => p.user_id === req.user.id
       );
 
-      // Calculate status based on due date and payment status
+      // Calculate overall bill status
+      // - "Paid" only when *all* participants have paid
+      // - "Overdue" if there is at least one unpaid share and due date has passed
+      // - otherwise "Pending"
       let status = "Pending";
-      if (paidByEntry) {
+      if (allPaid) {
         status = "Paid";
       } else if (b.due_date) {
         const dueDate = new Date(b.due_date);
@@ -141,7 +151,7 @@ router.get("/", authenticateToken, async (req, res) => {
         total: Number(b.amount),
         paidBy,
         deadline: b.due_date ? b.due_date.toISOString().split("T")[0] : null,
-        status: status,
+        status,
         split,
         share,
         yourShare: currentUserShare ? Number(currentUserShare.amount_owed) : 0,
@@ -259,6 +269,68 @@ router.post("/", authenticateToken, async (req, res) => {
     if (err.message) {
       return res.status(400).json({ error: err.message });
     }
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
+// POST /bills/:id/pay - mark the current user's share as fully paid
+router.post("/:id/pay", authenticateToken, async (req, res) => {
+  const billId = Number(req.params.id);
+  if (!Number.isInteger(billId) || billId <= 0) {
+    return res.status(400).json({ error: "invalid bill id" });
+  }
+
+  try {
+    // Get current user's household
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "user is not in a household" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Find this user's payment row for the bill, ensuring the bill is in the same household
+    const payments = await db.query(
+      `SELECT bp.id, bp.amount_owed, bp.amount_paid
+       FROM bill_payments bp
+       JOIN bills b ON bp.bill_id = b.id
+       WHERE bp.bill_id = ?
+         AND bp.user_id = ?
+         AND b.household_id = ?
+       LIMIT 1`,
+      [billId, req.user.id, householdId]
+    );
+
+    if (payments.length === 0) {
+      return res.status(404).json({ error: "payment record not found for this user" });
+    }
+
+    const payment = payments[0];
+
+    // Mark this user's share as fully paid
+    await db.query(
+      `UPDATE bill_payments
+       SET amount_paid = amount_owed,
+           paid = TRUE,
+           date_paid = NOW()
+       WHERE id = ?`,
+      [payment.id]
+    );
+
+    return res.json({
+      message: "share marked as paid",
+      billId,
+      userId: req.user.id,
+    });
+  } catch (err) {
+    console.error("Mark bill share paid error:", err);
     res.status(500).json({ error: "internal server error" });
   }
 });
@@ -415,34 +487,27 @@ router.get("/summary", authenticateToken, async (req, res) => {
 
     const totalMonthlyBills = monthlyBills[0]?.total ? Number(monthlyBills[0].total) : 0;
 
-    // Calculate what the current user owes (sum of amount_owed - amount_paid for unpaid bills)
-    // Exclude bills where at least one person has paid (bills with status "Paid")
+    // Calculate what the current user still owes: sum of (amount_owed - amount_paid)
+    // for their own unpaid shares, regardless of what others have paid
     const userOwed = await db.query(
       `SELECT SUM(bp.amount_owed - bp.amount_paid) as total_owed
        FROM bill_payments bp
        JOIN bills b ON bp.bill_id = b.id
        WHERE b.household_id = ?
          AND bp.user_id = ?
-         AND bp.paid = FALSE
-         AND NOT EXISTS (
-           SELECT 1 
-           FROM bill_payments bp2 
-           WHERE bp2.bill_id = b.id 
-           AND bp2.paid = TRUE
-         )`,
+         AND bp.paid = FALSE`,
       [householdId, req.user.id]
     );
 
     const youOwe = userOwed[0]?.total_owed ? Number(userOwed[0].total_owed) : 0;
 
     // Count pending bills (bills that are not fully paid and not overdue)
-    // A bill is pending if no one has paid it yet
     const pendingBills = await db.query(
       `SELECT COUNT(DISTINCT b.id) as count
        FROM bills b
-       LEFT JOIN bill_payments bp ON b.id = bp.bill_id AND bp.paid = TRUE
+       JOIN bill_payments bp ON b.id = bp.bill_id
        WHERE b.household_id = ?
-         AND bp.id IS NULL
+         AND bp.paid = FALSE
          AND (b.due_date IS NULL OR b.due_date >= CURDATE())`,
       [householdId]
     );
@@ -489,24 +554,15 @@ router.get("/roommate-balances", authenticateToken, async (req, res) => {
     );
 
     // Calculate outstanding balance for each member (what they still owe)
-    // Only include bills that are not marked as paid (exclude bills where at least one person has paid)
     const balances = await Promise.all(
       members.map(async (member) => {
-        // Total outstanding amount they owe (sum of amount_owed - amount_paid for unpaid bills)
-        // Exclude bills where at least one person has paid (bills with status "Paid")
         const owedResult = await db.query(
           `SELECT SUM(bp.amount_owed - bp.amount_paid) as total_owed
            FROM bill_payments bp
            JOIN bills b ON bp.bill_id = b.id
            WHERE b.household_id = ?
              AND bp.user_id = ?
-             AND bp.paid = FALSE
-             AND NOT EXISTS (
-               SELECT 1 
-               FROM bill_payments bp2 
-               WHERE bp2.bill_id = b.id 
-               AND bp2.paid = TRUE
-             )`,
+             AND bp.paid = FALSE`,
           [householdId, member.id]
         );
 
@@ -520,7 +576,7 @@ router.get("/roommate-balances", authenticateToken, async (req, res) => {
           id: member.id,
           username: member.username,
           name: memberName,
-          outstanding: outstanding,
+          outstanding,
         };
       })
     );

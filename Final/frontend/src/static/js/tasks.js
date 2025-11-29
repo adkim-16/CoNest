@@ -222,83 +222,95 @@ async function loadTasksData() {
 
 // Show edit task popup
 async function showEditTaskPopup(taskData) {
-  const editPopup = document.getElementById('editTaskPopup');
+  const editModal = document.getElementById('edit-task-modal');
   const editTaskId = document.getElementById('edit-task-id');
   const editTaskTitle = document.getElementById('edit-task-title');
   const editTaskDescription = document.getElementById('edit-task-description');
   const editAssignTo = document.getElementById('edit-assign-to-task');
-  const editPriority = document.getElementById('edit-task-priority');
   const editDueDate = document.getElementById('edit-task-due-date');
   const editCreatedBy = document.getElementById('edit-task-created-by');
   
-  // Store current status for later use
-  editPopup.setAttribute('data-current-status', taskData.status || 'Pending');
+  // Store current status and priority for later use
+  if (editModal) {
+    editModal.setAttribute('data-current-status', taskData.status || 'Pending');
+    editModal.setAttribute('data-current-priority', taskData.priority || 'medium priority');
+  }
 
   // Populate form with task data
-  editTaskId.value = taskData.id;
-  editTaskTitle.value = taskData.title || '';
-  editTaskDescription.value = taskData.description || '';
-  editPriority.value = taskData.priority || 'medium priority';
-  editDueDate.value = taskData.deadline || '';
-  editCreatedBy.value = taskData.createdBy || '';
+  if (editTaskId) editTaskId.value = taskData.id;
+  if (editTaskTitle) editTaskTitle.value = taskData.title || '';
+  if (editTaskDescription) editTaskDescription.value = taskData.description || '';
+  if (editDueDate) {
+    editDueDate.value = taskData.deadline || '';
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    editDueDate.setAttribute('min', today);
+  }
+  if (editCreatedBy) editCreatedBy.value = taskData.createdBy || '';
 
   // Populate assign to dropdown
   try {
     const householdData = await getHouseholdMembers();
     const householdMembers = householdData.members || [];
     
-    editAssignTo.innerHTML = '<option value="">Select a household member...</option>';
-    householdMembers.forEach((member) => {
-      const memberName = member.firstName 
-        ? `${member.firstName} ${member.lastName || ''}`.trim() 
-        : member.username;
-      const option = document.createElement('option');
-      option.value = member.username;
-      option.textContent = memberName;
-      if (member.username === taskData.assignedTo) {
-        option.selected = true;
-      }
-      editAssignTo.appendChild(option);
-    });
+    if (editAssignTo) {
+      editAssignTo.innerHTML = '<option value="">Select a household member...</option>';
+      householdMembers.forEach((member) => {
+        const memberName = member.firstName 
+          ? `${member.firstName} ${member.lastName || ''}`.trim() 
+          : member.username;
+        const option = document.createElement('option');
+        option.value = member.username;
+        option.textContent = memberName;
+        if (member.username === taskData.assignedTo) {
+          option.selected = true;
+        }
+        editAssignTo.appendChild(option);
+      });
+    }
   } catch (error) {
     console.error('Error loading household members:', error);
   }
 
-  // Set minimum date to today
-  const today = new Date().toISOString().split('T')[0];
-  editDueDate.setAttribute('min', today);
-
-  // Show popup
-  editPopup.classList.add('show');
+  // Show modal
+  if (editModal) {
+    editModal.classList.remove('hidden');
+  }
 }
 
 // Show update status popup
 function showUpdateStatusPopup(taskId, currentStatus) {
-  const statusPopup = document.getElementById('updateStatusPopup');
+  const statusModal = document.getElementById('update-status-modal');
   const statusTaskId = document.getElementById('update-status-task-id');
   const statusSelect = document.getElementById('task-status-select');
 
   // Set task ID
-  statusTaskId.value = taskId;
+  if (statusTaskId) statusTaskId.value = taskId;
   
   // Set current status
-  statusSelect.value = currentStatus || 'Pending';
+  if (statusSelect) statusSelect.value = currentStatus || 'Pending';
 
-  // Show popup
-  statusPopup.classList.add('show');
+  // Show modal
+  if (statusModal) {
+    statusModal.classList.remove('hidden');
+  }
 }
 
 // Setup edit task popup
 async function setupEditTaskPopup() {
-  const editPopup = document.getElementById('editTaskPopup');
+  const editModal = document.getElementById('edit-task-modal');
   const closeEditPopup = document.getElementById('close-edit-task-popup');
   const cancelEditPopup = document.getElementById('cancel-edit-task-popup');
   const editTaskForm = document.getElementById('edit-task-form');
 
   // Hide popup
   function hidePopup() {
-    editPopup.classList.remove('show');
-    editTaskForm.reset();
+    if (editModal) {
+      editModal.classList.add('hidden');
+    }
+    if (editTaskForm) {
+      editTaskForm.reset();
+    }
   }
 
   // Event listeners
@@ -318,15 +330,15 @@ async function setupEditTaskPopup() {
     });
   }
 
-  // Close popup when clicking outside
-  document.addEventListener('click', (e) => {
-    if (editPopup && editPopup.classList.contains('show')) {
-      const popupContent = editPopup.querySelector('.popup-content');
-      if (popupContent && !popupContent.contains(e.target)) {
+  // Close modal when clicking outside the modal content or on the backdrop
+  if (editModal) {
+    editModal.addEventListener('click', (e) => {
+      // If clicking directly on the modal backdrop (not on the modal card)
+      if (e.target === editModal) {
         hidePopup();
       }
-    }
-  });
+    });
+  }
 
   // Handle form submission
   if (editTaskForm) {
@@ -337,16 +349,19 @@ async function setupEditTaskPopup() {
       const taskTitle = document.getElementById('edit-task-title').value.trim();
       const taskDescription = document.getElementById('edit-task-description').value.trim();
       const assignTo = document.getElementById('edit-assign-to-task').value;
-      const priority = document.getElementById('edit-task-priority').value;
       const dueDate = document.getElementById('edit-task-due-date').value;
       const createdBy = document.getElementById('edit-task-created-by').value;
 
-      if (!taskTitle || !assignTo || !priority) {
-        alert('Please fill in all required fields (Task Title, Assign To, and Priority).');
+      if (!taskTitle || !taskDescription || !assignTo) {
+        alert('Please fill in all required fields (Task Title, Description, and Assign To).');
         return;
       }
 
       try {
+        // Get current priority and status from modal data attributes
+        const currentPriority = editModal ? editModal.getAttribute('data-current-priority') || 'medium priority' : 'medium priority';
+        const currentStatus = editModal ? editModal.getAttribute('data-current-status') || 'Pending' : 'Pending';
+
         const response = await fetchWithAuth(`/api/tasks/${taskId}`, {
           method: 'PUT',
           headers: {
@@ -356,10 +371,10 @@ async function setupEditTaskPopup() {
             title: taskTitle,
             description: taskDescription || null,
             assignedTo: assignTo,
-            priority: priority,
+            priority: currentPriority, // Preserve existing priority
             deadline: dueDate || null,
             createdBy: createdBy || null,
-            status: editPopup.getAttribute('data-current-status') || 'Pending', // Preserve current status
+            status: currentStatus, // Preserve current status
           }),
         });
 
@@ -382,15 +397,19 @@ async function setupEditTaskPopup() {
 
 // Setup update status popup
 function setupUpdateStatusPopup() {
-  const statusPopup = document.getElementById('updateStatusPopup');
+  const statusModal = document.getElementById('update-status-modal');
   const closeStatusPopup = document.getElementById('close-update-status-popup');
   const cancelStatusPopup = document.getElementById('cancel-update-status-popup');
   const updateStatusForm = document.getElementById('update-status-form');
 
   // Hide popup
   function hidePopup() {
-    statusPopup.classList.remove('show');
-    updateStatusForm.reset();
+    if (statusModal) {
+      statusModal.classList.add('hidden');
+    }
+    if (updateStatusForm) {
+      updateStatusForm.reset();
+    }
   }
 
   // Event listeners
@@ -410,15 +429,15 @@ function setupUpdateStatusPopup() {
     });
   }
 
-  // Close popup when clicking outside
-  document.addEventListener('click', (e) => {
-    if (statusPopup && statusPopup.classList.contains('show')) {
-      const popupContent = statusPopup.querySelector('.popup-content');
-      if (popupContent && !popupContent.contains(e.target)) {
+  // Close modal when clicking outside the modal content or on the backdrop
+  if (statusModal) {
+    statusModal.addEventListener('click', (e) => {
+      // If clicking directly on the modal backdrop (not on the modal card)
+      if (e.target === statusModal) {
         hidePopup();
       }
-    }
-  });
+    });
+  }
 
   // Handle form submission
   if (updateStatusForm) {
@@ -486,7 +505,7 @@ function setupUpdateStatusPopup() {
 // Setup add task popup
 async function setupAddTaskPopup() {
   const addTaskButton = document.getElementById('add-task-button');
-  const addTaskPopup = document.getElementById('addTaskPopup');
+  const addTaskModal = document.getElementById('add-task-modal');
   const closeTaskPopup = document.getElementById('close-task-popup');
   const cancelTaskPopup = document.getElementById('cancel-task-popup');
   const addTaskForm = document.getElementById('add-task-form');
@@ -526,22 +545,34 @@ async function setupAddTaskPopup() {
     
     // Set minimum date to today (optional field, but if filled, should be today or later)
     const today = new Date().toISOString().split('T')[0];
-    document.getElementById('task-due-date').setAttribute('min', today);
+    const dueDateInput = document.getElementById('task-due-date');
+    if (dueDateInput) {
+      dueDateInput.setAttribute('min', today);
+    }
     
     // Reset form
     addTaskForm.reset();
     
     // Set default priority to medium
-    document.getElementById('task-priority').value = 'medium priority';
+    const prioritySelect = document.getElementById('task-priority');
+    if (prioritySelect) {
+      prioritySelect.value = 'medium';
+    }
     
     // Show popup
-    addTaskPopup.classList.add('show');
+    if (addTaskModal) {
+      addTaskModal.classList.remove('hidden');
+    }
   }
 
   // Hide popup
   function hidePopup() {
-    addTaskPopup.classList.remove('show');
-    addTaskForm.reset();
+    if (addTaskModal) {
+      addTaskModal.classList.add('hidden');
+    }
+    if (addTaskForm) {
+      addTaskForm.reset();
+    }
   }
 
   // Event listeners
@@ -569,19 +600,15 @@ async function setupAddTaskPopup() {
     });
   }
 
-  // Close popup when clicking outside the popup content
-  document.addEventListener('click', (e) => {
-    if (addTaskPopup && addTaskPopup.classList.contains('show')) {
-      const popupContent = addTaskPopup.querySelector('.popup-content');
-      // Close if clicking outside the popup content area
-      // but not if clicking the button that opens it or any form elements
-      if (popupContent && !popupContent.contains(e.target) &&
-          e.target !== addTaskButton && !addTaskButton.contains(e.target) &&
-          !addTaskForm.contains(e.target)) {
+  // Close modal when clicking outside the modal content or on the backdrop
+  if (addTaskModal) {
+    addTaskModal.addEventListener('click', (e) => {
+      // If clicking directly on the modal backdrop (not on the modal card)
+      if (e.target === addTaskModal) {
         hidePopup();
       }
-    }
-  });
+    });
+  }
 
   // Handle form submission
   if (addTaskForm) {
@@ -594,8 +621,8 @@ async function setupAddTaskPopup() {
       const priority = document.getElementById('task-priority').value;
       const dueDate = document.getElementById('task-due-date').value;
 
-      if (!taskTitle || !assignTo || !priority) {
-        alert('Please fill in all required fields (Task Title, Assign To, and Priority).');
+      if (!taskTitle || !taskDescription || !assignTo || !priority) {
+        alert('Please fill in all required fields (Task Title, Description, Assign To, and Priority).');
         return;
       }
 

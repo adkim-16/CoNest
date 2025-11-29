@@ -54,6 +54,10 @@
   // Store API response in cache
   window.cacheResponse = async function(url, data) {
     try {
+      // Ensure cache is initialized
+      if (!db) {
+        await window.initCache();
+      }
       const database = getDB();
       const transaction = database.transaction([STORE_NAME], 'readwrite');
       const store = transaction.objectStore(STORE_NAME);
@@ -80,6 +84,10 @@
   // Get cached response
   window.getCachedResponse = async function(url) {
     try {
+      // Ensure cache is initialized
+      if (!db) {
+        await window.initCache();
+      }
       const database = getDB();
       const transaction = database.transaction([STORE_NAME], 'readonly');
       const store = transaction.objectStore(STORE_NAME);
@@ -117,6 +125,10 @@
   // Clear all cache
   window.clearCache = async function() {
     try {
+      // Ensure cache is initialized
+      if (!db) {
+        await window.initCache();
+      }
       const database = getDB();
       const transaction = database.transaction([STORE_NAME], 'readwrite');
       const store = transaction.objectStore(STORE_NAME);
@@ -137,6 +149,10 @@
   // Add operation to offline queue (Phase 2)
   window.addToOfflineQueue = async function(method, url, data, headers = {}) {
     try {
+      // Ensure cache is initialized
+      if (!db) {
+        await window.initCache();
+      }
       const database = getDB();
       const transaction = database.transaction([QUEUE_STORE_NAME], 'readwrite');
       const store = transaction.objectStore(QUEUE_STORE_NAME);
@@ -166,6 +182,10 @@
   // Get all items from offline queue
   window.getOfflineQueue = async function() {
     try {
+      // Ensure cache is initialized
+      if (!db) {
+        await window.initCache();
+      }
       const database = getDB();
       const transaction = database.transaction([QUEUE_STORE_NAME], 'readonly');
       const store = transaction.objectStore(QUEUE_STORE_NAME);
@@ -184,6 +204,10 @@
   // Remove item from offline queue
   window.removeFromOfflineQueue = async function(id) {
     try {
+      // Ensure cache is initialized
+      if (!db) {
+        await window.initCache();
+      }
       const database = getDB();
       const transaction = database.transaction([QUEUE_STORE_NAME], 'readwrite');
       const store = transaction.objectStore(QUEUE_STORE_NAME);
@@ -204,6 +228,10 @@
   // Update retry count for queue item
   window.updateQueueItemRetry = async function(id, retries) {
     try {
+      // Ensure cache is initialized
+      if (!db) {
+        await window.initCache();
+      }
       const database = getDB();
       const transaction = database.transaction([QUEUE_STORE_NAME], 'readwrite');
       const store = transaction.objectStore(QUEUE_STORE_NAME);
@@ -231,6 +259,10 @@
   // Get queue count
   window.getQueueCount = async function() {
     try {
+      // Ensure cache is initialized
+      if (!db) {
+        await window.initCache();
+      }
       const queue = await window.getOfflineQueue();
       return queue.length;
     } catch (error) {

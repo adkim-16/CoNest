@@ -25,6 +25,7 @@
 
       request.onsuccess = () => {
         db = request.result;
+        console.log('[Cache] ✅ Database initialized successfully');
         resolve(db);
       };
 
@@ -70,7 +71,10 @@
 
       await new Promise((resolve, reject) => {
         const request = store.put(cacheItem);
-        request.onsuccess = () => resolve();
+        request.onsuccess = () => {
+          console.log(`[Cache] ✅ Cached response for: ${url}`);
+          resolve();
+        };
         request.onerror = () => reject(request.error);
       });
 
@@ -97,6 +101,7 @@
         request.onsuccess = () => {
           const result = request.result;
           if (!result) {
+            console.log(`[Cache] ❌ No cached data found for: ${url}`);
             resolve(null);
             return;
           }
@@ -108,10 +113,13 @@
             const deleteTransaction = database.transaction([STORE_NAME], 'readwrite');
             const deleteStore = deleteTransaction.objectStore(STORE_NAME);
             deleteStore.delete(url);
+            console.log(`[Cache] ⏰ Cache expired for: ${url} (age: ${Math.round(age / 1000 / 60)} minutes)`);
             resolve(null);
             return;
           }
 
+          const ageMinutes = Math.round(age / 1000 / 60);
+          console.log(`[Cache] ✅ Retrieved cached response for: ${url} (age: ${ageMinutes} minutes)`);
           resolve(result.data);
         };
         request.onerror = () => reject(request.error);
@@ -168,7 +176,10 @@
 
       const id = await new Promise((resolve, reject) => {
         const request = store.add(queueItem);
-        request.onsuccess = () => resolve(request.result);
+        request.onsuccess = () => {
+          console.log(`[Queue] ✅ Queued ${method} request to ${url} (ID: ${request.result})`);
+          resolve(request.result);
+        };
         request.onerror = () => reject(request.error);
       });
 
@@ -192,7 +203,11 @@
 
       return new Promise((resolve, reject) => {
         const request = store.getAll();
-        request.onsuccess = () => resolve(request.result || []);
+        request.onsuccess = () => {
+          const queue = request.result || [];
+          console.log(`[Queue] 📋 Retrieved ${queue.length} item(s) from offline queue`);
+          resolve(queue);
+        };
         request.onerror = () => reject(request.error);
       });
     } catch (error) {
@@ -215,6 +230,7 @@
       await new Promise((resolve, reject) => {
         const request = store.delete(id);
         request.onsuccess = () => {
+          console.log(`[Queue] ✅ Removed item ${id} from queue`);
           resolve();
         };
         request.onerror = () => reject(request.error);
@@ -274,8 +290,9 @@
   window.addEventListener('load', async () => {
     try {
       await window.initCache();
+      console.log('[Cache] 🚀 Cache system ready');
     } catch (error) {
-      console.error('[Cache] Initialization failed:', error);
+      console.error('[Cache] ❌ Initialization failed:', error);
     }
   });
 })();

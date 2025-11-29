@@ -85,9 +85,12 @@ async function loadBillsData() {
             
             // Your share info
             const yourShare = bill.yourShare || 0;
+            const yourPaid = bill.yourPaid || 0;
+            const youArePaid = yourPaid >= yourShare && yourShare > 0;
             const paidByText = bill.paidBy 
               ? ` • Paid by: ${bill.paidBy}` 
               : '';
+            const yourStatusText = youArePaid ? 'Paid' : 'Unpaid';
             
             const billContent = document.createElement('div');
             billContent.innerHTML = `
@@ -99,14 +102,14 @@ async function loadBillsData() {
                 Total: $${bill.total.toFixed(2)} • Split between: ${splitList} • Due: ${dueDate}
               </p>
               <p class="text-xs text-gray-500">
-                Your share: $${yourShare.toFixed(2)}${paidByText}
+                Your share: $${yourShare.toFixed(2)} (${yourStatusText})${paidByText}
               </p>
             `;
             
             billDiv.appendChild(billContent);
             
-            // Add "Mark Paid" button if not paid
-            if (bill.status !== 'Paid') {
+            // Add "Mark Paid" button if this user's share is not yet paid
+            if (!youArePaid) {
               const markPaidBtn = document.createElement('button');
               markPaidBtn.className = 'text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100';
               markPaidBtn.textContent = 'Mark Paid';
@@ -220,20 +223,12 @@ async function markBillAsPaid(bill) {
       return;
     }
 
-    // Send PUT request to update bill status to Paid
-    const response = await fetchWithAuth(`/api/bills/${bill.id}`, {
-      method: 'PUT',
+    // Send request to mark only this user's share as paid
+    const response = await fetchWithAuth(`/api/bills/${bill.id}/pay`, {
+      method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        title: bill.title,
-        total: bill.total,
-        split: bill.split,
-        deadline: bill.deadline || null,
-        status: 'Paid',
-        paidBy: user.username,
-      }),
     });
 
     if (!response || !response.ok) {

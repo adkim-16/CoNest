@@ -7,6 +7,21 @@ const router = Router();
 // GET /agreements - fetch agreements from the database
 router.get("/", authenticateToken, async (req, res) => {
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({ data: [] });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     // Check and add missing columns to agreements table
     const columnsToAdd = [
       { name: 'title', definition: "VARCHAR(100) DEFAULT ''" }, // Allow NULL initially for existing rows
@@ -49,7 +64,7 @@ router.get("/", authenticateToken, async (req, res) => {
       WHERE a.household_id = ?
       ORDER BY a.id
       `,
-      [1]
+      [householdId]
     );
 
     const agreements = rows.map((row) => ({
@@ -96,12 +111,27 @@ router.post("/", authenticateToken, async (req, res) => {
   }
 
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     const result = await db.query(
       `
       INSERT INTO agreements (household_id, title, description, last_modified_by)
       VALUES (?, ?, ?, ?)
       `,
-      [1, title, description ?? null, req.user.id]
+      [householdId, title, description ?? null, req.user.id]
     );
 
     const newId = Number(result.insertId);
@@ -143,9 +173,24 @@ router.put("/:id", authenticateToken, async (req, res) => {
   }
 
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     const rows = await db.query(
       `SELECT id FROM agreements WHERE id = ? AND household_id = ? LIMIT 1`,
-      [agreementId, 1]
+      [agreementId, householdId]
     );
     if (rows.length === 0) {
       return res.status(404).json({ error: "agreement not found" });
@@ -157,7 +202,7 @@ router.put("/:id", authenticateToken, async (req, res) => {
       SET title = ?, description = ?, last_modified_by = ?
       WHERE id = ? AND household_id = ?
       `,
-      [title, description ?? null, req.user.id, agreementId, 1]
+      [title, description ?? null, req.user.id, agreementId, householdId]
     );
 
     const updatedRows = await db.query(

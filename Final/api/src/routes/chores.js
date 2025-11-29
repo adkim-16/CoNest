@@ -571,10 +571,25 @@ router.put("/:id", authenticateToken, async (req, res) => {
   }
 
   try {
+    // Get user's household_id to verify the chore belongs to their household
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     // Ensure the chore exists
     const choresRows = await db.query(
       "SELECT id FROM chores WHERE id = ? AND household_id = ? LIMIT 1",
-      [choreId, 1]
+      [choreId, householdId]
     );
     if (choresRows.length === 0) {
       return res.status(404).json({ error: "chore not found" });
@@ -597,7 +612,7 @@ router.put("/:id", authenticateToken, async (req, res) => {
       SET name = ?, assigned_to = ?, status = ?, deadline = ?
       WHERE id = ? AND household_id = ?
       `,
-      [title, assignedToId, status, deadline || null, choreId, 1]
+      [title, assignedToId, status, deadline || null, choreId, householdId]
     );
 
     const updated = {

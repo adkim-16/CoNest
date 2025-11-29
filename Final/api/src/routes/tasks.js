@@ -10,6 +10,21 @@ const PRIORITY = new Set(["low priority", "medium priority", "high priority"]);
 // GET /tasks - fetch tasks from the database
 router.get("/", authenticateToken, async (req, res) => {
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({ data: [] });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     // Check and add missing columns to tasks table
     const columnsToAdd = [
       { name: 'priority', definition: "VARCHAR(20) DEFAULT 'medium priority'" },
@@ -58,7 +73,7 @@ router.get("/", authenticateToken, async (req, res) => {
       WHERE t.household_id = ?
       ORDER BY t.id
       `,
-      [1]
+      [householdId]
     );
 
     const tasks = rows.map((row) => {
@@ -162,6 +177,21 @@ router.post("/", authenticateToken, async (req, res) => {
   }
 
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     const assignedUsers = await db.query(
       "SELECT id FROM users WHERE username = ? LIMIT 1",
       [assignedTo]
@@ -194,7 +224,7 @@ router.post("/", authenticateToken, async (req, res) => {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
       [
-        1,
+        householdId,
         title,
         description ?? null,
         effectivePriority,
@@ -287,9 +317,24 @@ router.put("/:id", authenticateToken, async (req, res) => {
   }
 
   try {
+    // Get user's household_id to verify the task belongs to their household
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.status(404).json({ error: "household not found" });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
     const existingRows = await db.query(
       "SELECT id FROM tasks WHERE id = ? AND household_id = ? LIMIT 1",
-      [taskId, 1]
+      [taskId, householdId]
     );
     if (existingRows.length === 0) {
       return res.status(404).json({ error: "task not found" });
@@ -343,7 +388,7 @@ router.put("/:id", authenticateToken, async (req, res) => {
         completed,
         deadline || null,
         taskId,
-        1,
+        householdId,
       ]
     );
 

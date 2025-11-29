@@ -243,16 +243,9 @@ async function loadDashboardData() {
           taskStatus = taskParts.join(', ') || '0 tasks';
         }
 
-        // Determine status badge
+        // Determine status badge - always Active
         let statusBadge = 'Active';
         let badgeClass = 'bg-green-500 text-white';
-        if (totalOwed > 0 && pendingChores > 0 && pendingTasks > 0) {
-          statusBadge = 'Needs Attention';
-          badgeClass = 'bg-yellow-500 text-white';
-        } else if (totalOwed > 0 || pendingChores > 0 || pendingTasks > 0) {
-          statusBadge = 'Active';
-          badgeClass = 'bg-green-500 text-white';
-        }
 
         return {
           name: memberName,

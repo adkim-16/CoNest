@@ -4,11 +4,32 @@ const { authenticateToken } = require("../middleware/auth");
 
 const router = Router();
 
-// Get all users (requires authentication)
+// Get all users in the same household (requires authentication)
 router.get("/", authenticateToken, async (req, res) => {
   try {
+    // Get user's household_id
+    const householdMembers = await db.query(
+      `SELECT household_id
+       FROM household_members
+       WHERE user_id = ?
+       LIMIT 1`,
+      [req.user.id]
+    );
+
+    if (householdMembers.length === 0) {
+      return res.json({ data: [] });
+    }
+
+    const householdId = householdMembers[0].household_id;
+
+    // Only return users in the same household
     const users = await db.query(
-      'SELECT id, username, email, first_name, last_name, date_created FROM users'
+      `SELECT u.id, u.username, u.email, u.first_name, u.last_name, u.date_created
+       FROM users u
+       INNER JOIN household_members hm ON u.id = hm.user_id
+       WHERE hm.household_id = ?
+       ORDER BY u.first_name, u.username`,
+      [householdId]
     );
 
     const safeUsers = users.map((user) => ({

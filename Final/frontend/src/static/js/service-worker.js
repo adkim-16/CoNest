@@ -2,11 +2,23 @@
 const CACHE_NAME = 'conest-v2';
 const OFFLINE_PAGE = '/offline.html';
 
-// Static assets to cache on install (HTML pages are cached dynamically when visited)
+// Static assets and core HTML pages to cache on install
 const STATIC_ASSETS = [
+  // Core HTML routes
+  '/',
+  '/dashboard',
+  '/chores',
+  '/bills',
+  '/supplies',
+  '/tasks',
+  '/agreements',
+  '/roommates',
+  '/register',
   '/offline.html',
+  // PWA manifest & styles
   '/manifest.json',
   '/static/css/styles.css',
+  // Core JavaScript (feature pages load their own JS)
   '/static/js/auth.js',
   '/static/js/common.js',
   '/static/js/login.js',

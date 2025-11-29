@@ -9,19 +9,42 @@ async function loadRoommatesData() {
       currentUserId = userData.id;
       
       // Update profile section
-      const profileNameDisplay = document.getElementById('profile-name-display');
-      const profileEmailDisplay = document.getElementById('profile-email-display');
+      const profileDisplayName = document.getElementById('profile-display-name');
+      const profileDisplayEmail = document.getElementById('profile-display-email');
+      const profileMemberSince = document.getElementById('profile-member-since');
+      const profileNameInput = document.getElementById('profile-name-input');
+      const profileEmailInput = document.getElementById('profile-email-input');
       const profileInitialDisplay = document.getElementById('profile-initial-display');
       const adminBadge = document.getElementById('admin-badge');
       
-      if (profileNameDisplay) {
-        profileNameDisplay.textContent = userData.firstName 
-          ? `${userData.firstName} ${userData.lastName || ''}`.trim()
-          : userData.username;
+      const fullName = userData.firstName 
+        ? `${userData.firstName} ${userData.lastName || ''}`.trim()
+        : userData.username;
+
+      if (profileDisplayName) {
+        profileDisplayName.textContent = fullName;
+      }
+      if (profileDisplayEmail) {
+        profileDisplayEmail.textContent = userData.email || 'No email';
+      }
+      if (profileMemberSince && userData.dateCreated) {
+        const joined = new Date(userData.dateCreated);
+        if (!isNaN(joined.getTime())) {
+          const formatted = joined.toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+          });
+          profileMemberSince.textContent = `Member since ${formatted}`;
+        }
+      }
+
+      if (profileNameInput) {
+        profileNameInput.value = fullName;
       }
       
-      if (profileEmailDisplay) {
-        profileEmailDisplay.textContent = userData.email || 'No email';
+      if (profileEmailInput) {
+        profileEmailInput.value = userData.email || 'No email';
       }
       
       if (profileInitialDisplay) {
@@ -167,14 +190,7 @@ async function loadRoommatesData() {
                     Remove
                   </button>
                 </div>
-              ` : `
-                <button
-                  class="text-sm border border-gray-300 rounded-md py-1 px-3 hover:bg-gray-100"
-                  data-member-id="${member.id}"
-                >
-                  View Profile
-                </button>
-              `}
+              ` : ''}
             </div>
           `;
           
@@ -272,8 +288,92 @@ async function removeMember(memberId) {
   }
 }
 
+function setupProfileEditing() {
+  const editButton = document.getElementById('profile-edit-button');
+  const nameInput = document.getElementById('profile-name-input');
+  const emailInput = document.getElementById('profile-email-input');
+  const displayContainer = document.getElementById('profile-display');
+  const editContainer = document.getElementById('profile-edit-form');
+  const displayName = document.getElementById('profile-display-name');
+  const displayEmail = document.getElementById('profile-display-email');
+
+  if (!editButton || !nameInput || !emailInput || !displayContainer || !editContainer) return;
+
+  let editing = false;
+
+  editButton.addEventListener('click', async (e) => {
+    e.preventDefault();
+
+    if (!editing) {
+      // Enter edit mode: show inputs, hide display text
+      editing = true;
+      displayContainer.classList.add('hidden');
+      editContainer.classList.remove('hidden');
+      editButton.querySelector('span').textContent = 'Save Changes';
+      // Seed inputs from display text in case they changed elsewhere
+      if (displayName) nameInput.value = displayName.textContent || '';
+      if (displayEmail) emailInput.value = displayEmail.textContent || '';
+      return;
+    }
+
+    // Save mode
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+
+    if (!name || !email) {
+      alert('Name and email are required.');
+      return;
+    }
+
+    const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+    if (!emailRegex.test(email)) {
+      alert('Please enter a valid email address.');
+      return;
+    }
+
+    try {
+      const response = await fetchWithAuth('/api/users/me', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        alert(data.error || 'Failed to update profile.');
+        return;
+      }
+
+      // Update localStorage user if helpers are available
+      if (typeof getUser === 'function' && typeof setUser === 'function') {
+        const current = getUser() || {};
+        setUser({
+          ...current,
+          email: data.email || email,
+          firstName: data.firstName ?? current.firstName,
+          lastName: data.lastName ?? current.lastName,
+        });
+      }
+
+      // Reflect changes in display view
+      if (displayName) displayName.textContent = name;
+      if (displayEmail) displayEmail.textContent = email;
+
+      editing = false;
+      displayContainer.classList.remove('hidden');
+      editContainer.classList.add('hidden');
+      editButton.querySelector('span').textContent = 'Edit Profile';
+    } catch (error) {
+      console.error('Error updating profile:', error);
+      alert('An error occurred while updating your profile. Please try again.');
+    }
+  });
+}
+
 // Load data when page loads
 document.addEventListener('DOMContentLoaded', async () => {
   await loadRoommatesData();
+  setupProfileEditing();
 });
 

@@ -536,6 +536,64 @@ router.post("/household/create", authenticateToken, async (req, res) => {
   }
 });
 
+// Update current user's profile (name + email)
+router.put("/me", authenticateToken, async (req, res) => {
+  const { name, email } = req.body || {};
+
+  if (!name || !email) {
+    return res.status(400).json({ error: "name and email are required" });
+  }
+
+  const trimmedName = name.trim();
+  const parts = trimmedName.split(/\s+/);
+  const firstName = parts[0] || null;
+  const lastName = parts.length > 1 ? parts.slice(1).join(' ') : null;
+
+  const emailRegex = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  if (!emailRegex.test(email)) {
+    return res.status(400).json({ error: "invalid email format" });
+  }
+
+  try {
+    // Ensure email is unique
+    const existing = await db.query(
+      "SELECT id FROM users WHERE email = ? AND id <> ? LIMIT 1",
+      [email, req.user.id]
+    );
+    if (existing.length > 0) {
+      return res.status(409).json({ error: "email already in use" });
+    }
+
+    await db.query(
+      "UPDATE users SET first_name = ?, last_name = ?, email = ? WHERE id = ?",
+      [firstName, lastName, email, req.user.id]
+    );
+
+    const users = await db.query(
+      'SELECT id, username, email, first_name, last_name, date_created FROM users WHERE id = ? LIMIT 1',
+      [req.user.id]
+    );
+
+    if (users.length === 0) {
+      return res.status(404).json({ error: "user not found" });
+    }
+
+    const user = users[0];
+
+    return res.json({
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      firstName: user.first_name,
+      lastName: user.last_name,
+      dateCreated: user.date_created,
+    });
+  } catch (err) {
+    console.error("Update current user error:", err);
+    res.status(500).json({ error: "internal server error" });
+  }
+});
+
 // Get user by ID (requires authentication)
 router.get("/:id", authenticateToken, async (req, res) => {
   try {

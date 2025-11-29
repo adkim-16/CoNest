@@ -99,6 +99,7 @@
             </p>
           </div>
           <button
+            id="profile-edit-button"
             class="flex items-center border border-gray-300 text-gray-700 text-sm rounded-md py-1.5 px-3 hover:bg-gray-100"
           >
             <img
@@ -106,27 +107,52 @@
                 alt="edit icon"
                 class="w-4 h-4"
                 style="filter: invert(55%) sepia(2%) saturate(13%) hue-rotate(321deg) brightness(91%) contrast(85%);"
-              /> Edit Profile
+              />
+            <span class="ml-1">Edit Profile</span>
           </button>
         </div>
 
-        <div class="flex items-center mt-4 space-x-4">
+        <div class="flex items-start mt-4 space-x-4">
           <div
             id="profile-initial-display"
             class="w-12 h-12 rounded-full bg-gray-200 flex items-center justify-center text-lg font-semibold text-gray-600"
           >
             U
           </div>
-          <div>
-            <p class="text-gray-800 font-medium flex items-center">
-              <span id="profile-name-display">User</span>
-              <span
-                id="admin-badge"
-                class="ml-2 bg-gray-900 text-white text-xs px-2 py-0.5 rounded-full hidden"
-                >Admin</span
-              >
-            </p>
-            <p id="profile-email-display" class="text-sm text-gray-500">email@example.com</p>
+          <div class="flex-1 space-y-3">
+            <!-- Display mode -->
+            <div id="profile-display" class="space-y-1">
+              <p class="text-gray-800 font-medium flex items-center">
+                <span id="profile-display-name">User</span>
+                <span
+                  id="admin-badge"
+                  class="ml-2 bg-gray-900 text-white text-[10px] px-2 py-0.5 rounded-full hidden"
+                  >Admin</span
+                >
+              </p>
+              <p id="profile-display-email" class="text-sm text-gray-500">email@example.com</p>
+              <p id="profile-member-since" class="text-xs text-gray-400">Member since —</p>
+            </div>
+
+            <!-- Edit mode -->
+            <div id="profile-edit-form" class="space-y-3 hidden">
+              <div>
+                <label class="text-xs font-medium text-gray-500" for="profile-name-input">Name</label>
+                <input
+                  id="profile-name-input"
+                  type="text"
+                  class="mt-1 w-full bg-gray-50 text-gray-800 py-2 px-3 text-sm rounded-md border border-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+                />
+              </div>
+              <div>
+                <label class="text-xs font-medium text-gray-500" for="profile-email-input">Email</label>
+                <input
+                  id="profile-email-input"
+                  type="email"
+                  class="mt-1 w-full bg-gray-50 text-gray-800 py-2 px-3 text-sm rounded-md border border-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -179,15 +205,8 @@
         </div>
       </div>
 
-      <!-- Invite Roommates -->
-      <div class="bg-white border rounded-xl p-5 shadow-sm mb-8">
-        <h3 class="font-semibold text-gray-800 mb-1">Invite Roommates</h3>
-        <p class="text-sm text-gray-500 mb-3">
-          Add new members to your household
-        </p>
-
       <!-- Current Roommates -->
-      <div class="bg-white border rounded-xl p-5 shadow-sm">
+      <div class="bg-white border rounded-xl p-5 shadow-sm mb-8">
         <h3 class="font-semibold text-gray-800 mb-1">
           Current Roommates (<span id="roommates-count">0</span>)
         </h3>

@@ -42,4 +42,3 @@ if ('serviceWorker' in navigator) {
 } else {
   console.warn('[SW Register] ⚠️ Service workers not supported');
 }
-

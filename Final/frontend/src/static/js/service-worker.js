@@ -1,4 +1,5 @@
 // Service Worker for CoNest - Offline Support
+console.log('[Service Worker] 🚀 Service worker script loaded');
 const CACHE_NAME = 'conest-v1';
 const OFFLINE_PAGE = '/offline.html';
 
@@ -94,13 +95,19 @@ self.addEventListener('activate', (event) => {
       );
     }).then(() => {
       console.log('[Service Worker] ✅ Service worker activated');
+      // Verify we can control clients
+      return self.clients.claim().then(() => {
+        console.log('[Service Worker] ✅ Service worker is now controlling clients');
+        // List all controlled clients
+        return self.clients.matchAll().then((clients) => {
+          console.log(`[Service Worker] 📱 Controlling ${clients.length} client(s)`);
+        });
+      });
     })
   );
-  // Take control of all pages immediately
-  return self.clients.claim();
 });
 
-// Periodic Background Sync event - sync offline queue and refresh cache (Phase 4)
+// Periodic Background Sync event - sync offline queue and refresh cache
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'sync-offline-queue') {
     console.log('[Service Worker] ⏰ Periodic background sync triggered');
@@ -168,8 +175,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Log all intercepted requests for debugging
-  console.log(`[Service Worker] 🔍 Intercepted request: ${request.url} (mode: ${request.mode})`);
+  // Log all intercepted requests for debugging (especially icons)
+  if (url.pathname.includes('icon') || url.pathname.includes('.png') || url.pathname.includes('.jpg') || url.pathname.includes('.jpeg')) {
+    console.log(`[Service Worker] 🖼️ Intercepted image request: ${request.url} (mode: ${request.mode})`);
+  } else {
+    console.log(`[Service Worker] 🔍 Intercepted request: ${request.url} (mode: ${request.mode})`);
+  }
 
   event.respondWith(
     // Try cache first with flexible matching
@@ -258,4 +269,3 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
-

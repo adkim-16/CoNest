@@ -10,8 +10,10 @@ function newServiceWorkerReady(worker) {
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     console.log('[SW Register] 🚀 Registering service worker...');
+    // Register the service worker at the root so it can control ALL pages
+    // (/, /dashboard, /chores, etc.), not just /static/* assets.
     navigator.serviceWorker
-      .register('/static/js/service-worker.js')
+      .register('/service-worker.js')
       .then((registration) => {
         console.log('[SW Register] ✅ Service worker registered:', registration.scope);
         

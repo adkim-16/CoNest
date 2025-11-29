@@ -9,6 +9,11 @@ const templatesFolder = path.join(__dirname, 'templates');
 // Designate the static folder as serving static resources
 app.use('/static', express.static(__dirname + '/static'));
 
+// Serve the service worker at the root scope so it can control all pages
+app.get('/service-worker.js', (req, res) => {
+  res.sendFile(path.join(__dirname, 'static', 'js', 'service-worker.js'));
+});
+
 // Serve manifest.json
 app.get('/manifest.json', (req, res) => {
   res.sendFile(path.join(__dirname, 'static', 'manifest.json'));

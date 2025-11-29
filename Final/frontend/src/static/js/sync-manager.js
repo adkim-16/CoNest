@@ -1,11 +1,9 @@
-// Sync Manager - Handles syncing offline queue when user comes back online (Phase 2)
-
 (function() {
   'use strict';
 
   const MAX_RETRIES = 3;
 
-  // Sync all pending operations from offline queue (Phase 3: Enhanced with progress)
+  // Sync all pending operations from the offline queue
   window.syncOfflineQueue = async function() {
     if (!navigator.onLine) {
       console.log('[Sync] ❌ Cannot sync while offline');
@@ -97,13 +95,12 @@
 
       console.log(`[Sync] ✅ Sync completed: ${results.success} succeeded, ${results.failed} failed out of ${results.total} total`);
 
-      // Show detailed notification (Phase 3: Enhanced)
       if (results.success > 0 && results.failed === 0) {
-        showSyncNotification(`✅ Successfully synced ${results.success} operation(s)!`, 'success');
+        showSyncNotification(`Successfully synced ${results.success} operation(s).`, 'success');
       } else if (results.success > 0 && results.failed > 0) {
-        showSyncNotification(`⚠️ Synced ${results.success} operation(s). ${results.failed} failed and will retry.`, 'warning');
+        showSyncNotification(`Synced ${results.success} operation(s). ${results.failed} failed and will retry.`, 'warning');
       } else if (results.failed > 0) {
-        showSyncNotification(`❌ ${results.failed} operation(s) failed. Will retry when online.`, 'error');
+        showSyncNotification(`${results.failed} operation(s) failed. Will retry when online.`, 'error');
       }
 
       return results;
@@ -168,7 +165,6 @@
     }
   }
 
-  // Show sync notification (Phase 3: Enhanced with better styling)
   function showSyncNotification(message, type = 'success') {
     let bgColor, icon;
     if (type === 'error') {
@@ -196,111 +192,19 @@
     notification.classList.remove('opacity-0', 'translate-y-[-10px]');
     notification.classList.add('opacity-100', 'translate-y-0');
 
-    // Auto-hide after 5 seconds (or 7 for warnings/errors)
-    const hideDelay = type === 'error' || type === 'warning' ? 7000 : 5000;
-    setTimeout(() => {
-      notification.classList.remove('opacity-100', 'translate-y-0');
-      notification.classList.add('opacity-0', 'translate-y-[-10px]');
-      setTimeout(() => {
-        if (notification.parentNode) {
-          notification.parentNode.removeChild(notification);
-        }
-      }, 300);
-    }, hideDelay);
+    // Make this notification persistent so the user can read it at their own pace.
+    // It will be replaced by the next sync notification or cleared on page navigation.
   }
 
-  // Show sync progress (Phase 3)
   function showSyncProgress(total, processed) {
-    let progressBar = document.getElementById('sync-progress');
-    if (!progressBar) {
-      progressBar = document.createElement('div');
-      progressBar.id = 'sync-progress';
-      progressBar.className = 'fixed top-12 left-1/2 transform -translate-x-1/2 bg-blue-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-all duration-300';
-      document.body.appendChild(progressBar);
-    }
-
-    const percentage = total > 0 ? Math.round((processed / total) * 100) : 0;
-    progressBar.innerHTML = `
-      <div class="flex items-center space-x-3">
-        <svg class="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-        </svg>
-        <div>
-          <div class="text-sm font-semibold">Syncing offline operations...</div>
-          <div class="text-xs opacity-90">${processed} of ${total} completed (${percentage}%)</div>
-        </div>
-      </div>
-    `;
-    progressBar.classList.remove('opacity-0', 'translate-y-[-10px]', 'hidden');
-    progressBar.classList.add('opacity-100', 'translate-y-0');
+    console.log(`[Sync] Progress: ${processed}/${total}`);
   }
 
-  // Hide sync progress
-  function hideSyncProgress() {
-    const progressBar = document.getElementById('sync-progress');
-    if (progressBar) {
-      progressBar.classList.remove('opacity-100', 'translate-y-0');
-      progressBar.classList.add('opacity-0', 'translate-y-[-10px]');
-      setTimeout(() => {
-        if (progressBar.parentNode) {
-          progressBar.classList.add('hidden');
-        }
-      }, 300);
-    }
-  }
+  function hideSyncProgress() {}
 
-  // Update queue indicator (Phase 3: Enhanced with click to sync)
   window.updateQueueIndicator = async function(count) {
-    let indicator = document.getElementById('queue-indicator');
-    
-    if (count > 0) {
-      if (!indicator) {
-        indicator = document.createElement('div');
-        indicator.id = 'queue-indicator';
-        indicator.className = 'fixed bottom-4 right-4 bg-blue-500 text-white px-4 py-3 rounded-lg shadow-lg z-50 flex items-center space-x-2 cursor-pointer hover:bg-blue-600 transition-colors';
-        indicator.title = 'Click to sync now';
-        indicator.addEventListener('click', async () => {
-          if (navigator.onLine && window.syncOfflineQueue) {
-            indicator.classList.add('opacity-75');
-            try {
-              await window.syncOfflineQueue();
-            } catch (error) {
-              console.error('Sync error:', error);
-            } finally {
-              indicator.classList.remove('opacity-75');
-            }
-          } else {
-            showSyncNotification('Cannot sync while offline', 'error');
-          }
-        });
-        document.body.appendChild(indicator);
-      }
-      
-      indicator.innerHTML = `
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <div class="flex flex-col">
-          <span class="font-semibold">${count} operation(s) queued</span>
-          <span class="text-xs opacity-90">Click to sync</span>
-        </div>
-      `;
-      indicator.classList.remove('hidden');
-      
-      // Update offline banner if offline
-      if (!navigator.onLine && window.updateOfflineBannerQueue) {
-        await window.updateOfflineBannerQueue();
-      }
-    } else {
-      if (indicator) {
-        indicator.classList.add('hidden');
-      }
-      
-      // Update offline banner
-      if (window.updateOfflineBannerQueue) {
-        await window.updateOfflineBannerQueue();
-      }
+    if (window.updateOfflineBannerQueue) {
+      await window.updateOfflineBannerQueue();
     }
   }
 

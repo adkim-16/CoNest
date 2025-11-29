@@ -3,7 +3,7 @@
 // Require authentication
 requireAuth();
 
-// Offline notification banner (Phase 3: Enhanced)
+// Offline notification banner
 function createOfflineBanner() {
   const banner = document.createElement('div');
   banner.id = 'offline-banner';
@@ -67,7 +67,7 @@ function createOfflineBanner() {
   return banner;
 }
 
-// Show/hide offline banner (Phase 3: Enhanced with queue info)
+// Show or hide offline banner, including queue info
 async function updateOfflineBanner() {
   let banner = document.getElementById('offline-banner');
   if (!banner) {

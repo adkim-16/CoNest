@@ -1,5 +1,5 @@
-// Service Worker for CoNest - Offline Support
-const CACHE_NAME = 'conest-v1';
+// Service worker for offline support
+const CACHE_NAME = 'conest-v2';
 const OFFLINE_PAGE = '/offline.html';
 
 // Static assets to cache on install (HTML pages are cached dynamically when visited)
@@ -100,7 +100,7 @@ self.addEventListener('activate', (event) => {
   return self.clients.claim();
 });
 
-// Periodic Background Sync event - sync offline queue and refresh cache (Phase 4)
+// Periodic background sync event
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'sync-offline-queue') {
     console.log('[Service Worker] ⏰ Periodic background sync triggered');
@@ -138,18 +138,22 @@ async function syncOfflineQueueInWorker() {
   }
 }
 
-// Refresh cached data for common API endpoints
 async function refreshCachedData() {
-  // Note: API endpoints require authentication, so we'll let the client-side
-  // sync manager handle the actual data refresh when it receives the message
-  // The actual cache refresh will be handled by the client-side code
-  // when it receives the PERIODIC_SYNC message and calls syncOfflineQueue
+  // Client-side code handles authenticated API refresh after PERIODIC_SYNC.
 }
 
 // Listen for messages from clients
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'PERIODIC_SYNC') {
+  if (!event.data) return;
+
+  if (event.data.type === 'PERIODIC_SYNC') {
     syncOfflineQueueInWorker();
+  }
+
+  // Allow pages to request immediate activation of a waiting service worker.
+  if (event.data.type === 'SKIP_WAITING') {
+    console.log('[Service Worker] 🔁 SKIP_WAITING message received, activating new worker');
+    self.skipWaiting();
   }
 });
 

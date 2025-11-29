@@ -1,4 +1,12 @@
-// Service Worker Registration
+// Service worker registration
+
+// Activate a ready-to-use service worker with no user prompt.
+function newServiceWorkerReady(worker) {
+  if (!worker) return;
+  console.log('[SW Register] New service worker is ready; activating without prompt:', worker);
+  worker.postMessage({ type: 'SKIP_WAITING' });
+}
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     console.log('[SW Register] 🚀 Registering service worker...');
@@ -16,21 +24,28 @@ if ('serviceWorker' in navigator) {
         }
         if (registration.waiting) {
           console.log('[SW Register] ⏳ Service worker is waiting...');
+          // Existing worker is waiting to activate.
+          newServiceWorkerReady(registration.waiting);
         }
         
-        // Check for updates periodically
+        // Check for updates
         setInterval(() => {
           registration.update();
         }, 60000); // Check every minute
 
         // Listen for updates
         registration.addEventListener('updatefound', () => {
-          console.log('[SW Register] 🔄 Service worker update found');
+          console.log('[SW Register] 🔄 Service worker update found', registration, navigator.serviceWorker.controller);
           const newWorker = registration.installing;
+          if (!newWorker) return;
+
           newWorker.addEventListener('statechange', () => {
             console.log(`[SW Register] 📊 Service worker state: ${newWorker.state}`);
+            // When the new worker reaches "installed" and there is an existing controller,
+            // it means an update is ready.
             if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-              console.log('[SW Register] ✅ New service worker available');
+              console.log('[SW Register] ✅ New service worker available (installed)');
+              newServiceWorkerReady(newWorker);
             }
           });
         });
@@ -38,8 +53,15 @@ if ('serviceWorker' in navigator) {
       .catch((error) => {
         console.error('[SW Register] ❌ Registration failed:', error);
       });
+
+    // Ensure refresh is only called once across controller changes.
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
   });
 } else {
   console.warn('[SW Register] ⚠️ Service workers not supported');
 }
-

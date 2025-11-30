@@ -376,31 +376,137 @@ async function setupAddBillPopup() {
       // Round to 2 decimal places
       const total = Math.round(parseFloat(totalValue) * 100) / 100;
 
+      // Create bill data object
+      const billData = {
+        title,
+        total: total,
+        deadline: deadline || null,
+        split,
+        status: 'Pending',
+      };
+
       try {
         const response = await fetchWithAuth('/api/bills/', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            title,
-            total: total,
-            deadline: deadline || null,
-            split,
-            status: 'Pending',
-          }),
+          body: JSON.stringify(billData),
         });
 
         if (response && response.ok) {
-          hidePopup();
-          // Reload bills data
-          await loadBillsData();
+          // Check if request was queued (offline)
+          if (response.status === 202 || response.queued) {
+            // Request was queued - add to UI immediately with pending indicator
+            const user = getUser();
+            const currentUsername = user ? user.username : null;
+            const yourShare = split.includes(currentUsername) ? (total / split.length) : 0;
+            
+            const pendingBill = {
+              ...billData,
+              id: `pending-${Date.now()}`, // Temporary ID
+              pending: true,
+              yourShare: yourShare,
+              yourPaid: 0,
+            };
+            
+            // Add to bills list
+            const currentBillsDiv = document.getElementById('current-bills');
+            if (currentBillsDiv) {
+              // Remove "No bills found" message if present
+              if (currentBillsDiv.innerHTML.includes('No bills found')) {
+                currentBillsDiv.innerHTML = '';
+              }
+              
+              const billDiv = document.createElement('div');
+              billDiv.className = 'bill-item-container border rounded-lg p-4 flex justify-between items-center hover:bg-gray-50';
+              
+              const splitList = pendingBill.split && pendingBill.split.length > 0 
+                ? pendingBill.split.join(', ') 
+                : 'No one';
+              const dueDate = pendingBill.deadline || 'No due date';
+              
+              const billContent = document.createElement('div');
+              billContent.innerHTML = `
+                <p class="font-medium text-gray-800 flex items-center space-x-2">
+                  <span>${pendingBill.title}</span>
+                  <span class="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full">pending</span>
+                </p>
+                <p class="text-xs text-gray-500 mt-1">
+                  Total: $${pendingBill.total.toFixed(2)} • Split between: ${splitList} • Due: ${dueDate}
+                </p>
+                <p class="text-xs text-gray-500">
+                  Your share: $${yourShare.toFixed(2)} (Unpaid)
+                </p>
+              `;
+              
+              billDiv.appendChild(billContent);
+              currentBillsDiv.insertBefore(billDiv, currentBillsDiv.firstChild);
+            }
+            
+            hidePopup();
+          } else {
+            // Success - reload bills data
+            hidePopup();
+            await loadBillsData();
+          }
         } else {
           const errorData = await response.json();
           alert(errorData.error || 'Failed to add bill. Please try again.');
         }
       } catch (error) {
         console.error('Error adding bill:', error);
+        // Check if error message indicates offline/network issue
+        if (error.message && (error.message.includes('offline') || error.message.includes('network') || error.message.includes('Failed to fetch'))) {
+          // Try to queue it manually as a fallback
+          if (window.addToOfflineQueue) {
+            try {
+              await window.addToOfflineQueue('POST', '/api/bills/', billData, { 'Content-Type': 'application/json' });
+              // Add to UI with pending indicator (same as above)
+              const user = getUser();
+              const currentUsername = user ? user.username : null;
+              const yourShare = split.includes(currentUsername) ? (total / split.length) : 0;
+              const pendingBill = {
+                ...billData,
+                id: `pending-${Date.now()}`,
+                pending: true,
+                yourShare: yourShare,
+                yourPaid: 0,
+              };
+              const currentBillsDiv = document.getElementById('current-bills');
+              if (currentBillsDiv) {
+                if (currentBillsDiv.innerHTML.includes('No bills found')) {
+                  currentBillsDiv.innerHTML = '';
+                }
+                const billDiv = document.createElement('div');
+                billDiv.className = 'bill-item-container border rounded-lg p-4 flex justify-between items-center hover:bg-gray-50';
+                const splitList = pendingBill.split && pendingBill.split.length > 0 
+                  ? pendingBill.split.join(', ') 
+                  : 'No one';
+                const dueDate = pendingBill.deadline || 'No due date';
+                const billContent = document.createElement('div');
+                billContent.innerHTML = `
+                  <p class="font-medium text-gray-800 flex items-center space-x-2">
+                    <span>${pendingBill.title}</span>
+                    <span class="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full">pending</span>
+                  </p>
+                  <p class="text-xs text-gray-500 mt-1">
+                    Total: $${pendingBill.total.toFixed(2)} • Split between: ${splitList} • Due: ${dueDate}
+                  </p>
+                  <p class="text-xs text-gray-500">
+                    Your share: $${yourShare.toFixed(2)} (Unpaid)
+                  </p>
+                `;
+                billDiv.appendChild(billContent);
+                currentBillsDiv.insertBefore(billDiv, currentBillsDiv.firstChild);
+              }
+              hidePopup();
+              return;
+            } catch (queueError) {
+              console.error('Failed to queue request:', queueError);
+            }
+          }
+        }
         alert('An error occurred while adding the bill. Please try again.');
       }
     });

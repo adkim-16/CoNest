@@ -164,6 +164,62 @@ if (typeof window.conestAuthLoaded === 'undefined') {
 
       return response;
     } catch (error) {
+      // Handle network errors - for POST/PUT/PATCH/DELETE, try to queue the request
+      if ((method === 'POST' || method === 'PUT' || method === 'PATCH' || method === 'DELETE') && window.addToOfflineQueue) {
+        // Check if this is a network error (server unreachable, offline, etc.)
+        const isNetworkError = error.message.includes('Failed to fetch') || 
+                               error.message.includes('NetworkError') ||
+                               error.message.includes('Network request failed') ||
+                               !navigator.onLine;
+        
+        if (isNetworkError) {
+          try {
+            console.log(`[fetchWithAuth] Network failed for ${method} request - queueing: ${url}`);
+            const requestData = options.body ? JSON.parse(options.body) : null;
+            const queueId = await window.addToOfflineQueue(
+              method,
+              url,
+              requestData,
+              options.headers || {}
+            );
+            
+            console.log(`[fetchWithAuth] Request queued successfully after network failure (ID: ${queueId})`);
+            
+            // Update queue indicator and offline banner
+            if (window.getQueueCount && typeof window.updateQueueIndicator === 'function') {
+              const count = await window.getQueueCount();
+              console.log(`[fetchWithAuth] Queue count updated: ${count}`);
+              await window.updateQueueIndicator(count);
+            }
+            if (window.updateOfflineBannerQueue) {
+              await window.updateOfflineBannerQueue();
+            }
+            
+            // Return a success response indicating the operation was queued
+            return {
+              ok: true,
+              status: 202, // Accepted
+              statusText: 'Request queued for offline sync',
+              json: async () => ({ 
+                message: 'Request queued for offline sync',
+                queueId: queueId,
+                offline: true 
+              }),
+              text: async () => JSON.stringify({ 
+                message: 'Request queued for offline sync',
+                queueId: queueId,
+                offline: true 
+              }),
+              headers: new Headers(),
+              queued: true, // Flag to indicate this was queued
+            };
+          } catch (queueError) {
+            console.error('[fetchWithAuth] Error queueing request after network failure:', queueError);
+            // Fall through to throw the original error
+          }
+        }
+      }
+      
       // Handle network errors - try cache one more time for GET requests
       if (method === 'GET' && window.getCachedResponse) {
         try {
@@ -186,7 +242,7 @@ if (typeof window.conestAuthLoaded === 'undefined') {
         }
       }
 
-      // If still no cache, throw error
+      // If still no cache/queue, throw error
       if (error.message.includes('Failed to fetch') || !navigator.onLine) {
         throw new Error('Network error: You appear to be offline. Please check your internet connection.');
       }

@@ -351,31 +351,147 @@ async function setupAddChorePopup() {
         return;
       }
 
+      // Create chore data object
+      const choreData = {
+        title: choreName,
+        assignedTo: assignTo,
+        deadline: dueDate,
+        status: 'Pending',
+        recurring: isRecurring,
+      };
+
+      // Get assigned to name for display
+      const assignedMember = householdMembersData.find(m => m.username === assignTo);
+      const assignedToName = assignedMember 
+        ? (assignedMember.firstName ? `${assignedMember.firstName} ${assignedMember.lastName || ''}`.trim() : assignedMember.username)
+        : assignTo;
+
       try {
         const response = await fetchWithAuth('/api/chores/', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            title: choreName,
-            assignedTo: assignTo,
-            deadline: dueDate,
-            status: 'Pending',
-            recurring: isRecurring,
-          }),
+          body: JSON.stringify(choreData),
         });
 
         if (response && response.ok) {
-          // Success - reload chores and close popup
-          hidePopup();
-          await loadChoresData();
+          // Check if request was queued (offline)
+          if (response.status === 202 || response.queued) {
+            // Request was queued - add to UI immediately with pending indicator
+            const pendingChore = {
+              ...choreData,
+              id: `pending-${Date.now()}`, // Temporary ID
+              name: choreName,
+              assignedToName: assignedToName,
+              dueDate: dueDate,
+              pending: true,
+            };
+            
+            // Add to chores list
+            const currentWeekChores = document.getElementById('current-week-chores');
+            if (currentWeekChores) {
+              // Remove "No chores found" message if present
+              if (currentWeekChores.innerHTML.includes('No chores found')) {
+                currentWeekChores.innerHTML = '';
+              }
+              
+              const choreDiv = document.createElement('div');
+              choreDiv.className = 'border rounded-lg p-3 flex justify-between items-center hover:bg-gray-50';
+              choreDiv.setAttribute('data-chore-id', pendingChore.id);
+              
+              // Format due date for display
+              let dueDateDisplay = 'No due date';
+              if (pendingChore.dueDate) {
+                try {
+                  const dueDate = new Date(pendingChore.dueDate);
+                  const options = { month: 'short', day: 'numeric', year: 'numeric' };
+                  dueDateDisplay = dueDate.toLocaleDateString('en-US', options);
+                } catch (e) {
+                  dueDateDisplay = pendingChore.dueDate;
+                }
+              }
+              
+              choreDiv.innerHTML = `
+                <div class="flex-1">
+                  <p class="font-medium text-gray-800">${pendingChore.name}</p>
+                  <p class="text-xs text-gray-500">
+                    Assigned to: ${assignedToName} • Due: ${dueDateDisplay}
+                  </p>
+                </div>
+                <div class="flex items-center gap-4">
+                  <span class="bg-gray-200 text-gray-700 text-xs px-3 py-1 rounded-full">Pending</span>
+                </div>
+              `;
+              
+              currentWeekChores.insertBefore(choreDiv, currentWeekChores.firstChild);
+            }
+            
+            hidePopup();
+          } else {
+            // Success - reload chores and close popup
+            hidePopup();
+            await loadChoresData();
+          }
         } else {
           const errorData = await response.json();
           alert(`Error creating chore: ${errorData.error || 'Unknown error'}`);
         }
       } catch (error) {
         console.error('Error creating chore:', error);
+        // Check if error message indicates offline/network issue
+        if (error.message && (error.message.includes('offline') || error.message.includes('network') || error.message.includes('Failed to fetch'))) {
+          // Try to queue it manually as a fallback
+          if (window.addToOfflineQueue) {
+            try {
+              await window.addToOfflineQueue('POST', '/api/chores/', choreData, { 'Content-Type': 'application/json' });
+              // Add to UI with pending indicator (same as above)
+              const pendingChore = {
+                ...choreData,
+                id: `pending-${Date.now()}`,
+                name: choreName,
+                assignedToName: assignedToName,
+                dueDate: dueDate,
+                pending: true,
+              };
+              const currentWeekChores = document.getElementById('current-week-chores');
+              if (currentWeekChores) {
+                if (currentWeekChores.innerHTML.includes('No chores found')) {
+                  currentWeekChores.innerHTML = '';
+                }
+                const choreDiv = document.createElement('div');
+                choreDiv.className = 'border rounded-lg p-3 flex justify-between items-center hover:bg-gray-50';
+                choreDiv.setAttribute('data-chore-id', pendingChore.id);
+                let dueDateDisplay = 'No due date';
+                if (pendingChore.dueDate) {
+                  try {
+                    const dueDate = new Date(pendingChore.dueDate);
+                    const options = { month: 'short', day: 'numeric', year: 'numeric' };
+                    dueDateDisplay = dueDate.toLocaleDateString('en-US', options);
+                  } catch (e) {
+                    dueDateDisplay = pendingChore.dueDate;
+                  }
+                }
+                choreDiv.innerHTML = `
+                  <div class="flex-1">
+                    <p class="font-medium text-gray-800">${pendingChore.name}</p>
+                    <p class="text-xs text-gray-500">
+                      Assigned to: ${assignedToName} • Due: ${dueDateDisplay}
+                    </p>
+                  </div>
+                  <div class="flex items-center gap-4">
+                    <span class="bg-gray-200 text-gray-700 text-xs px-3 py-1 rounded-full">Pending</span>
+                  </div>
+                `;
+                currentWeekChores.insertBefore(choreDiv, currentWeekChores.firstChild);
+              }
+              hidePopup();
+              return;
+            } catch (queueError) {
+              console.error('Failed to queue request:', queueError);
+            }
+          }
+        }
         alert('Failed to create chore. Please try again.');
       }
     });

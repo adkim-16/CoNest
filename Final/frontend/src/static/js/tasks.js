@@ -624,37 +624,172 @@ async function setupAddTaskPopup() {
         return;
       }
 
-      try {
-        // Get current user for createdBy
-        const user = getUser();
-        const createdBy = user ? user.username : null;
+      // Get current user for createdBy
+      const user = getUser();
+      const createdBy = user ? user.username : null;
 
+      // Create task data object
+      const taskData = {
+        title: taskTitle,
+        description: taskDescription || null,
+        assignedTo: assignTo,
+        priority: priority,
+        deadline: dueDate || null,
+        createdBy: createdBy,
+        status: 'Pending',
+      };
+
+      try {
         const response = await fetchWithAuth('/api/tasks/', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            title: taskTitle,
-            description: taskDescription || null,
-            assignedTo: assignTo,
-            priority: priority,
-            deadline: dueDate || null,
-            createdBy: createdBy,
-            status: 'Pending',
-          }),
+          body: JSON.stringify(taskData),
         });
 
         if (response && response.ok) {
-          // Success - reload tasks and close popup
-          hidePopup();
-          await loadTasksData();
+          // Check if request was queued (offline)
+          if (response.status === 202 || response.queued) {
+            // Request was queued - add to UI immediately with pending indicator
+            const pendingTask = {
+              ...taskData,
+              id: `pending-${Date.now()}`, // Temporary ID
+              dateCreated: new Date().toISOString().split('T')[0],
+              pending: true,
+            };
+            
+            // Add to tasks list
+            const allTasksDiv = document.getElementById('all-tasks-list');
+            if (allTasksDiv) {
+              // Remove "No tasks found" message if present
+              if (allTasksDiv.innerHTML.includes('No tasks found')) {
+                allTasksDiv.innerHTML = '';
+              }
+              
+              const taskDiv = document.createElement('div');
+              taskDiv.className = 'task-item-container border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50';
+              
+              // Map priority
+              let priorityClass = 'bg-gray-200 text-gray-700';
+              let priorityText = pendingTask.priority || 'medium priority';
+              if (pendingTask.priority === 'high priority') {
+                priorityClass = 'bg-red-100 text-red-600';
+              } else if (pendingTask.priority === 'medium priority') {
+                priorityClass = 'bg-yellow-100 text-yellow-700';
+              } else if (pendingTask.priority === 'low priority') {
+                priorityClass = 'bg-green-100 text-green-700';
+              }
+              
+              // Build metadata
+              let metadata = `Assigned to: ${pendingTask.assignedTo || 'Unassigned'}`;
+              if (pendingTask.createdBy) {
+                metadata += ` • Created by: ${pendingTask.createdBy}`;
+              }
+              metadata += ` • Created: ${pendingTask.dateCreated}`;
+              if (pendingTask.deadline) {
+                metadata += ` • Due: ${pendingTask.deadline}`;
+              }
+              
+              taskDiv.innerHTML = `
+                <div>
+                  <div class="flex items-center space-x-2 mb-1">
+                    <p class="font-medium text-gray-800">${pendingTask.title || 'Untitled Task'}</p>
+                    <span class="${priorityClass} text-xs px-2 py-0.5 rounded-full">${priorityText}</span>
+                  </div>
+                  ${pendingTask.description ? `<p class="text-sm text-gray-600">${pendingTask.description}</p>` : ''}
+                  <p class="text-xs text-gray-500 mt-1">${metadata}</p>
+                </div>
+                <div class="task-buttons-container flex space-x-2">
+                </div>
+              `;
+              
+              allTasksDiv.insertBefore(taskDiv, allTasksDiv.firstChild);
+              
+              // Update counts
+              const pendingTasksElement = document.getElementById('pending-tasks-count');
+              if (pendingTasksElement) {
+                const currentCount = parseInt(pendingTasksElement.textContent) || 0;
+                pendingTasksElement.textContent = currentCount + 1;
+              }
+            }
+            
+            hidePopup();
+          } else {
+            // Success - reload tasks and close popup
+            hidePopup();
+            await loadTasksData();
+          }
         } else {
           const errorData = await response.json();
           alert(`Error creating task: ${errorData.error || 'Unknown error'}`);
         }
       } catch (error) {
         console.error('Error creating task:', error);
+        // Check if error message indicates offline/network issue
+        if (error.message && (error.message.includes('offline') || error.message.includes('network') || error.message.includes('Failed to fetch'))) {
+          // Try to queue it manually as a fallback
+          if (window.addToOfflineQueue) {
+            try {
+              await window.addToOfflineQueue('POST', '/api/tasks/', taskData, { 'Content-Type': 'application/json' });
+              // Add to UI with pending indicator (same as above)
+              const pendingTask = {
+                ...taskData,
+                id: `pending-${Date.now()}`,
+                dateCreated: new Date().toISOString().split('T')[0],
+                pending: true,
+              };
+              const allTasksDiv = document.getElementById('all-tasks-list');
+              if (allTasksDiv) {
+                if (allTasksDiv.innerHTML.includes('No tasks found')) {
+                  allTasksDiv.innerHTML = '';
+                }
+                const taskDiv = document.createElement('div');
+                taskDiv.className = 'task-item-container border rounded-lg p-4 flex justify-between items-start hover:bg-gray-50';
+                let priorityClass = 'bg-gray-200 text-gray-700';
+                let priorityText = pendingTask.priority || 'medium priority';
+                if (pendingTask.priority === 'high priority') {
+                  priorityClass = 'bg-red-100 text-red-600';
+                } else if (pendingTask.priority === 'medium priority') {
+                  priorityClass = 'bg-yellow-100 text-yellow-700';
+                } else if (pendingTask.priority === 'low priority') {
+                  priorityClass = 'bg-green-100 text-green-700';
+                }
+                let metadata = `Assigned to: ${pendingTask.assignedTo || 'Unassigned'}`;
+                if (pendingTask.createdBy) {
+                  metadata += ` • Created by: ${pendingTask.createdBy}`;
+                }
+                metadata += ` • Created: ${pendingTask.dateCreated}`;
+                if (pendingTask.deadline) {
+                  metadata += ` • Due: ${pendingTask.deadline}`;
+                }
+                taskDiv.innerHTML = `
+                  <div>
+                    <div class="flex items-center space-x-2 mb-1">
+                      <p class="font-medium text-gray-800">${pendingTask.title || 'Untitled Task'}</p>
+                      <span class="${priorityClass} text-xs px-2 py-0.5 rounded-full">${priorityText}</span>
+                      <span class="bg-gray-200 text-gray-700 text-xs px-2 py-0.5 rounded-full">pending</span>
+                    </div>
+                    ${pendingTask.description ? `<p class="text-sm text-gray-600">${pendingTask.description}</p>` : ''}
+                    <p class="text-xs text-gray-500 mt-1">${metadata}</p>
+                  </div>
+                  <div class="task-buttons-container flex space-x-2">
+                  </div>
+                `;
+                allTasksDiv.insertBefore(taskDiv, allTasksDiv.firstChild);
+                const pendingTasksElement = document.getElementById('pending-tasks-count');
+                if (pendingTasksElement) {
+                  const currentCount = parseInt(pendingTasksElement.textContent) || 0;
+                  pendingTasksElement.textContent = currentCount + 1;
+                }
+              }
+              hidePopup();
+              return;
+            } catch (queueError) {
+              console.error('Failed to queue request:', queueError);
+            }
+          }
+        }
         alert('Failed to create task. Please try again.');
       }
     });

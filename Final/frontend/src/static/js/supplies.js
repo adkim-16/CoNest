@@ -490,29 +490,55 @@ async function setupAddItemPopup() {
         tag = 'Personal';
       }
 
+      // Create item data object
+      const itemData = {
+        title: itemName,
+        tag: tag,
+        addedBy: addedByUsername,
+        purchaseDate: purchaseDate,
+        expDate: expirationDate,
+      };
+
       try {
         const response = await fetchWithAuth('/api/supplies/', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({
-            title: itemName,
-            tag: tag,
-            addedBy: addedByUsername,
-            purchaseDate: purchaseDate,
-            expDate: expirationDate,
-          }),
+          body: JSON.stringify(itemData),
         });
 
         if (response && response.ok) {
-          // Success - reload supplies and close popup
-          hidePopup();
-          await loadSummary();
-          if (currentTab === 'shared') {
-            await loadSharedItems();
+          // Check if request was queued (offline)
+          if (response.status === 202 || response.queued) {
+            // Request was queued - add to UI immediately with pending indicator
+            const pendingItem = {
+              ...itemData,
+              id: `pending-${Date.now()}`, // Temporary ID
+              status: 'Pending',
+              pending: true,
+            };
+            
+            // Add to appropriate list based on tab
+            const itemsDiv = currentTab === 'shared' 
+              ? document.getElementById('shared-household-items')
+              : document.getElementById('personal-items');
+            
+            if (itemsDiv) {
+              const itemElement = renderItem(pendingItem);
+              itemsDiv.appendChild(itemElement);
+            }
+            
+            hidePopup();
           } else {
-            await loadPersonalItems();
+            // Success - reload supplies and close popup
+            hidePopup();
+            await loadSummary();
+            if (currentTab === 'shared') {
+              await loadSharedItems();
+            } else {
+              await loadPersonalItems();
+            }
           }
         } else {
           const errorData = await response.json();
@@ -520,6 +546,33 @@ async function setupAddItemPopup() {
         }
       } catch (error) {
         console.error('Error creating item:', error);
+        // Check if error message indicates offline/network issue
+        if (error.message && (error.message.includes('offline') || error.message.includes('network') || error.message.includes('Failed to fetch'))) {
+          // Try to queue it manually as a fallback
+          if (window.addToOfflineQueue) {
+            try {
+              await window.addToOfflineQueue('POST', '/api/supplies/', itemData, { 'Content-Type': 'application/json' });
+              // Add to UI with pending indicator
+              const pendingItem = {
+                ...itemData,
+                id: `pending-${Date.now()}`,
+                status: 'Pending',
+                pending: true,
+              };
+              const itemsDiv = currentTab === 'shared' 
+                ? document.getElementById('shared-household-items')
+                : document.getElementById('personal-items');
+              if (itemsDiv) {
+                const itemElement = renderItem(pendingItem);
+                itemsDiv.appendChild(itemElement);
+              }
+              hidePopup();
+              return;
+            } catch (queueError) {
+              console.error('Failed to queue request:', queueError);
+            }
+          }
+        }
         alert('Failed to create item. Please try again.');
       }
     });
